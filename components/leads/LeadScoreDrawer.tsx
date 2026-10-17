@@ -42,7 +42,7 @@ export function LeadScoreDrawer({ isOpen, onClose, leadId }: LeadScoreDrawerProp
   if (!leadId) return null;
 
   return (
-    <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()} direction="right">
+    <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DrawerContent className="w-[400px] h-full rounded-t-none border-l dark:border-zinc-800 bg-white dark:bg-zinc-950 mt-0 sm:max-w-md ml-auto">
         <DrawerHeader className="border-b dark:border-zinc-800 pb-6 text-left">
           <div className="flex justify-between items-start">
@@ -57,11 +57,9 @@ export function LeadScoreDrawer({ isOpen, onClose, leadId }: LeadScoreDrawerProp
                 Lead: <span className="font-medium text-zinc-900 dark:text-zinc-100">{leadId}</span>
               </DrawerDescription>
             </div>
-            <DrawerClose asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500">
-                <X className="h-4 w-4" />
-              </Button>
-            </DrawerClose>
+            <Button onClick={onClose} variant="ghost" size="icon" className="h-8 w-8 text-zinc-500">
+              <X className="h-4 w-4" />
+            </Button>
           </div>
           
           <div className="mt-6 flex flex-col items-center justify-center p-6 bg-zinc-50 dark:bg-zinc-900/50 rounded-xl border border-zinc-100 dark:border-zinc-800">

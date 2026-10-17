@@ -36,7 +36,7 @@ export function DealDetailDrawer({ isOpen, onClose, dealId }: DealDetailDrawerPr
   };
 
   return (
-    <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()} direction="right">
+    <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DrawerContent className="w-full sm:w-[85vw] md:w-[75vw] lg:w-[65vw] h-full rounded-t-none border-l dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 mt-0 ml-auto flex flex-col">
         <DrawerHeader className="border-b bg-white dark:bg-zinc-950 dark:border-zinc-800 px-6 py-4 flex justify-between items-center shrink-0">
           <div>
@@ -55,11 +55,9 @@ export function DealDetailDrawer({ isOpen, onClose, dealId }: DealDetailDrawerPr
           </div>
           <div className="flex items-center gap-2">
             <Button className="bg-emerald-600 hover:bg-emerald-700 text-white">Chốt Won</Button>
-            <DrawerClose asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800">
-                <X className="h-4 w-4" />
-              </Button>
-            </DrawerClose>
+            <Button onClick={onClose} variant="ghost" size="icon" className="h-8 w-8 text-zinc-500 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800">
+              <X className="h-4 w-4" />
+            </Button>
           </div>
         </DrawerHeader>
 

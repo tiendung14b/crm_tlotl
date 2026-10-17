@@ -4,12 +4,15 @@ import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Sidebar } from "@/components/Sidebar";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { AuthProvider } from "@/components/auth/AuthContext";
+
+import { AppShell } from "@/components/AppShell";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Komoberi CRM",
-  description: "Enterprise CRM System",
+  title: "Komoberi CRM & Task Management",
+  description: "Enterprise CRM & Jira-style Task Management System",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -26,14 +29,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           enableSystem
           disableTransitionOnChange
         >
-          <TooltipProvider>
-            <div className="flex h-screen w-full bg-background overflow-hidden text-foreground">
-              <Sidebar />
-              <main className="flex-1 overflow-y-auto bg-zinc-50/50 dark:bg-zinc-950/50">
-                {children}
-              </main>
-            </div>
-          </TooltipProvider>
+          <AuthProvider>
+            <TooltipProvider>
+              <AppShell>{children}</AppShell>
+            </TooltipProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

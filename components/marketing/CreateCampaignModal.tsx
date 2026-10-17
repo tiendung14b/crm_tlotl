@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useState } from "react";
 import { X, Calendar as CalendarIcon, Target, DollarSign, Activity } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,22 @@ interface CreateCampaignModalProps {
 }
 
 export function CreateCampaignModal({ isOpen, onClose }: CreateCampaignModalProps) {
+  const [channel, setChannel] = React.useState("facebook");
+  const [status, setStatus] = React.useState("draft");
+
+  const CHANNEL_LABELS: Record<string, string> = {
+    facebook: "Facebook Ads",
+    google: "Google Ads",
+    email: "Email Marketing",
+    seo: "SEO & Content",
+    landing: "Landing Page",
+  };
+
+  const STATUS_LABELS: Record<string, string> = {
+    draft: "Nháp (Draft)",
+    active: "Đang chạy (Active)",
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-[600px] p-0 overflow-hidden bg-zinc-50 dark:bg-zinc-950 border dark:border-zinc-800">
@@ -34,9 +51,9 @@ export function CreateCampaignModal({ isOpen, onClose }: CreateCampaignModalProp
             {/* Kênh (Channel) */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Kênh tiếp thị</label>
-              <Select defaultValue="facebook">
+              <Select value={channel} onValueChange={(val) => val && setChannel(val)}>
                 <SelectTrigger className="bg-white dark:bg-zinc-900">
-                  <SelectValue placeholder="Chọn kênh" />
+                  <span>{CHANNEL_LABELS[channel] || channel}</span>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="facebook">Facebook Ads</SelectItem>
@@ -51,9 +68,9 @@ export function CreateCampaignModal({ isOpen, onClose }: CreateCampaignModalProp
             {/* Trạng thái */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Trạng thái</label>
-              <Select defaultValue="draft">
+              <Select value={status} onValueChange={(val) => val && setStatus(val)}>
                 <SelectTrigger className="bg-white dark:bg-zinc-900">
-                  <SelectValue placeholder="Trạng thái" />
+                  <span>{STATUS_LABELS[status] || status}</span>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="draft">Nháp (Draft)</SelectItem>
@@ -108,9 +125,7 @@ export function CreateCampaignModal({ isOpen, onClose }: CreateCampaignModalProp
         </div>
 
         <DialogFooter className="px-6 py-4 border-t dark:border-zinc-800 bg-white dark:bg-zinc-900 flex justify-end gap-2">
-          <DialogClose asChild>
-            <Button variant="outline">Hủy bỏ</Button>
-          </DialogClose>
+          <Button variant="outline" onClick={onClose}>Hủy bỏ</Button>
           <Button className="bg-blue-600 hover:bg-blue-700 text-white">Tạo Chiến Dịch</Button>
         </DialogFooter>
       </DialogContent>

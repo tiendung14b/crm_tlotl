@@ -17,7 +17,7 @@ export function TicketDetailDrawer({ isOpen, onClose, ticketId }: TicketDetailDr
   if (!ticketId) return null;
 
   return (
-    <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()} direction="right">
+    <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DrawerContent className="w-full sm:w-[500px] md:w-[600px] h-full rounded-t-none border-l dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 mt-0 ml-auto flex flex-col">
         
         {/* Header */}
@@ -37,11 +37,9 @@ export function TicketDetailDrawer({ isOpen, onClose, ticketId }: TicketDetailDr
                 Lỗi không đăng nhập được app trên iOS
               </DrawerTitle>
             </div>
-            <DrawerClose asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-zinc-500 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800">
-                <X className="h-4 w-4" />
-              </Button>
-            </DrawerClose>
+            <Button onClick={onClose} variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-zinc-500 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800">
+              <X className="h-4 w-4" />
+            </Button>
           </div>
           
           <div className="flex justify-between items-center bg-zinc-50 dark:bg-zinc-900/50 p-3 rounded-lg border dark:border-zinc-800">

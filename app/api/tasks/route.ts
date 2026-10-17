@@ -1,0 +1,239 @@
+import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+
+export async function GET(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const status = searchParams.get("status");
+    const priority = searchParams.get("priority");
+    const type = searchParams.get("type");
+    const assigneeId = searchParams.get("assigneeId");
+    const search = searchParams.get("search");
+
+    let query = `
+      SELECT 
+        t.id,
+        t.key,
+        t.title,
+        t.description,
+        t.status,
+        t.priority,
+        t.type,
+        t.assignee_id,
+        t.reporter_id,
+        t.due_date,
+        t.estimated_hours,
+        t.order_index,
+        t.images,
+        t.created_at,
+        t.updated_at,
+        u.name as assignee_name,
+        u.avatar as assignee_avatar,
+        u.role as assignee_role,
+        r.name as reporter_name,
+        r.avatar as reporter_avatar
+      FROM tasks t
+      LEFT JOIN users u ON t.assignee_id = u.id
+      LEFT JOIN users r ON t.reporter_id = r.id
+      WHERE 1=1
+    `;
+
+    const args: any[] = [];
+
+    if (status && status !== "all") {
+      query += " AND t.status = ?";
+      args.push(status);
+    }
+
+    if (priority && priority !== "all") {
+      query += " AND t.priority = ?";
+      args.push(priority);
+    }
+
+    if (type && type !== "all") {
+      query += " AND t.type = ?";
+      args.push(type);
+    }
+
+    if (assigneeId && assigneeId !== "all") {
+      query += " AND t.assignee_id = ?";
+      args.push(assigneeId);
+    }
+
+    if (search && search.trim() !== "") {
+      query += " AND (t.title LIKE ? OR t.key LIKE ? OR t.description LIKE ?)";
+      const pattern = `%${search.trim()}%`;
+      args.push(pattern, pattern, pattern);
+    }
+
+    query += " ORDER BY t.order_index ASC, t.created_at DESC";
+
+    const res = await db.execute({ sql: query, args });
+
+    const tasks = res.rows.map((r) => {
+      let parsedImages: string[] = [];
+      try {
+        if (r.images) {
+          parsedImages = typeof r.images === "string" ? JSON.parse(r.images) : (r.images as any);
+        }
+      } catch {
+        parsedImages = [];
+      }
+
+      return {
+        id: String(r.id),
+        key: String(r.key),
+        title: String(r.title),
+        description: r.description ? String(r.description) : "",
+        status: String(r.status),
+        priority: String(r.priority),
+        type: String(r.type),
+        assignee_id: r.assignee_id ? String(r.assignee_id) : null,
+        reporter_id: r.reporter_id ? String(r.reporter_id) : null,
+        due_date: r.due_date ? String(r.due_date) : null,
+        estimated_hours: Number(r.estimated_hours || 0),
+        order_index: Number(r.order_index || 0),
+        images: Array.isArray(parsedImages) ? parsedImages : [],
+        created_at: String(r.created_at),
+        updated_at: String(r.updated_at),
+        assignee_name: r.assignee_name ? String(r.assignee_name) : null,
+        assignee_avatar: r.assignee_avatar ? String(r.assignee_avatar) : null,
+        assignee_role: r.assignee_role ? String(r.assignee_role) : null,
+        reporter_name: r.reporter_name ? String(r.reporter_name) : null,
+        reporter_avatar: r.reporter_avatar ? String(r.reporter_avatar) : null,
+      };
+    });
+
+    return NextResponse.json({ tasks });
+  } catch (error: any) {
+    console.error("Error fetching tasks:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const currentUser = await getCurrentUser();
+    const body = await req.json();
+    const {
+      title,
+      description,
+      status = "todo",
+      priority = "medium",
+      type = "task",
+      assignee_id = null,
+      due_date = null,
+      estimated_hours = 0,
+      images = [],
+    } = body;
+
+    if (!title || !title.trim()) {
+      return NextResponse.json({ error: "Tiêu đề công việc không được để trống" }, { status: 400 });
+    }
+
+    // Generate Jira key like KOMO-1, KOMO-2, ...
+    const keyRes = await db.execute("SELECT key FROM tasks ORDER BY created_at DESC");
+    let maxNum = 0;
+    for (const row of keyRes.rows) {
+      const match = String(row.key).match(/^KOMO-(\d+)$/i);
+      if (match) {
+        const num = parseInt(match[1], 10);
+        if (num > maxNum) maxNum = num;
+      }
+    }
+    const nextKey = `KOMO-${maxNum + 1}`;
+    const id = `task_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+
+    // Get max order_index for this status
+    const orderRes = await db.execute({
+      sql: "SELECT MAX(order_index) as max_order FROM tasks WHERE status = ?",
+      args: [status],
+    });
+    const orderIndex = (Number(orderRes.rows[0]?.max_order || 0)) + 1;
+
+    const reporterId = currentUser?.id || null;
+    const imagesJson = JSON.stringify(images || []);
+
+    await db.execute({
+      sql: `
+        INSERT INTO tasks (
+          id, key, title, description, status, priority, type, 
+          assignee_id, reporter_id, due_date, estimated_hours, order_index, images
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+      args: [
+        id,
+        nextKey,
+        title.trim(),
+        description?.trim() || null,
+        status,
+        priority,
+        type,
+        assignee_id || null,
+        reporterId,
+        due_date || null,
+        Number(estimated_hours) || 0,
+        orderIndex,
+        imagesJson,
+      ],
+    });
+
+    // Fetch created task with user details
+    const createdRes = await db.execute({
+      sql: `
+        SELECT 
+          t.*,
+          u.name as assignee_name,
+          u.avatar as assignee_avatar,
+          u.role as assignee_role,
+          r.name as reporter_name,
+          r.avatar as reporter_avatar
+        FROM tasks t
+        LEFT JOIN users u ON t.assignee_id = u.id
+        LEFT JOIN users r ON t.reporter_id = r.id
+        WHERE t.id = ?
+      `,
+      args: [id],
+    });
+
+    const r = createdRes.rows[0];
+    let parsedImages: string[] = [];
+    try {
+      if (r.images) {
+        parsedImages = typeof r.images === "string" ? JSON.parse(r.images) : (r.images as any);
+      }
+    } catch {
+      parsedImages = [];
+    }
+
+    const createdTask = {
+      id: String(r.id),
+      key: String(r.key),
+      title: String(r.title),
+      description: r.description ? String(r.description) : "",
+      status: String(r.status),
+      priority: String(r.priority),
+      type: String(r.type),
+      assignee_id: r.assignee_id ? String(r.assignee_id) : null,
+      reporter_id: r.reporter_id ? String(r.reporter_id) : null,
+      due_date: r.due_date ? String(r.due_date) : null,
+      estimated_hours: Number(r.estimated_hours || 0),
+      order_index: Number(r.order_index || 0),
+      images: Array.isArray(parsedImages) ? parsedImages : [],
+      created_at: String(r.created_at),
+      updated_at: String(r.updated_at),
+      assignee_name: r.assignee_name ? String(r.assignee_name) : null,
+      assignee_avatar: r.assignee_avatar ? String(r.assignee_avatar) : null,
+      assignee_role: r.assignee_role ? String(r.assignee_role) : null,
+      reporter_name: r.reporter_name ? String(r.reporter_name) : null,
+      reporter_avatar: r.reporter_avatar ? String(r.reporter_avatar) : null,
+    };
+
+    return NextResponse.json({ success: true, task: createdTask });
+  } catch (error: any) {
+    console.error("Error creating task:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
