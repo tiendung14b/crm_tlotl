@@ -53,16 +53,12 @@ export async function POST(req: Request) {
     };
 
     // Generate dual JWT tokens (Access Token 15m & Refresh Token 7d)
-    const { accessToken, refreshToken, expiresIn } = await generateTokens(
-      sessionUser
-    );
+    const { accessToken, refreshToken } = await generateTokens(sessionUser);
 
+    // Tokens are strictly stored in HTTP-only cookies, NEVER sent in client JSON body
     const response = NextResponse.json({
       success: true,
       user: sessionUser,
-      accessToken,
-      refreshToken,
-      expiresIn,
     });
 
     // Set secure HTTP-only cookies

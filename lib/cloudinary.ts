@@ -9,10 +9,10 @@ export interface CloudinaryConfig {
 }
 
 export async function getCloudinaryConfig(): Promise<CloudinaryConfig> {
-  let cloudName = process.env.CLOUDINARY_CLOUD_NAME || "dixxfsshj";
-  let apiKey = process.env.CLOUDINARY_API_KEY || "315326923829376";
-  let apiSecret = process.env.CLOUDINARY_API_SECRET || "WvyrN70XVe0uR1VFDJOdkzDX6iU";
-  let folder = "komoberi_crm";
+  let cloudName = process.env.CLOUDINARY_CLOUD_NAME || "";
+  let apiKey = process.env.CLOUDINARY_API_KEY || "";
+  let apiSecret = process.env.CLOUDINARY_API_SECRET || "";
+  let folder = process.env.CLOUDINARY_FOLDER || "komoberi_crm";
 
   try {
     const res = await db.execute("SELECT key, value FROM system_settings WHERE key LIKE 'cloudinary_%'");
@@ -33,6 +33,12 @@ export async function getCloudinaryConfig(): Promise<CloudinaryConfig> {
 
 export async function initCloudinaryClient() {
   const config = await getCloudinaryConfig();
+  if (!config.cloudName || !config.apiKey || !config.apiSecret) {
+    throw new Error(
+      "Cloudinary chưa được cấu hình. Vui lòng thiết lập biến môi trường hoặc cập nhật trong Cài đặt hệ thống."
+    );
+  }
+
   cloudinary.config({
     cloud_name: config.cloudName,
     api_key: config.apiKey,

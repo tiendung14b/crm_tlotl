@@ -8,21 +8,8 @@ import {
 
 export async function POST(req: Request) {
   try {
-    let refreshToken: string | undefined;
-
-    try {
-      const body = await req.json();
-      if (body && body.refreshToken) {
-        refreshToken = body.refreshToken;
-      }
-    } catch {
-      // Body may be empty
-    }
-
-    if (!refreshToken) {
-      const cookieStore = await cookies();
-      refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
-    }
+    const cookieStore = await cookies();
+    const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
 
     if (refreshToken) {
       await revokeRefreshToken(refreshToken);

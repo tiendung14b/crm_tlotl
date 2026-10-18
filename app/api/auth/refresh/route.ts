@@ -9,27 +9,13 @@ import {
 
 export async function POST(req: Request) {
   try {
-    let refreshToken: string | undefined;
-
-    // 1. Try reading from request body
-    try {
-      const body = await req.json();
-      if (body && body.refreshToken) {
-        refreshToken = body.refreshToken;
-      }
-    } catch {
-      // Body might be empty, check cookie
-    }
-
-    // 2. Try reading from cookie
-    if (!refreshToken) {
-      const cookieStore = await cookies();
-      refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
-    }
+    // Read refresh token strictly from secure HTTP-only cookie
+    const cookieStore = await cookies();
+    const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
 
     if (!refreshToken) {
       return NextResponse.json(
-        { error: "Không tìm thấy refresh token" },
+        { error: "Không tìm thấy phiên làm việc hợp lệ. Vui lòng đăng nhập lại." },
         { status: 401 }
       );
     }
@@ -37,12 +23,10 @@ export async function POST(req: Request) {
     // Rotate refresh token
     const result = await rotateRefreshToken(refreshToken);
 
+    // Tokens are strictly stored in HTTP-only cookies, NEVER sent in client JSON body
     const response = NextResponse.json({
       success: true,
       user: result.user,
-      accessToken: result.accessToken,
-      refreshToken: result.refreshToken,
-      expiresIn: result.expiresIn,
     });
 
     setAuthCookies(response, result.accessToken, result.refreshToken);

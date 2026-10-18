@@ -1,7 +1,11 @@
 import { createClient } from "@libsql/client";
 
-const url = process.env.TURSO_DATABASE_URL || "libsql://komoberi-crm-tiendung14b.aws-ap-northeast-1.turso.io";
-const authToken = process.env.TURSO_AUTH_TOKEN || "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTIyNjIzNjIsImlkIjoiMDFhMTQzZmYtNjMwMS03MTk0LWFhMjItYTY0MGM4NDNkMDEzIiwia2lkIjoidGc1eGpzeWtfU0dWNG1XQ2tKMU1CdzJFUnBNTFBmWUowbTFLM0Itc3hnWSIsInJpZCI6Ijc0OTQxZWRmLTZiNzAtNDFkZC1iNzVmLTQyZjhjZDU3ZmI2YiJ9.E8NeEAgL0AaNzUpRG9G5zmGTJt2-xZUHhgSjl2z5jlye9UVQHxtLjAPSUu4PpwywjZGAzJgqabTS0g4ciER5CQ";
+const url = process.env.TURSO_DATABASE_URL || "";
+const authToken = process.env.TURSO_AUTH_TOKEN || "";
+
+if (!url && process.env.NODE_ENV !== "test") {
+  console.warn("⚠️ TURSO_DATABASE_URL chưa được thiết lập trong biến môi trường.");
+}
 
 export const db = createClient({ url, authToken });
 

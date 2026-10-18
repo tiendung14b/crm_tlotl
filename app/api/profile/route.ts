@@ -131,17 +131,13 @@ export async function PUT(req: Request) {
       avatar: avatar || currentUser.avatar,
     };
 
-    const { accessToken, refreshToken, expiresIn } = await generateTokens(
-      updatedUser
-    );
+    const { accessToken, refreshToken } = await generateTokens(updatedUser);
 
+    // Tokens are strictly stored in HTTP-only cookies, NEVER sent in client JSON body
     const response = NextResponse.json({
       success: true,
       message: "Cập nhật hồ sơ cá nhân thành công!",
       user: updatedUser,
-      accessToken,
-      refreshToken,
-      expiresIn,
     });
 
     setAuthCookies(response, accessToken, refreshToken);

@@ -25,9 +25,9 @@ import {
 
 export default function AdminSettingsPage() {
   const { user } = useAuth();
-  const [cloudName, setCloudName] = useState("dixxfsshj");
-  const [apiKey, setApiKey] = useState("315326923829376");
-  const [apiSecret, setApiSecret] = useState("WvyrN70XVe0uR1VFDJOdkzDX6iU");
+  const [cloudName, setCloudName] = useState("");
+  const [apiKey, setApiKey] = useState("");
+  const [apiSecret, setApiSecret] = useState("");
   const [folder, setFolder] = useState("komoberi_crm");
 
   const [showSecret, setShowSecret] = useState(false);
@@ -47,9 +47,9 @@ export default function AdminSettingsPage() {
       if (res.ok) {
         const data = await res.json();
         if (data.settings) {
-          setCloudName(data.settings.cloudName || "dixxfsshj");
-          setApiKey(data.settings.apiKey || "315326923829376");
-          setApiSecret(data.settings.apiSecret || "WvyrN70XVe0uR1VFDJOdkzDX6iU");
+          setCloudName(data.settings.cloudName || "");
+          setApiKey(data.settings.apiKey || "");
+          setApiSecret(data.settings.apiSecret || "");
           setFolder(data.settings.folder || "komoberi_crm");
         }
       }
@@ -207,7 +207,7 @@ export default function AdminSettingsPage() {
                 <Input
                   value={cloudName}
                   onChange={(e) => setCloudName(e.target.value)}
-                  placeholder="ví dụ: dixxfsshj"
+                  placeholder="ví dụ: my-cloud-name"
                   disabled={!isAdmin || loading}
                   className="h-10 text-xs font-mono"
                   required
@@ -225,7 +225,7 @@ export default function AdminSettingsPage() {
                 <Input
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
-                  placeholder="ví dụ: 315326923829376"
+                  placeholder="ví dụ: 123456789012345"
                   disabled={!isAdmin || loading}
                   className="h-10 text-xs font-mono"
                   required
@@ -242,7 +242,7 @@ export default function AdminSettingsPage() {
                     type={showSecret ? "text" : "password"}
                     value={apiSecret}
                     onChange={(e) => setApiSecret(e.target.value)}
-                    placeholder="ví dụ: WvyrN70XVe0uR1VFDJOdkzDX6iU"
+                    placeholder="ví dụ: your-api-secret-key"
                     disabled={!isAdmin || loading}
                     className="h-10 text-xs font-mono pr-10"
                     required
@@ -358,7 +358,9 @@ export default function AdminSettingsPage() {
             <div className="p-4 rounded-xl bg-zinc-100/70 dark:bg-zinc-900/40 border border-zinc-200/80 dark:border-zinc-800 text-[11px] text-zinc-500 space-y-2">
               <p className="font-semibold text-zinc-700 dark:text-zinc-300">Cấu hình sẵn có:</p>
               <p className="font-mono text-[10px] break-all bg-white dark:bg-zinc-950 p-2 rounded border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
-                cloudinary://315326923829376:***@dixxfsshj
+                {apiKey && cloudName
+                  ? `cloudinary://${apiKey}:••••••••@${cloudName}`
+                  : "Chưa cấu hình Cloudinary URI"}
               </p>
             </div>
           </div>

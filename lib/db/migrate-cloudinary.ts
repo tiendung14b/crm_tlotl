@@ -13,26 +13,26 @@ export async function migrateCloudinaryAndProfile() {
     );
   `);
 
-  // Seed default Cloudinary settings
+  // Seed default Cloudinary settings from environment variables if present
   const defaultSettings = [
     {
       key: "cloudinary_cloud_name",
-      value: "dixxfsshj",
+      value: process.env.CLOUDINARY_CLOUD_NAME || "",
       description: "Tên Cloudinary Cloud Name",
     },
     {
       key: "cloudinary_api_key",
-      value: "315326923829376",
+      value: process.env.CLOUDINARY_API_KEY || "",
       description: "Cloudinary API Key / Token",
     },
     {
       key: "cloudinary_api_secret",
-      value: "WvyrN70XVe0uR1VFDJOdkzDX6iU",
+      value: process.env.CLOUDINARY_API_SECRET || "",
       description: "Cloudinary API Secret",
     },
     {
       key: "cloudinary_folder",
-      value: "komoberi_crm",
+      value: process.env.CLOUDINARY_FOLDER || "komoberi_crm",
       description: "Thư mục lưu trữ mặc định trên Cloudinary",
     },
   ];

@@ -21,18 +21,21 @@ export const REFRESH_TOKEN_EXPIRES_IN_SECONDS = 7 * 24 * 60 * 60; // 7 days
 
 const textEncoder = new TextEncoder();
 
-const getAccessSecret = () =>
-  textEncoder.encode(
+const getAccessSecret = () => {
+  const secret =
     process.env.JWT_ACCESS_SECRET ||
-      process.env.NEXTAUTH_SECRET ||
-      "komoberi_crm_jwt_access_super_secret_key_2025_turso"
-  );
+    (process.env.NEXTAUTH_SECRET ? `${process.env.NEXTAUTH_SECRET}_access` : null) ||
+    "default_jwt_access_fallback_secret_for_development_only";
+  return textEncoder.encode(secret);
+};
 
-const getRefreshSecret = () =>
-  textEncoder.encode(
+const getRefreshSecret = () => {
+  const secret =
     process.env.JWT_REFRESH_SECRET ||
-      "komoberi_crm_jwt_refresh_super_secret_key_2025_turso"
-  );
+    (process.env.NEXTAUTH_SECRET ? `${process.env.NEXTAUTH_SECRET}_refresh` : null) ||
+    "default_jwt_refresh_fallback_secret_for_development_only";
+  return textEncoder.encode(secret);
+};
 
 /**
  * Generate Access Token (15m) and Refresh Token (7d)
