@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar, Clock, ExternalLink, Trash2 } from "lucide-react";
+import { Calendar, Clock, ExternalLink, Trash2, Lock } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface ListViewProps {
@@ -92,8 +92,19 @@ export function ListView({
 
                   {/* Title & Description preview */}
                   <td className="py-3 px-4">
-                    <div className="font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 line-clamp-1 transition-colors">
-                      {task.title}
+                    <div className="flex items-center gap-2">
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 line-clamp-1 transition-colors">
+                        {task.title}
+                      </div>
+                      {task.isBlocked && (
+                        <span
+                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 shrink-0"
+                          title={`Bị chặn bởi: ${task.blockingTasks?.map((b: any) => `${b.key} (${b.status})`).join(", ")}`}
+                        >
+                          <Lock className="h-2.5 w-2.5 text-amber-600 dark:text-amber-400" />
+                          <span>Bị chặn</span>
+                        </span>
+                      )}
                     </div>
                     {task.description && (
                       <div className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">

@@ -13,6 +13,7 @@ import {
   Image as ImageIcon,
   Loader2,
   CheckCircle2,
+  Lock,
 } from "lucide-react";
 
 export interface ColumnState {
@@ -176,7 +177,7 @@ export function KanbanBoard({
                         isDragging ? "opacity-40 scale-95" : ""
                       }`}
                     >
-                      {/* Top: Issue Type & Key & Priority */}
+                      {/* Top: Issue Type & Key & Priority & Blocked Badge */}
                       <div className="flex items-center justify-between gap-1.5 mb-1">
                         <div className="flex items-center gap-1.5">
                           <span className={`p-0.5 rounded ${typeMeta.color}`} title={typeMeta.label}>
@@ -185,6 +186,15 @@ export function KanbanBoard({
                           <span className="font-mono text-[11px] font-bold text-zinc-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400">
                             {task.key}
                           </span>
+                          {task.isBlocked && (
+                            <span
+                              className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
+                              title={`Bị chặn bởi: ${task.blockingTasks?.map((b: any) => `${b.key} (${b.status})`).join(", ")}`}
+                            >
+                              <Lock className="h-2.5 w-2.5 text-amber-600 dark:text-amber-400" />
+                              <span>Bị chặn</span>
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-1">

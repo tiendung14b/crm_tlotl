@@ -17,6 +17,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import {
   TASK_TYPES,
@@ -41,10 +42,16 @@ import {
   CloudUpload,
   Check,
   AlertCircle,
+  Lock,
+  Link2,
+  ArrowRight,
+  ShieldAlert,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
 import { AssigneeCardTrigger } from "@/components/users/UserSelectModal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { BlockedTaskModal } from "./BlockedTaskModal";
+import { TaskSelectModal } from "./TaskSelectModal";
 
 interface TaskDetailDrawerProps {
   taskId: string | null;
@@ -53,6 +60,8 @@ interface TaskDetailDrawerProps {
   onTaskUpdated: (updatedTask: any) => void;
   onTaskDeleted: (taskId: string) => void;
   users: any[];
+  allTasks?: any[];
+  onSelectTask?: (taskId: string) => void;
 }
 
 export function TaskDetailDrawer({
@@ -62,6 +71,8 @@ export function TaskDetailDrawer({
   onTaskUpdated,
   onTaskDeleted,
   users,
+  allTasks = [],
+  onSelectTask,
 }: TaskDetailDrawerProps) {
   const { user } = useAuth();
   const [task, setTask] = useState<any>(null);
@@ -69,6 +80,24 @@ export function TaskDetailDrawer({
   const [loading, setLoading] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Dependency linking state
+  const [taskSelectModalOpen, setTaskSelectModalOpen] = useState(false);
+  const [isAddingDep, setIsAddingDep] = useState(false);
+  const [isRemovingDepId, setIsRemovingDepId] = useState<string | null>(null);
+  const [blockedModalState, setBlockedModalState] = useState<{
+    open: boolean;
+    taskKey: string;
+    taskTitle: string;
+    targetStatus: string;
+    blockingTasks: any[];
+  }>({
+    open: false,
+    taskKey: "",
+    taskTitle: "",
+    targetStatus: "",
+    blockingTasks: [],
+  });
 
   // Comments state
   const [newComment, setNewComment] = useState("");
@@ -155,6 +184,19 @@ export function TaskDetailDrawer({
 
   const updateField = async (field: string, value: any) => {
     if (!task) return;
+
+    // Client-side quick blocker validation when user tries to transition to in_progress or done
+    if (field === "status" && value !== "todo" && task.isBlocked && task.blockingTasks?.length > 0) {
+      setBlockedModalState({
+        open: true,
+        taskKey: task.key,
+        taskTitle: task.title,
+        targetStatus: value,
+        blockingTasks: task.blockingTasks,
+      });
+      return;
+    }
+
     setSavingField(true);
     try {
       const res = await fetch(`/api/tasks/${task.id}`, {
@@ -162,6 +204,7 @@ export function TaskDetailDrawer({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [field]: value }),
       });
+      const data = await res.json();
       if (res.ok) {
         let updated = { ...task, [field]: value };
         if (field === "assignee_id") {
@@ -172,11 +215,72 @@ export function TaskDetailDrawer({
         }
         setTask(updated);
         onTaskUpdated(updated);
+      } else {
+        if (data.blockingTasks) {
+          setBlockedModalState({
+            open: true,
+            taskKey: task.key,
+            taskTitle: task.title,
+            targetStatus: value,
+            blockingTasks: data.blockingTasks,
+          });
+        } else {
+          alert(data.error || "Không thể cập nhật công việc");
+        }
       }
     } catch (err) {
       console.error(err);
     } finally {
       setSavingField(false);
+    }
+  };
+
+  const handleAddSelectedTasks = async (selectedTasks: any[]) => {
+    if (!selectedTasks || selectedTasks.length === 0 || !task) return;
+    setIsAddingDep(true);
+    try {
+      for (const t of selectedTasks) {
+        await fetch(`/api/tasks/${task.id}/dependencies`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dependsOnTaskId: t.id }),
+        });
+      }
+      const updatedRes = await fetch(`/api/tasks/${task.id}`);
+      const updatedData = await updatedRes.json();
+      if (updatedData.task) {
+        setTask(updatedData.task);
+        onTaskUpdated(updatedData.task);
+      }
+    } catch (err: any) {
+      alert(err.message || "Lỗi khi thêm liên kết công việc");
+    } finally {
+      setIsAddingDep(false);
+    }
+  };
+
+  const handleRemoveDependency = async (depId: string, dependsOnTaskId: string) => {
+    if (!task) return;
+    setIsRemovingDepId(depId);
+    try {
+      const res = await fetch(`/api/tasks/${task.id}/dependencies?dependencyId=${depId}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const updatedRes = await fetch(`/api/tasks/${task.id}`);
+        const updatedData = await updatedRes.json();
+        if (updatedData.task) {
+          setTask(updatedData.task);
+          onTaskUpdated(updatedData.task);
+        }
+      } else {
+        alert(data.error || "Không thể xóa liên kết");
+      }
+    } catch (err: any) {
+      alert(err.message || "Lỗi khi xóa liên kết");
+    } finally {
+      setIsRemovingDepId(null);
     }
   };
 
@@ -425,6 +529,24 @@ export function TaskDetailDrawer({
                 )}
               </div>
 
+              {/* Blocker Warning Banner */}
+              {task.isBlocked && (
+                <div className="flex items-start gap-3 p-3.5 bg-amber-500/10 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-700/60 rounded-xl text-amber-900 dark:text-amber-200 animate-in fade-in">
+                  <Lock className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <div className="text-xs space-y-1">
+                    <div className="font-bold flex items-center gap-2">
+                      <span>Công việc đang bị CHẶN</span>
+                      <Badge className="bg-amber-600 text-white text-[10px] py-0 px-1.5 h-4">
+                        {task.blockingTasks?.length || 0} việc chưa hoàn thành
+                      </Badge>
+                    </div>
+                    <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                      Bạn không thể chuyển công việc này sang trạng thái <strong>Đang thực hiện</strong> hoặc <strong>Hoàn thành</strong> cho đến khi tất cả các công việc tiên quyết hoàn thành xong.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {/* Layout: Main content & Side properties */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 {/* Left Column: Description, Attachments & Comments */}
@@ -626,6 +748,149 @@ export function TaskDetailDrawer({
                             </div>
                           </div>
                         ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Dependencies / Issue Linking Section */}
+                  <div className="space-y-3 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Link2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                        <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                          Liên Kết & Phụ Thuộc (Dependencies)
+                        </span>
+                        {task.dependencies && task.dependencies.length > 0 && (
+                          <Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 font-mono">
+                            {task.dependencies.length}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Prerequisite tasks (Blocked By) */}
+                    <div className="space-y-2 bg-zinc-50/70 dark:bg-zinc-900/50 p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                          <Lock className="h-3.5 w-3.5 text-amber-500" />
+                          <span>Bị chặn bởi (Phụ thuộc vào các việc này):</span>
+                        </div>
+                        <span className="text-[11px]">
+                          {task.dependencies && task.dependencies.filter((d: any) => !d.isCompleted).length > 0 ? (
+                            <span className="text-amber-600 dark:text-amber-400 font-medium">
+                              {task.dependencies.filter((d: any) => !d.isCompleted).length} việc chưa hoàn thành
+                            </span>
+                          ) : task.dependencies && task.dependencies.length > 0 ? (
+                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                              Tất cả đã hoàn thành
+                            </span>
+                          ) : (
+                            <span className="text-zinc-400">Chưa có</span>
+                          )}
+                        </span>
+                      </div>
+
+                      {(!task.dependencies || task.dependencies.length === 0) ? (
+                        <p className="text-xs text-zinc-400 italic py-1">
+                          Công việc này không bị chặn bởi bất kỳ task nào.
+                        </p>
+                      ) : (
+                        <div className="space-y-1.5">
+                          {task.dependencies.map((dep: any) => (
+                            <div
+                              key={dep.id}
+                              className="flex items-center justify-between p-2 rounded-lg bg-white dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/80 text-xs hover:border-zinc-300 transition-colors"
+                            >
+                              <div
+                                className="flex items-center gap-2 min-w-0 cursor-pointer flex-1 mr-2"
+                                onClick={() => onSelectTask && onSelectTask(dep.id)}
+                                title="Bấm để mở công việc này"
+                              >
+                                <TypeBadge type={dep.type} />
+                                <span className="font-mono font-bold text-blue-600 dark:text-blue-400 shrink-0">
+                                  {dep.key}
+                                </span>
+                                <span className="text-zinc-700 dark:text-zinc-300 truncate font-medium">
+                                  {dep.title}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-2 shrink-0">
+                                <StatusBadge status={dep.status} />
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveDependency(dep.dependency_id, dep.id)}
+                                  disabled={isRemovingDepId === dep.dependency_id}
+                                  className="p-1 rounded text-zinc-400 hover:text-red-500 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+                                  title="Xóa liên kết"
+                                >
+                                  {isRemovingDepId === dep.dependency_id ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <X className="h-3.5 w-3.5" />
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Add Dependency Trigger Button */}
+                      <div className="pt-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={isAddingDep}
+                          onClick={() => setTaskSelectModalOpen(true)}
+                          className="w-full h-8 text-xs font-semibold gap-1.5 border-dashed border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50/80 dark:hover:bg-blue-950/40 cursor-pointer"
+                        >
+                          {isAddingDep ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Plus className="h-3.5 w-3.5" />
+                          )}
+                          <span>Mở Danh Sách Để Chọn Task Tiên Quyết</span>
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Tasks that this task blocks */}
+                    {task.blocks && task.blocks.length > 0 && (
+                      <div className="space-y-2 bg-zinc-50/70 dark:bg-zinc-900/50 p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                            <ArrowRight className="h-3.5 w-3.5 text-blue-500" />
+                            <span>Đang chặn các công việc (Chờ công việc này hoàn thành):</span>
+                          </div>
+                          <Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 font-mono">
+                            {task.blocks.length}
+                          </Badge>
+                        </div>
+                        <div className="space-y-1.5">
+                          {task.blocks.map((blk: any) => (
+                            <div
+                              key={blk.id}
+                              className="flex items-center justify-between p-2 rounded-lg bg-white dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/80 text-xs"
+                            >
+                              <div
+                                className="flex items-center gap-2 min-w-0 cursor-pointer flex-1 mr-2"
+                                onClick={() => onSelectTask && onSelectTask(blk.id)}
+                                title="Bấm để mở công việc này"
+                              >
+                                <TypeBadge type={blk.type} />
+                                <span className="font-mono font-bold text-blue-600 dark:text-blue-400 shrink-0">
+                                  {blk.key}
+                                </span>
+                                <span className="text-zinc-700 dark:text-zinc-300 truncate font-medium">
+                                  {blk.title}
+                                </span>
+                              </div>
+                              <StatusBadge status={blk.status} />
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -965,6 +1230,34 @@ export function TaskDetailDrawer({
         variant="danger"
         loading={isDeleting}
         onConfirm={executeDelete}
+      />
+
+      {/* Blocked Task Modal when status transition is rejected */}
+      <BlockedTaskModal
+        open={blockedModalState.open}
+        onOpenChange={(open) => setBlockedModalState((prev) => ({ ...prev, open }))}
+        taskKey={blockedModalState.taskKey}
+        taskTitle={blockedModalState.taskTitle}
+        targetStatus={blockedModalState.targetStatus}
+        blockingTasks={blockedModalState.blockingTasks}
+        onOpenBlockingTask={(blockerId) => {
+          setBlockedModalState((prev) => ({ ...prev, open: false }));
+          if (onSelectTask) {
+            onSelectTask(blockerId);
+          }
+        }}
+      />
+
+      {/* Prerequisite Task Select Modal */}
+      <TaskSelectModal
+        open={taskSelectModalOpen}
+        onOpenChange={setTaskSelectModalOpen}
+        title="Thêm Công Việc Tiên Quyết"
+        description={`Chọn các công việc bắt buộc phải hoàn thành trước khi ${task?.key} có thể thực hiện hoặc hoàn thành`}
+        mode="multi"
+        excludeTaskIds={[task?.id, ...(task?.dependencies || []).map((d: any) => d.id)]}
+        initialTasks={allTasks}
+        onSelectTasks={handleAddSelectedTasks}
       />
     </>
   );

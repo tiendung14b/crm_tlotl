@@ -145,11 +145,50 @@ export async function GET(req: Request) {
       };
     });
 
+    const taskIds = tasks.map((t) => t.id);
+    let depsByTaskId: Record<string, any[]> = {};
+
+    if (taskIds.length > 0) {
+      const placeholders = taskIds.map(() => "?").join(",");
+      const depsQuery = await db.execute({
+        sql: `
+          SELECT d.task_id, b.id, b.key, b.title, b.status
+          FROM task_dependencies d
+          JOIN tasks b ON d.depends_on_task_id = b.id
+          WHERE d.task_id IN (${placeholders})
+        `,
+        args: taskIds,
+      });
+
+      for (const row of depsQuery.rows) {
+        const tid = String(row.task_id);
+        if (!depsByTaskId[tid]) depsByTaskId[tid] = [];
+        depsByTaskId[tid].push({
+          id: String(row.id),
+          key: String(row.key),
+          title: String(row.title),
+          status: String(row.status),
+          isCompleted: String(row.status) === "done",
+        });
+      }
+    }
+
+    const tasksWithDeps = tasks.map((t) => {
+      const deps = depsByTaskId[t.id] || [];
+      const blocking = deps.filter((d) => !d.isCompleted);
+      return {
+        ...t,
+        dependencies: deps,
+        isBlocked: blocking.length > 0,
+        blockingTasks: blocking,
+      };
+    });
+
     const totalPages = Math.ceil(total / limit);
     const hasMore = fetchAll ? false : offset + tasks.length < total;
 
     return NextResponse.json({
-      tasks,
+      tasks: tasksWithDeps,
       pagination: {
         page,
         limit,
@@ -179,10 +218,31 @@ export async function POST(req: Request) {
       due_date = null,
       estimated_hours = 0,
       images = [],
+      depends_on_task_ids = [],
     } = body;
 
     if (!title || !title.trim()) {
       return NextResponse.json({ error: "Tiêu đề công việc không được để trống" }, { status: 400 });
+    }
+
+    // Check if task is set to in_progress or done when prerequisites are incomplete
+    if (status !== "todo" && Array.isArray(depends_on_task_ids) && depends_on_task_ids.length > 0) {
+      const placeholders = depends_on_task_ids.map(() => "?").join(",");
+      const checkBlockers = await db.execute({
+        sql: `SELECT id, key, title, status FROM tasks WHERE id IN (${placeholders}) AND status != 'done'`,
+        args: depends_on_task_ids,
+      });
+
+      if (checkBlockers.rows.length > 0) {
+        const blockingKeys = checkBlockers.rows.map((r) => r.key).join(", ");
+        return NextResponse.json(
+          {
+            error: `Không thể tạo công việc ở trạng thái này vì công việc tiên quyết [${blockingKeys}] chưa hoàn thành.`,
+            blockingTasks: checkBlockers.rows,
+          },
+          { status: 400 }
+        );
+      }
     }
 
     // Generate Jira key like KOMO-1, KOMO-2, ...
@@ -233,6 +293,19 @@ export async function POST(req: Request) {
       ],
     });
 
+    // Insert task dependencies if provided
+    if (Array.isArray(depends_on_task_ids) && depends_on_task_ids.length > 0) {
+      for (const depTaskId of depends_on_task_ids) {
+        if (depTaskId && depTaskId !== id) {
+          const depId = `dep_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+          await db.execute({
+            sql: "INSERT OR IGNORE INTO task_dependencies (id, task_id, depends_on_task_id) VALUES (?, ?, ?)",
+            args: [depId, id, depTaskId],
+          });
+        }
+      }
+    }
+
     // Fetch created task with user details
     const createdRes = await db.execute({
       sql: `
@@ -282,6 +355,9 @@ export async function POST(req: Request) {
       assignee_role: r.assignee_role ? String(r.assignee_role) : null,
       reporter_name: r.reporter_name ? String(r.reporter_name) : null,
       reporter_avatar: r.reporter_avatar ? String(r.reporter_avatar) : null,
+      dependencies: [],
+      isBlocked: false,
+      blockingTasks: [],
     };
 
     return NextResponse.json({ success: true, task: createdTask });

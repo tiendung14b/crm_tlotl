@@ -6,6 +6,7 @@ import { KanbanBoard, ColumnState } from "@/components/tasks/KanbanBoard";
 import { ListView } from "@/components/tasks/ListView";
 import { CreateTaskDialog } from "@/components/tasks/CreateTaskDialog";
 import { TaskDetailDrawer } from "@/components/tasks/TaskDetailDrawer";
+import { BlockedTaskModal } from "@/components/tasks/BlockedTaskModal";
 import { TASK_TYPES, TASK_PRIORITIES, TASK_STATUSES } from "@/components/tasks/TaskTypes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,6 +80,16 @@ export default function TasksPage() {
   const [createDefaultStatus, setCreateDefaultStatus] = useState("todo");
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [detailDrawerOpen, setDetailDrawerOpen] = useState(false);
+  const [blockedModalState, setBlockedModalState] = useState<{
+    open: boolean;
+    taskTitle?: string;
+    taskKey?: string;
+    targetStatus?: string;
+    blockingTasks: any[];
+  }>({
+    open: false,
+    blockingTasks: [],
+  });
 
   // Flattened tasks across all columns (for list view and counting)
   const allLoadedTasks = useMemo(() => {
@@ -311,6 +322,18 @@ export default function TasksPage() {
 
     if (!oldStatus || oldStatus === newStatus || !targetTask) return;
 
+    // Check if task is blocked and target status is not 'todo'
+    if (newStatus !== "todo" && targetTask.isBlocked && targetTask.blockingTasks?.length > 0) {
+      setBlockedModalState({
+        open: true,
+        taskKey: targetTask.key,
+        taskTitle: targetTask.title,
+        targetStatus: newStatus,
+        blockingTasks: targetTask.blockingTasks,
+      });
+      return;
+    }
+
     const updatedTask = { ...targetTask, status: newStatus };
 
     // Optimistically update columnsData
@@ -343,11 +366,25 @@ export default function TasksPage() {
     }));
 
     try {
-      await fetch(`/api/tasks/${taskId}`, {
+      const res = await fetch(`/api/tasks/${taskId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
+
+      if (!res.ok) {
+        const data = await res.json();
+        fetchInitialAllColumns();
+        if (data.blockingTasks) {
+          setBlockedModalState({
+            open: true,
+            taskKey: targetTask.key,
+            taskTitle: targetTask.title,
+            targetStatus: newStatus,
+            blockingTasks: data.blockingTasks,
+          });
+        }
+      }
     } catch (err) {
       console.error("Failed to update status:", err);
       fetchInitialAllColumns();
@@ -724,6 +761,7 @@ export default function TasksPage() {
         onOpenChange={setCreateModalOpen}
         onTaskCreated={handleTaskCreated}
         users={users}
+        allTasks={allLoadedTasks}
         defaultStatus={createDefaultStatus}
       />
 
@@ -734,6 +772,21 @@ export default function TasksPage() {
         onTaskUpdated={handleTaskUpdated}
         onTaskDeleted={handleTaskDeleted}
         users={users}
+        allTasks={allLoadedTasks}
+        onSelectTask={(id) => setSelectedTaskId(id)}
+      />
+
+      <BlockedTaskModal
+        open={blockedModalState.open}
+        onOpenChange={(open) => setBlockedModalState((prev) => ({ ...prev, open }))}
+        taskKey={blockedModalState.taskKey}
+        taskTitle={blockedModalState.taskTitle}
+        targetStatus={blockedModalState.targetStatus}
+        blockingTasks={blockedModalState.blockingTasks}
+        onOpenBlockingTask={(blockerId) => {
+          setSelectedTaskId(blockerId);
+          setDetailDrawerOpen(true);
+        }}
       />
     </div>
   );

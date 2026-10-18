@@ -88,7 +88,68 @@ export async function GET(
       user_role: c.user_role ? String(c.user_role) : null,
     }));
 
-    return NextResponse.json({ task, comments });
+    // Get dependencies (tasks that this task depends on / blocked by)
+    const depsRes = await db.execute({
+      sql: `
+        SELECT d.id as dependency_id, b.id, b.key, b.title, b.status, b.priority, b.type,
+               u.name as assignee_name, u.avatar as assignee_avatar
+        FROM task_dependencies d
+        JOIN tasks b ON d.depends_on_task_id = b.id
+        LEFT JOIN users u ON b.assignee_id = u.id
+        WHERE d.task_id = ?
+        ORDER BY b.created_at ASC
+      `,
+      args: [task.id],
+    });
+
+    const blockedBy = depsRes.rows.map((r) => ({
+      dependency_id: String(r.dependency_id),
+      id: String(r.id),
+      key: String(r.key),
+      title: String(r.title),
+      status: String(r.status),
+      priority: String(r.priority),
+      type: String(r.type),
+      assignee_name: r.assignee_name ? String(r.assignee_name) : null,
+      assignee_avatar: r.assignee_avatar ? String(r.assignee_avatar) : null,
+      isCompleted: String(r.status) === "done",
+    }));
+
+    // Tasks that THIS task blocks (tasks waiting for this task)
+    const blocksRes = await db.execute({
+      sql: `
+        SELECT d.id as dependency_id, a.id, a.key, a.title, a.status, a.priority, a.type,
+               u.name as assignee_name, u.avatar as assignee_avatar
+        FROM task_dependencies d
+        JOIN tasks a ON d.task_id = a.id
+        LEFT JOIN users u ON a.assignee_id = u.id
+        WHERE d.depends_on_task_id = ?
+        ORDER BY a.created_at ASC
+      `,
+      args: [task.id],
+    });
+
+    const blocks = blocksRes.rows.map((r) => ({
+      dependency_id: String(r.dependency_id),
+      id: String(r.id),
+      key: String(r.key),
+      title: String(r.title),
+      status: String(r.status),
+      priority: String(r.priority),
+      type: String(r.type),
+      assignee_name: r.assignee_name ? String(r.assignee_name) : null,
+      assignee_avatar: r.assignee_avatar ? String(r.assignee_avatar) : null,
+    }));
+
+    const taskWithDeps = {
+      ...task,
+      dependencies: blockedBy,
+      blocks,
+      isBlocked: blockedBy.some((b) => !b.isCompleted),
+      blockingTasks: blockedBy.filter((b) => !b.isCompleted),
+    };
+
+    return NextResponse.json({ task: taskWithDeps, comments });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -101,6 +162,44 @@ export async function PATCH(
   try {
     const { id } = await params;
     const body = await req.json();
+
+    // Check dependency block: user CANNOT move task to in_progress, in_review, or done if prerequisite tasks are not done
+    if (body.status && body.status !== "todo") {
+      const blockersRes = await db.execute({
+        sql: `
+          SELECT b.id, b.key, b.title, b.status
+          FROM task_dependencies d
+          JOIN tasks b ON d.depends_on_task_id = b.id
+          WHERE d.task_id = ? AND b.status != 'done'
+        `,
+        args: [id],
+      });
+
+      if (blockersRes.rows.length > 0) {
+        const blockingTasks = blockersRes.rows.map((r) => ({
+          id: String(r.id),
+          key: String(r.key),
+          title: String(r.title),
+          status: String(r.status),
+        }));
+
+        const statusLabels: Record<string, string> = {
+          in_progress: "Đang thực hiện",
+          in_review: "Đang review",
+          done: "Hoàn thành",
+        };
+        const targetLabel = statusLabels[body.status] || body.status;
+        const taskKeys = blockingTasks.map((t) => t.key).join(", ");
+
+        return NextResponse.json(
+          {
+            error: `Không thể chuyển sang "${targetLabel}" vì công việc này phụ thuộc vào [${taskKeys}] chưa ở trạng thái hoàn thành.`,
+            blockingTasks,
+          },
+          { status: 400 }
+        );
+      }
+    }
 
     const allowedFields = [
       "title",

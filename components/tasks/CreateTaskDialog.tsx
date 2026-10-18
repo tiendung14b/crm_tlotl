@@ -16,6 +16,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { TASK_TYPES, TASK_PRIORITIES, TASK_STATUSES } from "./TaskTypes";
 import {
@@ -35,14 +36,18 @@ import {
   Bookmark,
   CheckSquare,
   Check,
+  Lock,
+  Link2,
 } from "lucide-react";
 import { AssigneeCardTrigger } from "@/components/users/UserSelectModal";
+import { TaskSelectModal } from "./TaskSelectModal";
 
 interface CreateTaskDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onTaskCreated: (task: any) => void;
   users: any[];
+  allTasks?: any[];
   defaultStatus?: string;
 }
 
@@ -51,6 +56,7 @@ export function CreateTaskDialog({
   onOpenChange,
   onTaskCreated,
   users,
+  allTasks = [],
   defaultStatus = "todo",
 }: CreateTaskDialogProps) {
   const [title, setTitle] = useState("");
@@ -61,6 +67,8 @@ export function CreateTaskDialog({
   const [assigneeId, setAssigneeId] = useState<string>("none");
   const [estimatedHours, setEstimatedHours] = useState<string>("4");
   const [dueDate, setDueDate] = useState<string>("");
+  const [selectedDepIds, setSelectedDepIds] = useState<string[]>([]);
+  const [taskSelectModalOpen, setTaskSelectModalOpen] = useState(false);
 
   // Drag and Drop & Pending images state
   const [isDragging, setIsDragging] = useState(false);
@@ -221,6 +229,7 @@ export function CreateTaskDialog({
           estimated_hours: parseFloat(estimatedHours) || 0,
           due_date: dueDate || null,
           images: uploadedImageUrls,
+          depends_on_task_ids: selectedDepIds,
         }),
       });
 
@@ -238,6 +247,7 @@ export function CreateTaskDialog({
         setAssigneeId("none");
         setEstimatedHours("4");
         setDueDate("");
+        setSelectedDepIds([]);
         pendingImages.forEach((p) => URL.revokeObjectURL(p.preview));
         setPendingImages([]);
       } else {
@@ -649,6 +659,81 @@ export function CreateTaskDialog({
                   ))}
                 </div>
               </div>
+
+              {/* Prerequisite Tasks (Blocked By) */}
+              <div className="space-y-2 pt-1 border-t border-zinc-200/60 dark:border-zinc-800">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-medium text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                    <Lock className="size-3.5 text-amber-500" />
+                    <span>Công việc tiên quyết (Phụ thuộc vào)</span>
+                  </Label>
+                  <span className="text-[11px] text-zinc-400">Tùy chọn</span>
+                </div>
+
+                {/* Button trigger to open TaskSelectModal */}
+                <button
+                  type="button"
+                  onClick={() => setTaskSelectModalOpen(true)}
+                  className="w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-blue-500 dark:hover:border-blue-500 bg-white dark:bg-zinc-900 hover:bg-blue-50/40 dark:hover:bg-blue-950/20 text-xs transition-colors cursor-pointer group text-left"
+                >
+                  <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-300 min-w-0">
+                    <div className="size-6 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                      <Plus className="size-3.5" />
+                    </div>
+                    <span className="font-medium truncate">
+                      {selectedDepIds.length === 0
+                        ? "Bấm để mở danh sách chọn task..."
+                        : `Đã chọn ${selectedDepIds.length} task (bấm để thêm / sửa)`}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 group-hover:underline shrink-0">
+                    Duyệt task
+                  </span>
+                </button>
+
+                {selectedDepIds.length > 0 && (
+                  <div className="space-y-1.5 pt-1">
+                    {selectedDepIds.map((depId) => {
+                      const found = allTasks.find((t: any) => t.id === depId);
+                      if (!found) return null;
+                      return (
+                        <div
+                          key={depId}
+                          className="flex items-center justify-between p-2 rounded-lg bg-white dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/80 text-xs shadow-2xs"
+                        >
+                          <div className="flex items-center gap-1.5 min-w-0 flex-1 mr-2">
+                            <span className="font-mono font-bold text-blue-600 dark:text-blue-400 shrink-0">
+                              {found.key}
+                            </span>
+                            <span className="truncate text-zinc-700 dark:text-zinc-300">
+                              {found.title}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span
+                              className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                                found.status === "done"
+                                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                  : "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                              }`}
+                            >
+                              {TASK_STATUSES[found.status as keyof typeof TASK_STATUSES]?.label || found.status}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedDepIds((prev) => prev.filter((id) => id !== depId))}
+                              className="p-1 text-zinc-400 hover:text-red-500 rounded transition-colors"
+                              title="Bỏ chọn"
+                            >
+                              <X className="size-3" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </form>
@@ -693,6 +778,20 @@ export function CreateTaskDialog({
             </Button>
           </div>
         </div>
+
+        {/* Task Selection Modal */}
+        <TaskSelectModal
+          open={taskSelectModalOpen}
+          onOpenChange={setTaskSelectModalOpen}
+          mode="multi"
+          title="Chọn Công Việc Tiên Quyết (Phụ Thuộc Vào)"
+          description="Tìm kiếm và chọn các task cần hoàn thành trước khi task mới này được thực hiện"
+          selectedTaskIds={selectedDepIds}
+          initialTasks={allTasks}
+          onSelectTasks={(selectedTasks) => {
+            setSelectedDepIds(selectedTasks.map((t) => t.id));
+          }}
+        />
       </DialogContent>
     </Dialog>
   );
