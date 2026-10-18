@@ -27,6 +27,7 @@ interface ListViewProps {
   onStatusChange: (taskId: string, newStatus: string) => void;
   onDeleteTask: (taskId: string) => void;
   users: any[];
+  loadingMore?: boolean;
 }
 
 export function ListView({
@@ -35,6 +36,7 @@ export function ListView({
   onStatusChange,
   onDeleteTask,
   users,
+  loadingMore = false,
 }: ListViewProps) {
   const [taskToDelete, setTaskToDelete] = React.useState<any | null>(null);
   if (tasks.length === 0) {
@@ -181,6 +183,37 @@ export function ListView({
                 </tr>
               );
             })}
+
+            {/* Skeleton rows while loading more */}
+            {loadingMore &&
+              [1, 2].map((i) => (
+                <tr key={`loading-skeleton-${i}`} className="animate-pulse bg-zinc-50/50 dark:bg-zinc-800/20 border-b border-zinc-100 dark:border-zinc-800">
+                  <td className="px-4 py-3.5">
+                    <div className="h-4 w-16 bg-blue-200/50 dark:bg-blue-900/40 rounded" />
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="h-4 w-48 bg-zinc-200/80 dark:bg-zinc-800 rounded" />
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="h-6 w-24 bg-zinc-200/60 dark:bg-zinc-800 rounded-md" />
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="h-4 w-20 bg-zinc-200/60 dark:bg-zinc-800 rounded" />
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center gap-2">
+                      <div className="size-6 bg-zinc-200/70 dark:bg-zinc-800 rounded-full" />
+                      <div className="h-3 w-16 bg-zinc-200/70 dark:bg-zinc-800 rounded" />
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="h-3 w-16 bg-zinc-200/50 dark:bg-zinc-800 rounded" />
+                  </td>
+                  <td className="px-4 py-3.5 text-right">
+                    <div className="h-4 w-8 bg-zinc-200/50 dark:bg-zinc-800 rounded ml-auto" />
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
       </div>

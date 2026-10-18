@@ -10,7 +10,69 @@ export async function GET(req: Request) {
     const type = searchParams.get("type");
     const assigneeId = searchParams.get("assigneeId");
     const search = searchParams.get("search");
+    const pageParam = searchParams.get("page");
+    const limitParam = searchParams.get("limit");
+    const fetchAll = searchParams.get("all") === "true";
 
+    const page = Math.max(1, parseInt(pageParam || "1", 10) || 1);
+    const limit = Math.max(1, Math.min(100, parseInt(limitParam || "12", 10) || 12));
+    const offset = (page - 1) * limit;
+
+    let whereClause = " WHERE 1=1";
+    const filterArgs: any[] = [];
+
+    if (status && status !== "all") {
+      whereClause += " AND t.status = ?";
+      filterArgs.push(status);
+    }
+
+    if (priority && priority !== "all") {
+      whereClause += " AND t.priority = ?";
+      filterArgs.push(priority);
+    }
+
+    if (type && type !== "all") {
+      whereClause += " AND t.type = ?";
+      filterArgs.push(type);
+    }
+
+    if (assigneeId && assigneeId !== "all") {
+      whereClause += " AND t.assignee_id = ?";
+      filterArgs.push(assigneeId);
+    }
+
+    if (search && search.trim() !== "") {
+      whereClause += " AND (t.title LIKE ? OR t.key LIKE ? OR t.description LIKE ?)";
+      const pattern = `%${search.trim()}%`;
+      filterArgs.push(pattern, pattern, pattern);
+    }
+
+    // 1. Get filtered total count for pagination
+    const countSql = `SELECT COUNT(*) as total FROM tasks t ${whereClause}`;
+    const countRes = await db.execute({ sql: countSql, args: filterArgs });
+    const total = Number(countRes.rows[0]?.total || 0);
+
+    // 2. Get global board stats
+    const statsSql = `
+      SELECT 
+        COUNT(*) as total,
+        SUM(CASE WHEN status = 'todo' THEN 1 ELSE 0 END) as todo,
+        SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) as in_progress,
+        SUM(CASE WHEN status = 'in_review' THEN 1 ELSE 0 END) as in_review,
+        SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) as done
+      FROM tasks
+    `;
+    const statsRes = await db.execute(statsSql);
+    const statsRow = statsRes.rows[0] || {};
+    const stats = {
+      total: Number(statsRow.total || 0),
+      todo: Number(statsRow.todo || 0),
+      inProgress: Number(statsRow.in_progress || 0),
+      inReview: Number(statsRow.in_review || 0),
+      done: Number(statsRow.done || 0),
+    };
+
+    // 3. Fetch paginated tasks query
     let query = `
       SELECT 
         t.id,
@@ -36,40 +98,18 @@ export async function GET(req: Request) {
       FROM tasks t
       LEFT JOIN users u ON t.assignee_id = u.id
       LEFT JOIN users r ON t.reporter_id = r.id
-      WHERE 1=1
+      ${whereClause}
+      ORDER BY t.order_index ASC, t.created_at DESC
     `;
 
-    const args: any[] = [];
+    const queryArgs = [...filterArgs];
 
-    if (status && status !== "all") {
-      query += " AND t.status = ?";
-      args.push(status);
+    if (!fetchAll) {
+      query += " LIMIT ? OFFSET ?";
+      queryArgs.push(limit, offset);
     }
 
-    if (priority && priority !== "all") {
-      query += " AND t.priority = ?";
-      args.push(priority);
-    }
-
-    if (type && type !== "all") {
-      query += " AND t.type = ?";
-      args.push(type);
-    }
-
-    if (assigneeId && assigneeId !== "all") {
-      query += " AND t.assignee_id = ?";
-      args.push(assigneeId);
-    }
-
-    if (search && search.trim() !== "") {
-      query += " AND (t.title LIKE ? OR t.key LIKE ? OR t.description LIKE ?)";
-      const pattern = `%${search.trim()}%`;
-      args.push(pattern, pattern, pattern);
-    }
-
-    query += " ORDER BY t.order_index ASC, t.created_at DESC";
-
-    const res = await db.execute({ sql: query, args });
+    const res = await db.execute({ sql: query, args: queryArgs });
 
     const tasks = res.rows.map((r) => {
       let parsedImages: string[] = [];
@@ -105,7 +145,20 @@ export async function GET(req: Request) {
       };
     });
 
-    return NextResponse.json({ tasks });
+    const totalPages = Math.ceil(total / limit);
+    const hasMore = fetchAll ? false : offset + tasks.length < total;
+
+    return NextResponse.json({
+      tasks,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasMore,
+      },
+      stats,
+    });
   } catch (error: any) {
     console.error("Error fetching tasks:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
