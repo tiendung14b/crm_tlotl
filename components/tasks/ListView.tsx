@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Calendar, Clock, ExternalLink, Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface ListViewProps {
   tasks: any[];
@@ -35,6 +36,7 @@ export function ListView({
   onDeleteTask,
   users,
 }: ListViewProps) {
+  const [taskToDelete, setTaskToDelete] = React.useState<any | null>(null);
   if (tasks.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-center">
@@ -168,8 +170,8 @@ export function ListView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onDeleteTask(task.id)}
-                        className="p-1 rounded text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                        onClick={() => setTaskToDelete(task)}
+                        className="p-1 rounded text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                         title="Xóa công việc"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -182,6 +184,36 @@ export function ListView({
           </tbody>
         </table>
       </div>
+
+      {/* Delete Task Confirmation Popup */}
+      <ConfirmDialog
+        open={!!taskToDelete}
+        onOpenChange={(open) => !open && setTaskToDelete(null)}
+        title={`Xác nhận xóa công việc ${taskToDelete?.key || ""}`}
+        description={
+          <div className="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+            <p>
+              Bạn có chắc chắn muốn xóa công việc{" "}
+              <strong className="text-zinc-900 dark:text-zinc-100 font-semibold font-mono">
+                {taskToDelete?.key}
+              </strong>
+              {taskToDelete?.title ? ` - "${taskToDelete.title}"` : ""}?
+            </p>
+            <p className="text-zinc-500 dark:text-zinc-400">
+              Công việc này sẽ bị xóa vĩnh viễn khỏi danh sách và cơ sở dữ liệu.
+            </p>
+          </div>
+        }
+        confirmText="Xóa công việc"
+        cancelText="Hủy bỏ"
+        variant="danger"
+        onConfirm={() => {
+          if (taskToDelete) {
+            onDeleteTask(taskToDelete.id);
+            setTaskToDelete(null);
+          }
+        }}
+      />
     </div>
   );
 }

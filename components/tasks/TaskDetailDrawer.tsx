@@ -44,6 +44,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
 import { AssigneeCardTrigger } from "@/components/users/UserSelectModal";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface TaskDetailDrawerProps {
   taskId: string | null;
@@ -66,6 +67,8 @@ export function TaskDetailDrawer({
   const [task, setTask] = useState<any>(null);
   const [comments, setComments] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Comments state
   const [newComment, setNewComment] = useState("");
@@ -324,16 +327,25 @@ export function TaskDetailDrawer({
     }
   };
 
-  const handleDelete = async () => {
-    if (!task || !confirm(`Bạn có chắc chắn muốn xóa công việc ${task.key}?`)) return;
+  const handleDelete = () => {
+    if (!task) return;
+    setDeleteConfirmOpen(true);
+  };
+
+  const executeDelete = async () => {
+    if (!task) return;
     try {
+      setIsDeleting(true);
       const res = await fetch(`/api/tasks/${task.id}`, { method: "DELETE" });
       if (res.ok) {
+        setDeleteConfirmOpen(false);
         onTaskDeleted(task.id);
         onOpenChange(false);
       }
     } catch (err) {
       console.error(err);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -928,6 +940,32 @@ export function TaskDetailDrawer({
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Delete Confirmation Popup */}
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        title={`Xác nhận xóa công việc ${task?.key}`}
+        description={
+          <div className="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+            <p>
+              Bạn có chắc chắn muốn xóa vĩnh viễn công việc{" "}
+              <strong className="text-zinc-900 dark:text-zinc-100 font-semibold font-mono">
+                {task?.key}
+              </strong>
+              {task?.title ? ` - "${task.title}"` : ""}?
+            </p>
+            <p className="text-zinc-500 dark:text-zinc-400">
+              Hành động này sẽ xóa hoàn toàn công việc cùng các bình luận và tệp đính kèm liên quan. Dữ liệu không thể khôi phục sau khi xóa.
+            </p>
+          </div>
+        }
+        confirmText="Xóa vĩnh viễn"
+        cancelText="Hủy bỏ"
+        variant="danger"
+        loading={isDeleting}
+        onConfirm={executeDelete}
+      />
     </>
   );
 }

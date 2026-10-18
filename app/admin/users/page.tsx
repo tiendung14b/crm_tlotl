@@ -42,6 +42,7 @@ import {
   KeyRound,
   CheckCircle,
 } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export default function UserManagementPage() {
   const { user } = useAuth();
@@ -72,6 +73,26 @@ export default function UserManagementPage() {
 
   // Switch / Login helper
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+
+  // Confirmation dialogs state
+  const [statusConfirmUser, setStatusConfirmUser] = useState<any | null>(null);
+  const [statusLoading, setStatusLoading] = useState(false);
+
+  const [deleteConfirmUser, setDeleteConfirmUser] = useState<any | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  // Notice dialog state
+  const [noticeModal, setNoticeModal] = useState<{
+    open: boolean;
+    title: string;
+    message: string;
+    variant?: "danger" | "warning" | "info";
+  }>({
+    open: false,
+    title: "",
+    message: "",
+    variant: "warning",
+  });
 
   const fetchUsers = async () => {
     try {
@@ -136,56 +157,105 @@ export default function UserManagementPage() {
     }
   };
 
-  const handleToggleStatus = async (targetUser: any) => {
+  const handleToggleStatus = (targetUser: any) => {
     if (!isAdmin) {
-      alert("Chỉ Admin mới có quyền thay đổi trạng thái tài khoản!");
+      setNoticeModal({
+        open: true,
+        title: "Không có quyền thực hiện",
+        message: "Chỉ Quản trị viên (Admin) mới có quyền kích hoạt hoặc tạm khóa tài khoản người dùng.",
+        variant: "warning",
+      });
       return;
     }
-    const nextStatus = targetUser.status === "active" ? "inactive" : "active";
-    const confirmMsg =
-      nextStatus === "inactive"
-        ? `Bạn có chắc muốn tạm khóa tài khoản @${targetUser.username}?`
-        : `Bạn có chắc muốn kích hoạt lại tài khoản @${targetUser.username}?`;
+    setStatusConfirmUser(targetUser);
+  };
 
-    if (!confirm(confirmMsg)) return;
-
+  const executeToggleStatus = async () => {
+    if (!statusConfirmUser) return;
+    const nextStatus = statusConfirmUser.status === "active" ? "inactive" : "active";
     try {
-      const res = await fetch(`/api/users/${targetUser.id}`, {
+      setStatusLoading(true);
+      const res = await fetch(`/api/users/${statusConfirmUser.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: nextStatus }),
       });
       if (res.ok) {
         setUsers((prev) =>
-          prev.map((u) => (u.id === targetUser.id ? { ...u, status: nextStatus } : u))
+          prev.map((u) => (u.id === statusConfirmUser.id ? { ...u, status: nextStatus } : u))
         );
+        setStatusConfirmUser(null);
+      } else {
+        const d = await res.json();
+        setNoticeModal({
+          open: true,
+          title: "Thao tác thất bại",
+          message: d.error || "Không thể cập nhật trạng thái người dùng.",
+          variant: "danger",
+        });
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      setNoticeModal({
+        open: true,
+        title: "Lỗi kết nối",
+        message: err.message || "Đã xảy ra lỗi khi kết nối tới máy chủ.",
+        variant: "danger",
+      });
+    } finally {
+      setStatusLoading(false);
     }
   };
 
-  const handleDeleteUser = async (targetUser: any) => {
+  const handleDeleteUser = (targetUser: any) => {
     if (!isAdmin) {
-      alert("Chỉ Admin mới có quyền xóa tài khoản!");
+      setNoticeModal({
+        open: true,
+        title: "Không có quyền thực hiện",
+        message: "Chỉ Quản trị viên (Admin) mới có quyền xóa tài khoản người dùng.",
+        variant: "warning",
+      });
       return;
     }
     if (user?.id === targetUser.id) {
-      alert("Bạn không thể tự xóa tài khoản của chính mình!");
+      setNoticeModal({
+        open: true,
+        title: "Thao tác không hợp lệ",
+        message: "Bạn không thể tự xóa tài khoản của chính mình khi đang đăng nhập.",
+        variant: "warning",
+      });
       return;
     }
-    if (!confirm(`Bạn có chắc muốn xóa vĩnh viễn tài khoản @${targetUser.username}?`)) return;
+    setDeleteConfirmUser(targetUser);
+  };
 
+  const executeDeleteUser = async () => {
+    if (!deleteConfirmUser) return;
     try {
-      const res = await fetch(`/api/users/${targetUser.id}`, { method: "DELETE" });
+      setDeleteLoading(true);
+      const res = await fetch(`/api/users/${deleteConfirmUser.id}`, { method: "DELETE" });
       if (res.ok) {
-        setUsers((prev) => prev.filter((u) => u.id !== targetUser.id));
+        setUsers((prev) => prev.filter((u) => u.id !== deleteConfirmUser.id));
+        setDeleteConfirmUser(null);
       } else {
         const d = await res.json();
-        alert(d.error || "Không thể xóa");
+        setNoticeModal({
+          open: true,
+          title: "Không thể xóa người dùng",
+          message: d.error || "Không thể xóa tài khoản này.",
+          variant: "danger",
+        });
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      setNoticeModal({
+        open: true,
+        title: "Lỗi kết nối",
+        message: err.message || "Đã xảy ra lỗi khi xóa người dùng.",
+        variant: "danger",
+      });
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -814,6 +884,80 @@ export default function UserManagementPage() {
       </Dialog>
 
       <LoginModal open={loginModalOpen} onOpenChange={setLoginModalOpen} />
+
+      {/* Status Toggle Confirmation Popup */}
+      <ConfirmDialog
+        open={!!statusConfirmUser}
+        onOpenChange={(open) => !open && setStatusConfirmUser(null)}
+        title={
+          statusConfirmUser?.status === "active"
+            ? `Khóa tài khoản @${statusConfirmUser?.username}`
+            : `Kích hoạt tài khoản @${statusConfirmUser?.username}`
+        }
+        description={
+          <div className="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+            <p>
+              Bạn có chắc chắn muốn{" "}
+              <strong className="text-zinc-900 dark:text-zinc-100 font-semibold">
+                {statusConfirmUser?.status === "active" ? "tạm khóa" : "kích hoạt lại"}
+              </strong>{" "}
+              tài khoản của{" "}
+              <strong className="text-zinc-900 dark:text-zinc-100 font-semibold">
+                {statusConfirmUser?.name} (@{statusConfirmUser?.username})
+              </strong>
+              ?
+            </p>
+            <p className="text-zinc-500 dark:text-zinc-400">
+              {statusConfirmUser?.status === "active"
+                ? "Người dùng này sẽ bị thu hồi phiên làm việc và không thể đăng nhập vào hệ thống cho tới khi được kích hoạt lại."
+                : "Người dùng này sẽ có thể đăng nhập và truy cập hệ thống ngay lập tức."}
+            </p>
+          </div>
+        }
+        confirmText={statusConfirmUser?.status === "active" ? "Tạm khóa tài khoản" : "Kích hoạt tài khoản"}
+        cancelText="Hủy bỏ"
+        variant={statusConfirmUser?.status === "active" ? "warning" : "success"}
+        loading={statusLoading}
+        onConfirm={executeToggleStatus}
+      />
+
+      {/* Delete User Confirmation Popup */}
+      <ConfirmDialog
+        open={!!deleteConfirmUser}
+        onOpenChange={(open) => !open && setDeleteConfirmUser(null)}
+        title={`Xác nhận xóa tài khoản @${deleteConfirmUser?.username}`}
+        description={
+          <div className="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+            <p>
+              Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản của{" "}
+              <strong className="text-zinc-900 dark:text-zinc-100 font-semibold">
+                {deleteConfirmUser?.name} (@{deleteConfirmUser?.username})
+              </strong>
+              ?
+            </p>
+            <p className="text-red-500 dark:text-red-400 font-medium">
+              Cảnh báo: Toàn bộ thông tin tài khoản và phân quyền sẽ bị xóa hoàn toàn khỏi cơ sở dữ liệu và không thể hoàn tác!
+            </p>
+          </div>
+        }
+        confirmText="Xóa vĩnh viễn"
+        cancelText="Hủy bỏ"
+        variant="danger"
+        loading={deleteLoading}
+        onConfirm={executeDeleteUser}
+      />
+
+      {/* Notice/Alert Modal */}
+      <ConfirmDialog
+        open={noticeModal.open}
+        onOpenChange={(open) => setNoticeModal((prev) => ({ ...prev, open }))}
+        title={noticeModal.title}
+        description={noticeModal.message}
+        confirmText="Đã hiểu"
+        cancelText="Đóng"
+        variant={noticeModal.variant || "warning"}
+        onConfirm={() => setNoticeModal((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 }
