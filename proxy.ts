@@ -25,6 +25,8 @@ const PUBLIC_PATHS = [
   "/api/auth/login",
   "/api/auth/refresh",
   "/api/auth/logout",
+  "/api/locations",
+  "/api/recommender",
 ];
 
 export async function proxy(request: NextRequest) {

@@ -21,6 +21,8 @@ import {
   Cloud,
   User,
   Settings,
+  Compass,
+  Sparkles,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -77,12 +79,27 @@ export function Sidebar() {
         <nav className="flex flex-col gap-1">
           <NavItem icon={LayoutDashboard} label="Dashboard Tổng Quan" href="/" active={pathname === "/"} />
           <NavItem
+            icon={Sparkles}
+            label="Gợi Ý Du Lịch (AI)"
+            badge="Hybrid"
+            href="/recommendations"
+            active={pathname?.startsWith("/recommendations")}
+            highlight={pathname?.startsWith("/recommendations")}
+          />
+          <NavItem
+            icon={Compass}
+            label="Quản Lý Địa Điểm"
+            badge="56"
+            href="/locations"
+            active={pathname?.startsWith("/locations")}
+            highlight={pathname?.startsWith("/locations")}
+          />
+          <NavItem
             icon={CheckSquare}
             label="Quản Lý Task (Jira)"
             badge="6"
             href="/tasks"
             active={pathname?.startsWith("/tasks")}
-            highlight
           />
           <NavItem
             icon={User}

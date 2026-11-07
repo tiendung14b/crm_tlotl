@@ -84,6 +84,59 @@ export async function initDb() {
   await db.execute(`CREATE INDEX IF NOT EXISTS idx_task_deps_task_id ON task_dependencies(task_id);`);
   await db.execute(`CREATE INDEX IF NOT EXISTS idx_task_deps_depends_on ON task_dependencies(depends_on_task_id);`);
 
+  // Locations table (preserves dataset IDs for AI training model)
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS locations (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      original_name TEXT,
+      url TEXT,
+      description TEXT,
+      location_type TEXT DEFAULT 'attraction',
+      open_hours TEXT,
+      close_hours TEXT,
+      address TEXT,
+      city TEXT,
+      latitude REAL,
+      longitude REAL,
+      image_url TEXT,
+      gallery TEXT,
+      ticket_price TEXT,
+      contact_phone TEXT,
+      website TEXT,
+      status TEXT NOT NULL DEFAULT 'active',
+      rating_avg REAL DEFAULT 0,
+      review_count INTEGER DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+
+  await db.execute(`CREATE INDEX IF NOT EXISTS idx_locations_city ON locations(city);`);
+  await db.execute(`CREATE INDEX IF NOT EXISTS idx_locations_type ON locations(location_type);`);
+  await db.execute(`CREATE INDEX IF NOT EXISTS idx_locations_status ON locations(status);`);
+
+  // Location reviews table (preserves review IDs and links to locations)
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS location_reviews (
+      id TEXT PRIMARY KEY,
+      location_id TEXT NOT NULL,
+      author TEXT,
+      country TEXT,
+      contributions TEXT,
+      group_type TEXT,
+      rating REAL DEFAULT 5,
+      date TEXT,
+      title TEXT,
+      content TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (location_id) REFERENCES locations(id) ON DELETE CASCADE
+    );
+  `);
+
+  await db.execute(`CREATE INDEX IF NOT EXISTS idx_reviews_location_id ON location_reviews(location_id);`);
+  await db.execute(`CREATE INDEX IF NOT EXISTS idx_reviews_rating ON location_reviews(rating);`);
+
   console.log("Tables verified.");
 
   // Seed admin user only if it does not already exist

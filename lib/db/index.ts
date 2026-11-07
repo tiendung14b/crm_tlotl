@@ -54,3 +54,43 @@ export interface TaskComment {
   user_avatar?: string | null;
   user_role?: string | null;
 }
+
+export interface Location {
+  id: string;
+  name: string;
+  original_name?: string | null;
+  url?: string | null;
+  description?: string | null;
+  location_type: string;
+  open_hours?: string | null;
+  close_hours?: string | null;
+  address?: string | null;
+  city?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  image_url?: string | null;
+  gallery?: string | null; // JSON string
+  ticket_price?: string | null;
+  contact_phone?: string | null;
+  website?: string | null;
+  status: "active" | "draft" | "archived";
+  rating_avg: number;
+  review_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LocationReview {
+  id: string;
+  location_id: string;
+  author?: string | null;
+  country?: string | null;
+  contributions?: string | null;
+  group_type?: string | null;
+  rating: number;
+  date?: string | null;
+  title?: string | null;
+  content?: string | null;
+  created_at: string;
+}
+

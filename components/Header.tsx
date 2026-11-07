@@ -23,6 +23,12 @@ export function Header() {
   const { user } = useAuth();
 
   const getBreadcrumbs = () => {
+    if (pathname?.startsWith("/recommendations")) {
+      return { parent: "Du Lịch & AI", parentHref: "/recommendations", current: "Demo Tính Năng Gợi Ý (AI Hybrid)" };
+    }
+    if (pathname?.startsWith("/locations")) {
+      return { parent: "Du Lịch & AI", parentHref: "/locations", current: "Quản Lý Địa Điểm (Dataset Hub)" };
+    }
     if (pathname?.startsWith("/tasks")) {
       return { parent: "Quản Lý Dự Án", parentHref: "/tasks", current: "Jira Sprint Board (Tasks)" };
     }
