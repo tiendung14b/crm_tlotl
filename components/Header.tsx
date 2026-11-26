@@ -38,6 +38,9 @@ export function Header() {
     if (pathname?.startsWith("/admin/users")) {
       return { parent: "Cài Đặt Hệ Thống", parentHref: "/admin/users", current: "Quản Trị Người Dùng" };
     }
+    if (pathname?.startsWith("/admin/surveys")) {
+      return { parent: "Cài Đặt Hệ Thống", parentHref: "/admin/surveys", current: "Khảo Sát Chuyên Gia" };
+    }
     if (pathname?.startsWith("/profile")) {
       return { parent: "Tài Khoản", parentHref: "/profile", current: "Hồ Sơ Cá Nhân" };
     }

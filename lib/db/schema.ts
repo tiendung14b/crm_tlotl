@@ -1,6 +1,25 @@
 import { db } from "./index";
 import bcrypt from "bcryptjs";
 
+export async function ensureSurveyTable() {
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS survey_responses (
+      id TEXT PRIMARY KEY,
+      survey_version TEXT NOT NULL DEFAULT '2.0',
+      respondent_name TEXT,
+      respondent_role TEXT NOT NULL,
+      years_experience TEXT NOT NULL,
+      customer_segment TEXT,
+      regions TEXT NOT NULL DEFAULT '[]',
+      payload_json TEXT NOT NULL,
+      user_agent TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+  await db.execute(`CREATE INDEX IF NOT EXISTS idx_survey_created_at ON survey_responses(created_at DESC);`);
+  await db.execute(`CREATE INDEX IF NOT EXISTS idx_survey_role ON survey_responses(respondent_role);`);
+}
+
 export async function initDb() {
   console.log("Setting up database tables in Turso...");
 
@@ -136,6 +155,8 @@ export async function initDb() {
 
   await db.execute(`CREATE INDEX IF NOT EXISTS idx_reviews_location_id ON location_reviews(location_id);`);
   await db.execute(`CREATE INDEX IF NOT EXISTS idx_reviews_rating ON location_reviews(rating);`);
+
+  await ensureSurveyTable();
 
   console.log("Tables verified.");
 

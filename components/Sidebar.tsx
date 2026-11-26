@@ -23,6 +23,7 @@ import {
   Settings,
   Compass,
   Sparkles,
+  ClipboardList,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -128,6 +129,13 @@ export function Sidebar() {
               href="/admin/settings"
               active={pathname?.startsWith("/admin/settings")}
               badge="Config"
+            />
+            <NavItem
+              icon={ClipboardList}
+              label="Khảo Sát Chuyên Gia"
+              href="/admin/surveys"
+              active={pathname?.startsWith("/admin/surveys")}
+              badge="Survey"
             />
           </nav>
         </div>

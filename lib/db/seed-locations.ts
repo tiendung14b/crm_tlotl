@@ -22,7 +22,19 @@ interface RawLocation {
   openHours?: string;
   closeHours?: string;
   locationType?: string;
+  city?: string;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
   reviews?: RawReview[];
+}
+
+interface LocationCityMeta {
+  name: string;
+  city: string;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 // Landmark enrichment dictionary with exact Vietnamese names, cities, addresses, GPS, and high quality Unsplash photos
@@ -43,9 +55,9 @@ const ENRICHMENT_MAP: Record<
   "36cc7668-1bf5-418f-8886-d34623b2f300": {
     name: "Lăng Chủ tịch Hồ Chí Minh (Ho Chi Minh Mausoleum)",
     city: "Hà Nội",
-    address: "2 Hùng Vương, Điện Bàn, Ba Đình, Hà Nội",
-    lat: 21.0368,
-    lng: 105.8346,
+    address: "2 Hùng Vương, Điện Biên, Ba Đình, Hà Nội",
+    lat: 21.03678,
+    lng: 105.83465,
     type: "attraction",
     price: "Miễn phí (người Việt) / 25.000đ (khách quốc tế)",
     image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1000&auto=format&fit=crop&q=80",
@@ -57,9 +69,9 @@ const ENRICHMENT_MAP: Record<
   "c23ab7d7-161e-465d-abb7-6182b64a222f": {
     name: "Phở Thìn Lò Đúc (Pho Thin)",
     city: "Hà Nội",
-    address: "13 Lò Đúc, Ngô Thì Nhậm, Hai Bà Trưng, Hà Nội",
-    lat: 21.0189,
-    lng: 105.8576,
+    address: "13 Lò Đúc, Phạm Đình Hổ, Hai Bà Trưng, Hà Nội",
+    lat: 21.01809,
+    lng: 105.85652,
     type: "restaurant",
     price: "70.000đ - 100.000đ",
     image: "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=1000&auto=format&fit=crop&q=80",
@@ -70,9 +82,9 @@ const ENRICHMENT_MAP: Record<
   "afaccbfe-0703-4069-aef2-ba08c61965b5": {
     name: "Phố Cổ Hà Nội (Hanoi Old Quarter)",
     city: "Hà Nội",
-    address: "Khu vực 36 phố phường, Hoàn Kiếm, Hà Nội",
-    lat: 21.0333,
-    lng: 105.85,
+    address: "Khu phố cổ 36 phố phường, Hoàn Kiếm, Hà Nội",
+    lat: 21.03412,
+    lng: 105.85065,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1000&auto=format&fit=crop&q=80",
@@ -85,8 +97,8 @@ const ENRICHMENT_MAP: Record<
     name: "Di tích Lịch sử Nhà tù Hỏa Lò (Hoa Lo Prison)",
     city: "Hà Nội",
     address: "1 Hoả Lò, Trần Hưng Đạo, Hoàn Kiếm, Hà Nội",
-    lat: 21.0253,
-    lng: 105.8465,
+    lat: 21.02534,
+    lng: 105.84647,
     type: "attraction",
     price: "30.000đ / người",
     image: "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=1000&auto=format&fit=crop&q=80",
@@ -97,9 +109,9 @@ const ENRICHMENT_MAP: Record<
   "2c596a36-1a81-4dee-b6c6-9ed38b453c89": {
     name: "Chợ Đêm Phố Cổ Hà Nội (Night Market)",
     city: "Hà Nội",
-    address: "Phố Hàng Đào đến Đồng Xuân, Hoàn Kiếm, Hà Nội",
-    lat: 21.0345,
-    lng: 105.8512,
+    address: "Phố Hàng Đào - Đồng Xuân, Hoàn Kiếm, Hà Nội",
+    lat: 21.03528,
+    lng: 105.85051,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1000&auto=format&fit=crop&q=80",
@@ -108,8 +120,18 @@ const ENRICHMENT_MAP: Record<
     name: "Bảo tàng Phụ nữ Việt Nam (Vietnamese Women's Museum)",
     city: "Hà Nội",
     address: "36 Lý Thường Kiệt, Hàng Bài, Hoàn Kiếm, Hà Nội",
-    lat: 21.0238,
-    lng: 105.852,
+    lat: 21.02332,
+    lng: 105.85168,
+    type: "attraction",
+    price: "40.000đ / người",
+    image: "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=1000&auto=format&fit=crop&q=80",
+  },
+  "9d0176e5-1b12-4660-ba6e-21ca71876341": {
+    name: "Bảo tàng Phụ nữ Việt Nam (Vietnamese Women's Museum)",
+    city: "Hà Nội",
+    address: "36 Lý Thường Kiệt, Hàng Bài, Hoàn Kiếm, Hà Nội",
+    lat: 21.02332,
+    lng: 105.85168,
     type: "attraction",
     price: "40.000đ / người",
     image: "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=1000&auto=format&fit=crop&q=80",
@@ -118,8 +140,18 @@ const ENRICHMENT_MAP: Record<
     name: "Nhà thờ Lớn Hà Nội (St. Joseph's Cathedral)",
     city: "Hà Nội",
     address: "40 Nhà Chung, Hàng Trống, Hoàn Kiếm, Hà Nội",
-    lat: 21.0288,
-    lng: 105.8496,
+    lat: 21.02875,
+    lng: 105.84886,
+    type: "attraction",
+    price: "Miễn phí",
+    image: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=1000&auto=format&fit=crop&q=80",
+  },
+  "08d1ba74-fc6e-4494-aa31-e469c467a84f": {
+    name: "Nhà thờ Lớn Hà Nội (St. Joseph's Cathedral)",
+    city: "Hà Nội",
+    address: "40 Nhà Chung, Hàng Trống, Hoàn Kiếm, Hà Nội",
+    lat: 21.02875,
+    lng: 105.84886,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=1000&auto=format&fit=crop&q=80",
@@ -127,9 +159,9 @@ const ENRICHMENT_MAP: Record<
   "7b9e2a8d-95b2-4097-b3df-0bcc1ca4b3f8": {
     name: "Bảo tàng Lịch sử Quân sự Việt Nam (Vietnam Military History Museum)",
     city: "Hà Nội",
-    address: "Đại lộ Thăng Long, Tây Mỗ, Nam Từ Liêm, Hà Nội",
-    lat: 21.0322,
-    lng: 105.8398,
+    address: "28A Điện Biên Phủ, Điện Biên, Ba Đình, Hà Nội",
+    lat: 21.03245,
+    lng: 105.84015,
     type: "attraction",
     price: "40.000đ / người",
     image: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1000&auto=format&fit=crop&q=80",
@@ -137,9 +169,9 @@ const ENRICHMENT_MAP: Record<
   "54d55a0c-8081-4dbc-8d7f-079e6185b0fe": {
     name: "Phố Đường Tàu Hà Nội (Hanoi Train Street)",
     city: "Hà Nội",
-    address: "Phố Phùng Hưng / Trần Phú, Hoàn Kiếm, Hà Nội",
-    lat: 21.0285,
-    lng: 105.8436,
+    address: "Ngõ 224 Lê Duẩn / 5 Trần Phú, Hàng Bông, Hoàn Kiếm, Hà Nội",
+    lat: 21.02944,
+    lng: 105.84372,
     type: "attraction",
     price: "Miễn phí (chỉ cần gọi đồ uống)",
     image: "https://images.unsplash.com/photo-1528127269322-539801943592?w=1000&auto=format&fit=crop&q=80",
@@ -148,8 +180,8 @@ const ENRICHMENT_MAP: Record<
     name: "Hồ Tây Hà Nội (West Lake)",
     city: "Hà Nội",
     address: "Quận Tây Hồ, Hà Nội",
-    lat: 21.0545,
-    lng: 105.8239,
+    lat: 21.05833,
+    lng: 105.82333,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1000&auto=format&fit=crop&q=80",
@@ -158,8 +190,8 @@ const ENRICHMENT_MAP: Record<
     name: "Phố Bia Tạ Hiện (Ta Hien Street)",
     city: "Hà Nội",
     address: "Phố Tạ Hiện, Hàng Buồm, Hoàn Kiếm, Hà Nội",
-    lat: 21.034,
-    lng: 105.8523,
+    lat: 21.03462,
+    lng: 105.85225,
     type: "attraction",
     price: "50.000đ - 200.000đ",
     image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1000&auto=format&fit=crop&q=80",
@@ -167,9 +199,19 @@ const ENRICHMENT_MAP: Record<
   "5cfba075-5bb7-40fc-8c96-2a12775ff893": {
     name: "Chợ Đồng Xuân (Dong Xuan Market)",
     city: "Hà Nội",
-    address: "Đồng Xuân, Hoàn Kiếm, Hà Nội",
-    lat: 21.0381,
-    lng: 105.8499,
+    address: "15 Cầu Đông, Đồng Xuân, Hoàn Kiếm, Hà Nội",
+    lat: 21.03819,
+    lng: 105.84988,
+    type: "attraction",
+    price: "Miễn phí tham quan",
+    image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1000&auto=format&fit=crop&q=80",
+  },
+  "2dd522f5-52df-4e38-9fd3-2c6901b12043": {
+    name: "Chợ Đồng Xuân (Dong Xuan Market)",
+    city: "Hà Nội",
+    address: "15 Cầu Đông, Đồng Xuân, Hoàn Kiếm, Hà Nội",
+    lat: 21.03819,
+    lng: 105.84988,
     type: "attraction",
     price: "Miễn phí tham quan",
     image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1000&auto=format&fit=crop&q=80",
@@ -177,9 +219,19 @@ const ENRICHMENT_MAP: Record<
   "971b7608-afaa-44e4-b188-ed513e25014e": {
     name: "Hồ Hoàn Kiếm - Hồ Gươm (Hoan Kiem Lake)",
     city: "Hà Nội",
-    address: "Hàng Trống, Hoàn Kiếm, Hà Nội",
-    lat: 21.0285,
-    lng: 105.8542,
+    address: "Đinh Tiên Hoàng, Hàng Trống, Hoàn Kiếm, Hà Nội",
+    lat: 21.02878,
+    lng: 105.85236,
+    type: "attraction",
+    price: "Miễn phí",
+    image: "https://images.unsplash.com/photo-1528127269322-539801943592?w=1000&auto=format&fit=crop&q=80",
+  },
+  "048e774a-5326-4708-8173-be78f9d6df86": {
+    name: "Hồ Hoàn Kiếm - Hồ Gươm (Hoan Kiem Lake)",
+    city: "Hà Nội",
+    address: "Đinh Tiên Hoàng, Hàng Trống, Hoàn Kiếm, Hà Nội",
+    lat: 21.02878,
+    lng: 105.85236,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1528127269322-539801943592?w=1000&auto=format&fit=crop&q=80",
@@ -187,9 +239,19 @@ const ENRICHMENT_MAP: Record<
   "88ce1d0a-714b-452c-8bc3-e879e5da3dfb": {
     name: "Bảo tàng Dân tộc học Việt Nam (Museum of Ethnology)",
     city: "Hà Nội",
-    address: "Nguyễn Văn Huyên, Quan Hoa, Cầu Giấy, Hà Nội",
-    lat: 21.0406,
-    lng: 105.7985,
+    address: "Đường Nguyễn Văn Huyên, Quan Hoa, Cầu Giấy, Hà Nội",
+    lat: 21.04039,
+    lng: 105.79875,
+    type: "attraction",
+    price: "40.000đ / người",
+    image: "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=1000&auto=format&fit=crop&q=80",
+  },
+  "23ebe45e-6cc2-420a-9970-d3d731dda91a": {
+    name: "Bảo tàng Dân tộc học Việt Nam (Museum of Ethnology)",
+    city: "Hà Nội",
+    address: "Đường Nguyễn Văn Huyên, Quan Hoa, Cầu Giấy, Hà Nội",
+    lat: 21.04039,
+    lng: 105.79875,
     type: "attraction",
     price: "40.000đ / người",
     image: "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=1000&auto=format&fit=crop&q=80",
@@ -198,8 +260,8 @@ const ENRICHMENT_MAP: Record<
     name: "Văn Miếu - Quốc Tử Giám (Temple of Literature)",
     city: "Hà Nội",
     address: "58 Quốc Tử Giám, Văn Miếu, Đống Đa, Hà Nội",
-    lat: 21.0276,
-    lng: 105.8355,
+    lat: 21.02778,
+    lng: 105.83556,
     type: "attraction",
     price: "30.000đ / người",
     image: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=1000&auto=format&fit=crop&q=80",
@@ -208,8 +270,8 @@ const ENRICHMENT_MAP: Record<
     name: "Bún Chả Ta Hà Nội (Bun Cha Ta)",
     city: "Hà Nội",
     address: "21 Nguyễn Hữu Huân, Lý Thái Tổ, Hoàn Kiếm, Hà Nội",
-    lat: 21.0342,
-    lng: 105.8505,
+    lat: 21.03321,
+    lng: 105.85421,
     type: "restaurant",
     price: "70.000đ - 120.000đ",
     image: "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=1000&auto=format&fit=crop&q=80",
@@ -217,9 +279,9 @@ const ENRICHMENT_MAP: Record<
   "2f3a4dd6-8033-498c-b33d-63b82a8751d9": {
     name: "Bún Bò Huế O Xuân (Bun Bo Hue O Xuan)",
     city: "Hà Nội",
-    address: "5D Quang Trung, Tràng Tiền, Hoàn Kiếm, Hà Nội",
-    lat: 21.0205,
-    lng: 105.8525,
+    address: "5D Quang Trung, Trần Hưng Đạo, Hoàn Kiếm, Hà Nội",
+    lat: 21.02471,
+    lng: 105.84928,
     type: "restaurant",
     price: "50.000đ - 80.000đ",
     image: "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=1000&auto=format&fit=crop&q=80",
@@ -237,9 +299,9 @@ const ENRICHMENT_MAP: Record<
   "92430028-2fda-4f88-bf2b-c2ce43001fae": {
     name: "Hanoi-Oi Kitchen (Nhà Hàng Hà Nội Ơi)",
     city: "Hà Nội",
-    address: "18 Tạ Hiện, Hàng Buồm, Hoàn Kiếm, Hà Nội",
-    lat: 21.0328,
-    lng: 105.851,
+    address: "42 Hàng Bè, Hàng Bạc, Hoàn Kiếm, Hà Nội",
+    lat: 21.03318,
+    lng: 105.85354,
     type: "restaurant",
     price: "60.000đ - 150.000đ",
     image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1000&auto=format&fit=crop&q=80",
@@ -258,8 +320,8 @@ const ENRICHMENT_MAP: Record<
     name: "Vườn Hoa Lý Thái Tổ (Ly Thai To Park)",
     city: "Hà Nội",
     address: "Đinh Tiên Hoàng, Tràng Tiền, Hoàn Kiếm, Hà Nội",
-    lat: 21.0267,
-    lng: 105.8548,
+    lat: 21.02759,
+    lng: 105.85432,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1000&auto=format&fit=crop&q=80",
@@ -267,9 +329,9 @@ const ENRICHMENT_MAP: Record<
   "4656361a-9d7e-44ce-bf76-ed5fddac62db": {
     name: "Đài Quan Sát Lotte Center (Lotte Observation Deck)",
     city: "Hà Nội",
-    address: "54 Liễu Giai, Cống Vị, Ba Đình, Hà Nội",
-    lat: 21.0327,
-    lng: 105.8126,
+    address: "Tầng 65 Lotte Center, 54 Liễu Giai, Cống Vị, Ba Đình, Hà Nội",
+    lat: 21.03208,
+    lng: 105.81264,
     type: "attraction",
     price: "180.000đ - 230.000đ",
     image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1000&auto=format&fit=crop&q=80",
@@ -277,9 +339,9 @@ const ENRICHMENT_MAP: Record<
   "c923f7c3-d272-4b2e-a31e-888b5140bdfd": {
     name: "Con Đường Gốm Sứ Hà Nội (Hanoi Ceramic Mosaic Mural)",
     city: "Hà Nội",
-    address: "Đường Yên Phụ - Trần Nhật Duật, Hoàn Kiếm, Hà Nội",
-    lat: 21.0375,
-    lng: 105.853,
+    address: "Đường Âu Cơ - Yên Phụ - Trần Nhật Duật, Hoàn Kiếm, Hà Nội",
+    lat: 21.03892,
+    lng: 105.85361,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=1000&auto=format&fit=crop&q=80",
@@ -287,9 +349,9 @@ const ENRICHMENT_MAP: Record<
   "2ddc718a-1018-4d68-aef8-bf8664a9d454": {
     name: "Làng Lụa Vạn Phúc (Van Phuc Silk Village)",
     city: "Hà Nội",
-    address: "Phố Lụa, Vạn Phúc, Hà Đông, Hà Nội",
-    lat: 20.9785,
-    lng: 105.7725,
+    address: "Phố Lụa, Phường Vạn Phúc, Quận Hà Đông, Hà Nội",
+    lat: 20.97944,
+    lng: 105.77111,
     type: "attraction",
     price: "Miễn phí tham quan",
     image: "https://images.unsplash.com/photo-1607344645866-009c320b5ab8?w=1000&auto=format&fit=crop&q=80",
@@ -297,9 +359,9 @@ const ENRICHMENT_MAP: Record<
   "0ffd741c-7cda-43d5-81f2-fc2a3d989feb": {
     name: "Làng Gốm Bát Tràng (Bat Trang Ceramic Village)",
     city: "Hà Nội",
-    address: "Bát Tràng, Gia Lâm, Hà Nội",
-    lat: 20.9765,
-    lng: 105.9125,
+    address: "Xã Bát Tràng, Huyện Gia Lâm, Hà Nội",
+    lat: 20.97694,
+    lng: 105.91389,
     type: "attraction",
     price: "30.000đ - 50.000đ (học làm gốm)",
     image: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=1000&auto=format&fit=crop&q=80",
@@ -308,8 +370,8 @@ const ENRICHMENT_MAP: Record<
     name: "Chùa Quán Sứ (Ambassador's Pagoda)",
     city: "Hà Nội",
     address: "73 Quán Sứ, Trần Hưng Đạo, Hoàn Kiếm, Hà Nội",
-    lat: 21.0242,
-    lng: 105.8445,
+    lat: 21.02417,
+    lng: 105.84472,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1548013146-72479768bbaa?w=1000&auto=format&fit=crop&q=80",
@@ -317,9 +379,9 @@ const ENRICHMENT_MAP: Record<
   "98be71a1-8f59-4e9f-8314-857115ada295": {
     name: "Vườn Quốc Gia Ba Vì (Ba Vi National Park)",
     city: "Hà Nội",
-    address: "Xã Ba Vì, Huyện Ba Vì, Hà Nội",
-    lat: 21.0815,
-    lng: 105.362,
+    address: "Xã Tânĩnh, Huyện Ba Vì, Hà Nội",
+    lat: 21.06167,
+    lng: 105.36278,
     type: "attraction",
     price: "60.000đ / người lớn",
     image: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=1000&auto=format&fit=crop&q=80",
@@ -328,8 +390,8 @@ const ENRICHMENT_MAP: Record<
     name: "Công Viên Nước Hồ Tây (Ho Tay Water Park)",
     city: "Hà Nội",
     address: "614 Lạc Long Quân, Nhật Tân, Tây Hồ, Hà Nội",
-    lat: 21.0667,
-    lng: 105.8185,
+    lat: 21.07444,
+    lng: 105.81833,
     type: "attraction",
     price: "120.000đ - 180.000đ",
     image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&auto=format&fit=crop&q=80",
@@ -337,9 +399,9 @@ const ENRICHMENT_MAP: Record<
   "0eefcb92-efe7-4d88-93bc-29271409257c": {
     name: "Đền Ngọc Sơn (Ngoc Son Temple)",
     city: "Hà Nội",
-    address: "Đinh Tiên Hoàng, Hàng Trống, Hoàn Kiếm, Hà Nội",
-    lat: 21.0307,
-    lng: 105.8524,
+    address: "Đảo Ngọc, Hồ Hoàn Kiếm, Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội",
+    lat: 21.03069,
+    lng: 105.85282,
     type: "attraction",
     price: "30.000đ / người lớn",
     image: "https://images.unsplash.com/photo-1528127269322-539801943592?w=1000&auto=format&fit=crop&q=80",
@@ -348,8 +410,8 @@ const ENRICHMENT_MAP: Record<
     name: "Nhà Hát Múa Rối Nước Thăng Long (Thang Long Water Puppet)",
     city: "Hà Nội",
     address: "57B Đinh Tiên Hoàng, Hàng Bạc, Hoàn Kiếm, Hà Nội",
-    lat: 21.0315,
-    lng: 105.8535,
+    lat: 21.03165,
+    lng: 105.85329,
     type: "attraction",
     price: "100.000đ - 200.000đ",
     image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=1000&auto=format&fit=crop&q=80",
@@ -357,9 +419,9 @@ const ENRICHMENT_MAP: Record<
   "2b796bcf-94cb-4d28-9721-d750c4fb703b": {
     name: "Chùa Một Cột (One Pillar Pagoda)",
     city: "Hà Nội",
-    address: "Chùa Một Cột, Đội Cấn, Ba Đình, Hà Nội",
-    lat: 21.0358,
-    lng: 105.8335,
+    address: "Phố Chùa Một Cột, Đội Cấn, Ba Đình, Hà Nội",
+    lat: 21.03586,
+    lng: 105.83361,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1548013146-72479768bbaa?w=1000&auto=format&fit=crop&q=80",
@@ -367,9 +429,9 @@ const ENRICHMENT_MAP: Record<
   "6e1fcddc-09f6-4b34-9e8f-876cf9034f3b": {
     name: "Quần Thể Danh Thắng Tràng An (Trang An Grottoes)",
     city: "Ninh Bình",
-    address: "Tràng An, Trường Yên, Hoa Lư, Ninh Bình",
-    lat: 20.2585,
-    lng: 105.9142,
+    address: "Xã Ninh Xuân, Huyện Hoa Lư, Ninh Bình",
+    lat: 20.25083,
+    lng: 105.91806,
     type: "attraction",
     price: "250.000đ / vé thuyền",
     image: "https://images.unsplash.com/photo-1528127269322-539801943592?w=1000&auto=format&fit=crop&q=80",
@@ -377,9 +439,9 @@ const ENRICHMENT_MAP: Record<
   "40eec5c6-3562-4513-bc37-6935713c5dfc": {
     name: "Hang Múa & Đỉnh Ngọa Long (Mua Caves)",
     city: "Ninh Bình",
-    address: "Khê Đầu Hạ, Ninh Xuân, Hoa Lư, Ninh Bình",
-    lat: 20.2312,
-    lng: 105.9415,
+    address: "Thôn Khê Đầu Hạ, Xã Ninh Xuân, Huyện Hoa Lư, Ninh Bình",
+    lat: 20.23139,
+    lng: 105.93639,
     type: "attraction",
     price: "100.000đ / người",
     image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1000&auto=format&fit=crop&q=80",
@@ -387,9 +449,9 @@ const ENRICHMENT_MAP: Record<
   "d6ec39ed-bebc-4393-aa6a-c6dca8d2ac8b": {
     name: "Khu Bảo Tồn Thiên Nhiên Đầm Vân Long (Van Long Reserve)",
     city: "Ninh Bình",
-    address: "Gia Vân, Gia Viễn, Ninh Bình",
-    lat: 20.3665,
-    lng: 105.8675,
+    address: "Xã Gia Vân, Huyện Gia Viễn, Ninh Bình",
+    lat: 20.36944,
+    lng: 105.87528,
     type: "attraction",
     price: "100.000đ / thuyền",
     image: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1000&auto=format&fit=crop&q=80",
@@ -397,9 +459,9 @@ const ENRICHMENT_MAP: Record<
   "ad8e5eb5-f7fd-4901-94bc-34fd63109129": {
     name: "Nhà Thờ Đá Phát Diệm (Phat Diem Cathedral)",
     city: "Ninh Bình",
-    address: "Định Hoà, Kim Sơn, Ninh Bình",
-    lat: 20.0925,
-    lng: 106.0792,
+    address: "Thị trấn Phát Diệm, Huyện Kim Sơn, Ninh Bình",
+    lat: 20.09222,
+    lng: 106.0825,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1548013146-72479768bbaa?w=1000&auto=format&fit=crop&q=80",
@@ -407,9 +469,9 @@ const ENRICHMENT_MAP: Record<
   "c5168377-2c12-4774-a12e-9905a1b4c218": {
     name: "Phố Cổ Hoa Lư Ninh Bình (Pho Co Hoa Lu)",
     city: "Ninh Bình",
-    address: "Tân Thành, TP. Ninh Bình, Ninh Bình",
-    lat: 20.2545,
-    lng: 105.9752,
+    address: "Núi Kỳ Lân, Phường Tân Thành, TP. Ninh Bình",
+    lat: 20.25889,
+    lng: 105.97139,
     type: "attraction",
     price: "Miễn phí (thuyền hồ Kỳ Lân 100k)",
     image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1000&auto=format&fit=crop&q=80",
@@ -417,9 +479,9 @@ const ENRICHMENT_MAP: Record<
   "97ea8ba0-0864-45a9-a381-0bb6b982c052": {
     name: "Tuyệt Tịnh Cốc - Động Am Tiên (Tuyet Tinh Coc)",
     city: "Ninh Bình",
-    address: "Trường Yên, Hoa Lư, Ninh Bình",
-    lat: 20.2795,
-    lng: 105.9085,
+    address: "Xã Trường Yên, Huyện Hoa Lư, Ninh Bình",
+    lat: 20.27028,
+    lng: 105.91556,
     type: "attraction",
     price: "50.000đ / người",
     image: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1000&auto=format&fit=crop&q=80",
@@ -427,9 +489,9 @@ const ENRICHMENT_MAP: Record<
   "d4627e22-b08e-4233-b899-d45c7f200da9": {
     name: "Vườn Quốc Gia Cúc Phương (Cuc Phuong National Park)",
     city: "Ninh Bình",
-    address: "Nho Quan, Ninh Bình",
-    lat: 20.3167,
-    lng: 105.6083,
+    address: "Xã Cúc Phương, Huyện Nho Quan, Ninh Bình",
+    lat: 20.25056,
+    lng: 105.71028,
     type: "attraction",
     price: "60.000đ / người lớn",
     image: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=1000&auto=format&fit=crop&q=80",
@@ -437,9 +499,9 @@ const ENRICHMENT_MAP: Record<
   "64820fe1-a269-4b05-98d5-37b754d5f197": {
     name: "Cố Đô Hoa Lư (Hoa Lu Ancient Capital)",
     city: "Ninh Bình",
-    address: "Trường Yên, Hoa Lư, Ninh Bình",
-    lat: 20.2835,
-    lng: 105.9065,
+    address: "Xã Trường Yên, Huyện Hoa Lư, Ninh Bình",
+    lat: 20.28444,
+    lng: 105.90611,
     type: "attraction",
     price: "20.000đ / người",
     image: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=1000&auto=format&fit=crop&q=80",
@@ -447,9 +509,9 @@ const ENRICHMENT_MAP: Record<
   "9d57ff65-2123-4b42-9071-eb82edca6798": {
     name: "Đền Thờ Vua Đinh - Vua Lê (Hoa Lu Temples)",
     city: "Ninh Bình",
-    address: "Trường Yên, Hoa Lư, Ninh Bình",
-    lat: 20.2842,
-    lng: 105.9055,
+    address: "Xã Trường Yên, Huyện Hoa Lư, Ninh Bình",
+    lat: 20.28389,
+    lng: 105.90694,
     type: "attraction",
     price: "20.000đ / người",
     image: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=1000&auto=format&fit=crop&q=80",
@@ -457,9 +519,9 @@ const ENRICHMENT_MAP: Record<
   "9a60ac12-3ee6-4d12-ae12-398b90671075": {
     name: "Cơ Sở Bảo Tồn Gấu Ninh Bình (Bear Sanctuary)",
     city: "Ninh Bình",
-    address: "Kỳ Phú, Nho Quan, Ninh Bình",
-    lat: 20.3015,
-    lng: 105.7425,
+    address: "Xã Kỳ Phú, Huyện Nho Quan, Ninh Bình",
+    lat: 20.24417,
+    lng: 105.75361,
     type: "attraction",
     price: "50.000đ / người",
     image: "https://images.unsplash.com/photo-1589656966895-2f33e7653819?w=1000&auto=format&fit=crop&q=80",
@@ -467,9 +529,9 @@ const ENRICHMENT_MAP: Record<
   "18b04df5-1988-4336-a916-43434801e75e": {
     name: "Tam Cốc - Bích Động (Tam Coc Bich Dong)",
     city: "Ninh Bình",
-    address: "Ninh Hải, Hoa Lư, Ninh Bình",
-    lat: 20.2225,
-    lng: 105.9325,
+    address: "Xã Ninh Hải, Huyện Hoa Lư, Ninh Bình",
+    lat: 20.21556,
+    lng: 105.93611,
     type: "attraction",
     price: "250.000đ / tuyến đò",
     image: "https://images.unsplash.com/photo-1528127269322-539801943592?w=1000&auto=format&fit=crop&q=80",
@@ -477,9 +539,9 @@ const ENRICHMENT_MAP: Record<
   "ac458037-ba82-4a51-8890-c84b32c7b9e8": {
     name: "Chùa Bích Động (Bich Dong Pagoda)",
     city: "Ninh Bình",
-    address: "Ninh Hải, Hoa Lư, Ninh Bình",
-    lat: 20.2185,
-    lng: 105.9185,
+    address: "Thôn Đam Khê, Xã Ninh Hải, Huyện Hoa Lư, Ninh Bình",
+    lat: 20.21806,
+    lng: 105.91583,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1548013146-72479768bbaa?w=1000&auto=format&fit=crop&q=80",
@@ -487,9 +549,9 @@ const ENRICHMENT_MAP: Record<
   "33ca1b56-9c87-4987-a4f2-178f1020e322": {
     name: "Quần Thể Chùa Bái Đính (Bai Dinh Pagoda)",
     city: "Ninh Bình",
-    address: "Gia Sinh, Gia Viễn, Ninh Bình",
-    lat: 20.2745,
-    lng: 105.8565,
+    address: "Xã Gia Sinh, Huyện Gia Viễn, Ninh Bình",
+    lat: 20.27361,
+    lng: 105.86556,
     type: "attraction",
     price: "60.000đ (xe điện khứ hồi)",
     image: "https://images.unsplash.com/photo-1548013146-72479768bbaa?w=1000&auto=format&fit=crop&q=80",
@@ -497,9 +559,9 @@ const ENRICHMENT_MAP: Record<
   "b687c486-19c1-4af7-86aa-919aa61e2ae9": {
     name: "Vịnh Lan Hạ Cát Bà (Lan Ha Bay)",
     city: "Hải Phòng",
-    address: "Quần đảo Cát Bà, Cát Hải, Hải Phòng",
-    lat: 20.7335,
-    lng: 107.0505,
+    address: "Quần đảo Cát Bà, Huyện Cát Hải, Hải Phòng",
+    lat: 20.72833,
+    lng: 107.07611,
     type: "attraction",
     price: "80.000đ (vé tham quan vịnh)",
     image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&auto=format&fit=crop&q=80",
@@ -507,9 +569,9 @@ const ENRICHMENT_MAP: Record<
   "3fba6d46-a78c-4561-98ef-16475580a79e": {
     name: "Vườn Quốc Gia Cát Bà (Cat Ba National Park)",
     city: "Hải Phòng",
-    address: "Trân Châu, Cát Hải, Hải Phòng",
-    lat: 20.8015,
-    lng: 106.9985,
+    address: "Xã Trân Châu, Huyện Cát Hải, Hải Phòng",
+    lat: 20.79944,
+    lng: 106.99639,
     type: "attraction",
     price: "80.000đ / người lớn",
     image: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=1000&auto=format&fit=crop&q=80",
@@ -517,9 +579,9 @@ const ENRICHMENT_MAP: Record<
   "a7d14bf4-228f-4d26-aeb5-8a86581fa854": {
     name: "Động Thiên Long Cát Bà (Thien Long Cave)",
     city: "Hải Phòng",
-    address: "Phù Long, Cát Hải, Hải Phòng",
-    lat: 20.8425,
-    lng: 106.9455,
+    address: "Xã Phù Long, Huyện Cát Hải, Hải Phòng",
+    lat: 20.82222,
+    lng: 106.94389,
     type: "attraction",
     price: "40.000đ / người",
     image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1000&auto=format&fit=crop&q=80",
@@ -527,9 +589,9 @@ const ENRICHMENT_MAP: Record<
   "81329788-1d23-4bd3-8054-04f3c4e12ee4": {
     name: "Hang Quân Y Cát Bà (Hospital Cave)",
     city: "Hải Phòng",
-    address: "Trân Châu, Cát Hải, Hải Phòng",
-    lat: 20.7815,
-    lng: 106.9955,
+    address: "Xã Trân Châu, Đảo Cát Bà, Huyện Cát Hải, Hải Phòng",
+    lat: 20.76861,
+    lng: 107.01278,
     type: "attraction",
     price: "40.000đ / người",
     image: "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=1000&auto=format&fit=crop&q=80",
@@ -537,9 +599,9 @@ const ENRICHMENT_MAP: Record<
   "e30eba33-a90c-4410-8b0a-f22c0ab0df94": {
     name: "Đảo Khỉ Cát Dứa (Monkey Island Cat Ba)",
     city: "Hải Phòng",
-    address: "Vịnh Lan Hạ, Cát Hải, Hải Phòng",
-    lat: 20.7185,
-    lng: 107.0725,
+    address: "Đảo Cát Dứa, Vịnh Lan Hạ, Cát Bà, Hải Phòng",
+    lat: 20.73028,
+    lng: 107.07861,
     type: "attraction",
     price: "80.000đ / người",
     image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&auto=format&fit=crop&q=80",
@@ -547,9 +609,9 @@ const ENRICHMENT_MAP: Record<
   "71bad641-9c84-42d6-8a3d-6c4685deb73b": {
     name: "Leo Núi Cát Bà (Cat Ba Climbing)",
     city: "Hải Phòng",
-    address: "Vịnh Lan Hạ & Thung lũng Bến Bèo, Cát Bà, Hải Phòng",
-    lat: 20.7255,
-    lng: 107.0515,
+    address: "Số 214 Đường 1/4, Thị trấn Cát Bà, Huyện Cát Hải, Hải Phòng",
+    lat: 20.72472,
+    lng: 107.04944,
     type: "attraction",
     price: "500.000đ - 1.200.000đ (tour leo núi)",
     image: "https://images.unsplash.com/photo-1522163182402-834f871fd851?w=1000&auto=format&fit=crop&q=80",
@@ -557,8 +619,8 @@ const ENRICHMENT_MAP: Record<
   "912a0fde-cc4f-4389-8580-ff592050a0ac": {
     name: "Kỳ Quan Thiên Nhiên Vịnh Hạ Long (Halong Bay)",
     city: "Quảng Ninh",
-    address: "TP. Hạ Long, Quảng Ninh",
-    lat: 20.9101,
+    address: "TP. Hạ Long, Tỉnh Quảng Ninh",
+    lat: 20.91005,
     lng: 107.1839,
     type: "attraction",
     price: "290.000đ (vé tham quan theo tuyến)",
@@ -567,9 +629,9 @@ const ENRICHMENT_MAP: Record<
   "4d56ad69-ae3c-4fd5-846b-c042b2bd4a68": {
     name: "Vịnh Bái Tử Long (Bai Tu Long Bay)",
     city: "Quảng Ninh",
-    address: "Vân Đồn & Cẩm Phả, Quảng Ninh",
-    lat: 21.05,
-    lng: 107.4167,
+    address: "TP. Cẩm Phả & Huyện Vân Đồn, Quảng Ninh",
+    lat: 21.02889,
+    lng: 107.42028,
     type: "attraction",
     price: "250.000đ / tuyến",
     image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&auto=format&fit=crop&q=80",
@@ -577,9 +639,9 @@ const ENRICHMENT_MAP: Record<
   "809cd108-ddc2-41c5-9820-093db745bfab": {
     name: "Bãi Tắm Bãi Cháy (Bai Chay Beach)",
     city: "Quảng Ninh",
-    address: "Bãi Cháy, TP. Hạ Long, Quảng Ninh",
-    lat: 20.9585,
-    lng: 107.0425,
+    address: "Đường Hạ Long, Phường Bãi Cháy, TP. Hạ Long, Quảng Ninh",
+    lat: 20.95472,
+    lng: 107.04694,
     type: "attraction",
     price: "Miễn phí",
     image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&auto=format&fit=crop&q=80",
@@ -587,9 +649,9 @@ const ENRICHMENT_MAP: Record<
   "724397a8-cc27-4702-867b-a59b4a98a3bc": {
     name: "Đảo Cô Tô (Co To Island)",
     city: "Quảng Ninh",
-    address: "Huyện đảo Cô Tô, Quảng Ninh",
-    lat: 20.9855,
-    lng: 107.7655,
+    address: "Huyện đảo Cô Tô, Tỉnh Quảng Ninh",
+    lat: 20.97194,
+    lng: 107.76389,
     type: "attraction",
     price: "250.000đ (vé tàu cao tốc)",
     image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&auto=format&fit=crop&q=80",
@@ -597,9 +659,9 @@ const ENRICHMENT_MAP: Record<
   "43cccf70-6344-415b-851d-1cd4b7d8053d": {
     name: "Bảo Tàng Quảng Ninh (Quang Ninh Museum)",
     city: "Quảng Ninh",
-    address: "Trần Quốc Nghiễn, Hồng Gai, TP. Hạ Long, Quảng Ninh",
-    lat: 20.9515,
-    lng: 107.0945,
+    address: "Đường Trần Quốc Nghiễn, Phường Hồng Gai, TP. Hạ Long, Quảng Ninh",
+    lat: 20.95111,
+    lng: 107.09472,
     type: "attraction",
     price: "40.000đ / người lớn",
     image: "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=1000&auto=format&fit=crop&q=80",
@@ -608,8 +670,8 @@ const ENRICHMENT_MAP: Record<
     name: "Hòn Trống Mái - Hòn Gà Chọi (Hon Ga Choi Island)",
     city: "Quảng Ninh",
     address: "Vịnh Hạ Long, TP. Hạ Long, Quảng Ninh",
-    lat: 20.8985,
-    lng: 107.0855,
+    lat: 20.89278,
+    lng: 107.08194,
     type: "attraction",
     price: "Bao gồm trong vé tuyến Vịnh Hạ Long",
     image: "https://images.unsplash.com/photo-1528127269322-539801943592?w=1000&auto=format&fit=crop&q=80",
@@ -620,6 +682,9 @@ export async function seedLocationsAndReviews() {
   console.log("🚀 Starting Locations & Reviews seeding...");
   const jsonPath = path.resolve(
     "D:/Workspace/projects/recommender_project/reviews_data.json"
+  );
+  const citiesJsonPath = path.resolve(
+    "D:/Workspace/projects/recommender_project/location_cities.json"
   );
 
   if (!fs.existsSync(jsonPath)) {
@@ -632,6 +697,11 @@ export async function seedLocationsAndReviews() {
   }
   const locations: RawLocation[] = JSON.parse(rawText);
 
+  let cityMetaMap: Record<string, LocationCityMeta> = {};
+  if (fs.existsSync(citiesJsonPath)) {
+    cityMetaMap = JSON.parse(fs.readFileSync(citiesJsonPath, "utf-8"));
+  }
+
   console.log(`📦 Loaded ${locations.length} locations from reviews_data.json.`);
 
   let totalInsertedLocations = 0;
@@ -640,13 +710,14 @@ export async function seedLocationsAndReviews() {
   for (let i = 0; i < locations.length; i++) {
     const loc = locations[i];
     const locId = loc.id; // PRESERVE EXACT ID!
+    const cityMeta = cityMetaMap[locId];
 
     const enrichment = ENRICHMENT_MAP[locId] || {
-      name: loc.locationName || `Địa điểm ${i + 1}`,
-      city: "Hà Nội",
-      address: "Việt Nam",
-      lat: 21.0285,
-      lng: 105.8542,
+      name: cityMeta?.name || loc.locationName || `Địa điểm ${i + 1}`,
+      city: cityMeta?.city === "Ninh Binh" ? "Ninh Bình" : cityMeta?.city === "Hai Phong" ? "Hải Phòng" : cityMeta?.city === "Quang Ninh" ? "Quảng Ninh" : "Hà Nội",
+      address: cityMeta?.address || loc.address || "Việt Nam",
+      lat: cityMeta?.latitude ?? loc.latitude ?? 21.0285,
+      lng: cityMeta?.longitude ?? loc.longitude ?? 105.8542,
       type: loc.locationType || "attraction",
       price: "Miễn phí",
       image: "https://images.unsplash.com/photo-1528127269322-539801943592?w=1000&auto=format&fit=crop&q=80",
@@ -655,9 +726,9 @@ export async function seedLocationsAndReviews() {
 
     const finalName = enrichment.name;
     const finalCity = enrichment.city;
-    const finalAddress = enrichment.address;
-    const finalLat = enrichment.lat;
-    const finalLng = enrichment.lng;
+    const finalAddress = cityMeta?.address || enrichment.address;
+    const finalLat = cityMeta?.latitude ?? enrichment.lat;
+    const finalLng = cityMeta?.longitude ?? enrichment.lng;
     const finalType = loc.locationType || enrichment.type || "attraction";
     const finalPrice = enrichment.price;
     const finalImage = enrichment.image;

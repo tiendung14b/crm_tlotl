@@ -1,0 +1,4632 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khảo Sát Chuyên Gia Du Lịch</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --teal: #0d9488;
+            --bg: #f0f4f9;
+            --card: #ffffff;
+            --text: #202124;
+            --muted: #5f6368;
+            --border: #dadce0;
+            --success: #188038;
+            --success-bg: #e6f4ea;
+            --danger: #d93025;
+            --danger-bg: #fce8e6;
+            --amber: #b06000;
+            --amber-bg: #fef7e0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            font-size: 14.5px;
+            padding: 20px 12px 48px;
+        }
+
+        .gf-wrap {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .gf-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 22px 24px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 2px rgba(60, 64, 67, 0.08);
+        }
+
+        .gf-title-card {
+            border-top: 8px solid var(--primary);
+            padding-top: 20px;
+        }
+
+        .gf-title-card h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .purpose-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid var(--primary);
+            border-radius: 6px;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            color: #334155;
+        }
+        .purpose-box ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+        .purpose-box li {
+            margin-bottom: 4px;
+        }
+        .purpose-box li:last-child {
+            margin-bottom: 0;
+        }
+
+        .req-note {
+            margin-top: 10px;
+            font-size: 12.5px;
+            color: var(--danger);
+        }
+
+        /* Step Bar */
+        .step-bar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .step-btn {
+            border: 1px solid var(--border);
+            background: var(--card);
+            border-radius: 8px;
+            padding: 8px 6px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .step-btn:hover { background: #f8f9fa; color: var(--text); }
+
+        .step-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .step-btn.done:not(.active) {
+            background: var(--success-bg);
+            border-color: #a8dab5;
+            color: var(--success);
+        }
+
+        .step-section { display: none; }
+        .step-section.active { display: block; }
+
+        .section-heading {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .section-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+
+        /* Form Fields */
+        .q-block {
+            padding: 14px 0;
+            border-top: 1px solid #f1f3f4;
+        }
+        .q-block:first-of-type { border-top: none; padding-top: 4px; }
+
+        .q-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .q-hint {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        .req { color: var(--danger); }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="time"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--text);
+            background: #fff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .three-col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        /* Radio & Checkbox Lists */
+        .choice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .choice-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13.5px;
+            background: #fff;
+        }
+
+        .choice-row:hover { background: #f8f9fa; }
+        .choice-row input { accent-color: var(--primary); width: 16px; height: 16px; flex-shrink: 0; }
+        .choice-row:has(input:checked) {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+        }
+
+        .chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            font-size: 13px;
+            cursor: pointer;
+            background: #fff;
+        }
+        .chip-item input { accent-color: var(--primary); }
+        .chip-item:has(input:checked) {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        /* Multiple-choice Grid (Step 2) */
+        .mc-grid {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .mc-grid th {
+            font-weight: 600;
+            color: var(--muted);
+            font-size: 12.5px;
+            text-align: center;
+            padding: 8px 6px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .mc-grid th:first-child { text-align: left; }
+
+        .mc-grid td {
+            padding: 10px 6px;
+            border-bottom: 1px solid #f1f3f4;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .mc-grid td:first-child {
+            text-align: left;
+            padding-right: 12px;
+            color: var(--text);
+        }
+        .mc-grid tr:not(.group-row):hover td { background: #f8fafc; }
+
+        .mc-grid tr.group-row td {
+            background: #f1f5f9;
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 13px;
+            padding: 8px 10px;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .mc-grid input[type="radio"] {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Threshold Grid (Step 3) */
+        .mini-field label {
+            display: block;
+            font-size: 13px;
+            color: var(--text);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        /* Weight Sliders */
+        .weight-box {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            background: #fafbfc;
+        }
+
+        .weight-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .sum-pill {
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+        .sum-ok { background: var(--success-bg); color: var(--success); }
+        .sum-bad { background: var(--danger-bg); color: var(--danger); }
+
+        .slider-row {
+            display: grid;
+            grid-template-columns: 1fr 140px 64px;
+            gap: 10px;
+            align-items: center;
+            padding: 6px 0;
+        }
+        .slider-row span { font-size: 13.5px; }
+        .slider-row input[type="range"] { width: 100%; accent-color: var(--primary); }
+        .slider-row input[type="number"] { padding: 5px 7px; text-align: center; font-weight: 600; }
+
+        /* POI Calibration Table */
+        .poi-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .poi-table th {
+            text-align: left;
+            font-size: 12px;
+            color: var(--muted);
+            padding: 8px 6px;
+            border-bottom: 1px solid var(--border);
+        }
+        .poi-table td {
+            padding: 8px 6px;
+            border-bottom: 1px solid #f1f3f4;
+            vertical-align: middle;
+        }
+        .poi-city { font-size: 11.5px; color: var(--muted); display: block; }
+
+        /* Case Switcher & Timeline (Step 4) */
+        .case-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .case-pill {
+            flex: 1;
+            min-width: 180px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            text-align: center;
+        }
+        .case-pill.active {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .case-panel { display: none; }
+        .case-panel.active { display: block; }
+
+        .case-meta-line {
+            font-size: 13px;
+            color: var(--muted);
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+
+        .day-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 12px 0 8px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .stop-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .stop-item {
+            border-left: 3px solid var(--primary);
+            background: #fafbfc;
+            border-radius: 0 6px 6px 0;
+            padding: 8px 11px;
+        }
+        .stop-item.is-food { border-left-color: #f59e0b; background: #fffdf5; }
+        .stop-item.is-transit { border-left-color: #9aa0a6; background: #f8f9fa; }
+        .stop-item.is-warn { border-left-color: var(--danger); background: #fff8f7; }
+
+        .stop-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+        .stop-time { color: var(--primary-dark); font-size: 12.5px; white-space: nowrap; }
+        .stop-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .stop-note { font-size: 12px; color: var(--amber); margin-top: 3px; }
+
+        /* Linear Scale 1-5 */
+        .scale-row {
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f3f4;
+        }
+        .scale-row:last-child { border-bottom: none; }
+        .scale-title { font-size: 13.5px; font-weight: 600; margin-bottom: 7px; }
+        .scale-options {
+            display: grid;
+            grid-template-columns: auto repeat(5, 1fr) auto;
+            align-items: center;
+            gap: 6px;
+        }
+        .scale-end { font-size: 11.5px; color: var(--muted); }
+        .scale-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 34px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .scale-btn input { display: none; }
+        .scale-btn:has(input:checked) {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* Swap collapsible */
+        details.swap-details {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin: 12px 0;
+            background: #fafbfc;
+        }
+        details.swap-details summary {
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13.5px;
+            color: var(--primary-dark);
+        }
+        .swap-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .swap-added {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12.5px;
+            margin-top: 6px;
+        }
+
+        /* Buttons & Status Boxes */
+        .nav-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background 0.15s ease;
+        }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+        .btn-teal { background: var(--teal); color: #fff; }
+        .btn-teal:hover:not(:disabled) { background: #0f766e; }
+        .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+        .btn-outline:hover:not(:disabled) { background: #f8f9fa; }
+        .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+
+        .error-box {
+            display: none;
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #f6aea9;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .success-box {
+            display: none;
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid #a8dab5;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            font-size: 13.5px;
+        }
+
+        .warn-box {
+            display: none;
+            background: var(--amber-bg);
+            color: var(--amber);
+            border: 1px solid #f7d794;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .quiet-footer {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            text-decoration: underline;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 12.5px;
+            padding: 0 4px;
+        }
+        .link-btn:hover { color: var(--text); }
+
+        pre.json-view {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            max-height: 300px;
+            overflow: auto;
+            margin-top: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #202124;
+            color: #fff;
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            display: none;
+            z-index: 999;
+        }
+
+        @media (max-width: 640px) {
+            .gf-card { padding: 16px 14px; }
+            .two-col, .three-col, .swap-grid { grid-template-columns: 1fr; }
+            .step-bar { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+            .step-btn { font-size: 11px; padding: 7px 3px; }
+            .slider-row { grid-template-columns: 1fr 64px; }
+            .slider-row input[type="range"] { display: none; }
+            .scale-options { grid-template-columns: repeat(5, 1fr); }
+            .scale-end { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="gf-wrap">
+
+    <!-- HEADER CARD -->
+    <div class="gf-card gf-title-card">
+        <h1>Khảo sát chuẩn hóa quy tắc lập lịch trình du lịch</h1>
+        <div class="purpose-box">
+            <ul>
+                <li><strong>Mục đích:</strong> Thu thập kinh nghiệm thực chiến từ người làm nghề du lịch để chuẩn hóa bộ quy tắc sắp xếp lịch trình và nâng cấp thuật toán gợi ý tự động.</li>
+                <li><strong>Giá trị mang lại:</strong> Giúp hệ thống tạo lịch trình thực tế hơn (đúng giờ mở cửa, cung đường gọn, ăn uống hợp bữa, sát ngân sách) để đội ngũ tư vấn dùng được ngay.</li>
+                <li><strong>Thời gian &amp; Bảo mật:</strong> Hoàn thành trong khoảng <strong>5–7 phút</strong>. Kết quả chỉ phục vụ mục đích nghiên cứu và cải thiện chất lượng sản phẩm.</li>
+            </ul>
+        </div>
+        <div class="req-note">* Biểu thị câu hỏi bắt buộc</div>
+    </div>
+
+    <!-- STEP BAR -->
+    <div class="step-bar">
+        <button type="button" class="step-btn active" id="sbtn-1" onclick="goStep(1)">1. Thông tin</button>
+        <button type="button" class="step-btn" id="sbtn-2" onclick="goStep(2)">2. Quy tắc</button>
+        <button type="button" class="step-btn" id="sbtn-3" onclick="goStep(3)">3. Thời gian</button>
+        <button type="button" class="step-btn" id="sbtn-4" onclick="goStep(4)">4. Lịch mẫu</button>
+        <button type="button" class="step-btn" id="sbtn-5" onclick="goStep(5)">5. Hoàn tất</button>
+    </div>
+
+    <!-- STEP 1: THÔNG TIN CHUNG -->
+    <div class="step-section active" id="step-1">
+        <div class="gf-card">
+            <div class="section-heading">Phần 1: Thông tin chung</div>
+            <div class="section-sub">Giúp phân nhóm ý kiến theo góc nhìn quản lý, điều hành và tư vấn thực tế.</div>
+
+            <div class="q-block">
+                <label class="q-label" for="expert_name">Tên hoặc bí danh (không bắt buộc)</label>
+                <input type="text" id="expert_name" placeholder="VD: Minh Anh / Công ty Du lịch X" oninput="onStateChange()">
+            </div>
+
+            <div class="q-block">
+                <label class="q-label">Vai trò chính của anh/chị trong ngành <span class="req">*</span></label>
+                <div class="choice-list">
+                    <label class="choice-row"><input type="radio" name="expert_role" value="director_founder" onchange="onRoleChange()"> Giám đốc / Chủ doanh nghiệp lữ hành</label>
+                    <label class="choice-row"><input type="radio" name="expert_role" value="department_head" onchange="onRoleChange()"> Trưởng phòng Sale / Điều hành / Sản phẩm</label>
+                    <label class="choice-row"><input type="radio" name="expert_role" value="tour_operator" onchange="onRoleChange()"> Nhân viên Điều hành Tour (Tour Operator)</label>
+                    <label class="choice-row"><input type="radio" name="expert_role" value="tour_sale" onchange="onRoleChange()"> Sale Tour / Chuyên viên tư vấn khách hàng</label>
+                    <label class="choice-row"><input type="radio" name="expert_role" value="tour_guide" onchange="onRoleChange()"> Hướng dẫn viên (Tour Guide)</label>
+                    <label class="choice-row"><input type="radio" name="expert_role" value="other" onchange="onRoleChange()"> Khác</label>
+                </div>
+                <div id="role-other-wrap" style="display:none; margin-top:8px;">
+                    <input type="text" id="expert_role_other" placeholder="Ghi rõ vai trò của anh/chị..." oninput="onStateChange()">
+                </div>
+            </div>
+
+            <div class="q-block">
+                <label class="q-label">Số năm kinh nghiệm trong ngành <span class="req">*</span></label>
+                <div class="chip-group">
+                    <label class="chip-item"><input type="radio" name="expert_years" value="lt_1" onchange="onStateChange()"> Dưới 1 năm</label>
+                    <label class="chip-item"><input type="radio" name="expert_years" value="1_3" onchange="onStateChange()"> 1 – 3 năm</label>
+                    <label class="chip-item"><input type="radio" name="expert_years" value="3_5" onchange="onStateChange()"> 3 – 5 năm</label>
+                    <label class="chip-item"><input type="radio" name="expert_years" value="gt_5" onchange="onStateChange()"> Trên 5 năm</label>
+                </div>
+            </div>
+
+            <div class="q-block">
+                <label class="q-label">Tuyến điểm hay phụ trách (chọn nhiều) <span class="req">*</span></label>
+                <div class="chip-group">
+                    <label class="chip-item"><input type="checkbox" name="regions" value="Hanoi" onchange="onStateChange()"> Hà Nội</label>
+                    <label class="chip-item"><input type="checkbox" name="regions" value="Ninh Binh" onchange="onStateChange()"> Ninh Bình</label>
+                    <label class="chip-item"><input type="checkbox" name="regions" value="Quang Ninh" onchange="onStateChange()"> Hạ Long / Quảng Ninh</label>
+                    <label class="chip-item"><input type="checkbox" name="regions" value="Hai Phong" onchange="onStateChange()"> Cát Bà / Hải Phòng</label>
+                </div>
+            </div>
+
+            <div class="q-block">
+                <label class="q-label" for="customer_segment">Tệp khách hàng chính</label>
+                <select id="customer_segment" onchange="onStateChange()">
+                    <option value="mixed">Đa dạng (Nội địa &amp; Quốc tế)</option>
+                    <option value="inbound_intl">Khách quốc tế (Inbound)</option>
+                    <option value="domestic_family">Khách nội địa / Gia đình</option>
+                    <option value="young_fit">Khách lẻ trẻ / Cặp đôi</option>
+                    <option value="luxury_mice">Khách cao cấp / Đoàn riêng</option>
+                </select>
+            </div>
+        </div>
+        <div class="nav-footer">
+            <span></span>
+            <button type="button" class="btn btn-primary" onclick="goStep(2)">Tiếp &rarr;</button>
+        </div>
+    </div>
+
+    <!-- STEP 2: QUY TẮC LẬP LỊCH (18 RULES THEO 4 NHÓM) -->
+    <div class="step-section" id="step-2">
+        <div class="gf-card">
+            <div class="section-heading">Phần 2: Phân loại quy tắc lập lịch <span class="req">*</span></div>
+            <div class="section-sub"><strong>Bắt buộc</strong> = vi phạm là lịch trình sai, phải loại bỏ. <strong>Nên có</strong> = ưu tiên cộng điểm khi sắp xếp.</div>
+
+            <table class="mc-grid">
+                <thead>
+                    <tr>
+                        <th>Quy tắc nghiệp vụ (18 quy tắc chia theo 4 nhóm)</th>
+                        <th style="width:76px;">Bắt buộc</th>
+                        <th style="width:72px;">Nên có</th>
+                        <th style="width:82px;">Không cần</th>
+                    </tr>
+                </thead>
+                <tbody id="rules-tbody"></tbody>
+            </table>
+
+            <div class="q-block" style="margin-top: 12px;">
+                <label class="q-label" for="missing_rules_note">Còn quy tắc thực tế nào quan trọng cần bổ sung thêm? (không bắt buộc)</label>
+                <input type="text" id="missing_rules_note" placeholder="VD: Không xếp các điểm mua sắm vào đầu giờ sáng khi cửa hàng chưa mở..." oninput="onStateChange()">
+            </div>
+        </div>
+        <div class="nav-footer">
+            <button type="button" class="btn btn-outline" onclick="goStep(1)">&larr; Quay lại</button>
+            <button type="button" class="btn btn-primary" onclick="goStep(3)">Tiếp &rarr;</button>
+        </div>
+    </div>
+
+    <!-- STEP 3: THỜI GIAN, KHOẢNG CÁCH & ƯU TIÊN -->
+    <div class="step-section" id="step-3">
+        <div class="gf-card">
+            <div class="section-heading">Phần 3: Thông số thực tế khi sắp xếp lịch</div>
+            <div class="section-sub">Các con số được gợi ý sẵn theo thực tế phổ biến, anh/chị điều chỉnh lại nếu thấy chưa hợp lý.</div>
+
+            <div class="q-block">
+                <div class="two-col">
+                    <div class="mini-field">
+                        <label for="th_start_time">Giờ đón khách buổi sáng phổ biến</label>
+                        <input type="time" id="th_start_time" value="08:00" onchange="onStateChange()">
+                        <span class="q-hint">Giờ bắt đầu hợp lý cho ngày tham quan đầu tiên.</span>
+                    </div>
+                    <div class="mini-field">
+                        <label for="th_res_radius_km">Quán ăn cách điểm tham quan tối đa (km)</label>
+                        <input type="number" id="th_res_radius_km" min="0.5" max="20" step="0.5" value="3.5" oninput="onStateChange()">
+                        <span class="q-hint">Khoảng cách tiện để khách di chuyển sang quán ăn.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="q-block">
+                <label class="q-label">Số điểm tham quan phù hợp trong 1 ngày (chưa tính các bữa ăn)</label>
+                <div class="three-col">
+                    <div class="mini-field">
+                        <label for="th_attr_relaxed">Lịch thư thả</label>
+                        <input type="number" id="th_attr_relaxed" min="1" max="8" value="3" oninput="onStateChange()">
+                    </div>
+                    <div class="mini-field">
+                        <label for="th_attr_moderate">Lịch vừa phải</label>
+                        <input type="number" id="th_attr_moderate" min="1" max="8" value="4" oninput="onStateChange()">
+                    </div>
+                    <div class="mini-field">
+                        <label for="th_attr_packed">Lịch dày đặc</label>
+                        <input type="number" id="th_attr_packed" min="1" max="10" value="5" oninput="onStateChange()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="q-block">
+                <label class="q-label">Thời gian dừng ăn uống trung bình mỗi bữa (phút)</label>
+                <div class="two-col">
+                    <div class="mini-field">
+                        <label for="th_breakfast_min">Ăn sáng</label>
+                        <input type="number" id="th_breakfast_min" min="15" max="120" step="5" value="45" oninput="onStateChange()">
+                    </div>
+                    <div class="mini-field">
+                        <label for="th_lunch_min">Ăn trưa</label>
+                        <input type="number" id="th_lunch_min" min="30" max="150" step="5" value="75" oninput="onStateChange()">
+                    </div>
+                    <div class="mini-field">
+                        <label for="th_cafe_min">Nghỉ uống cà phê chiều</label>
+                        <input type="number" id="th_cafe_min" min="15" max="120" step="5" value="45" oninput="onStateChange()">
+                    </div>
+                    <div class="mini-field">
+                        <label for="th_dinner_min">Ăn tối</label>
+                        <input type="number" id="th_dinner_min" min="30" max="180" step="5" value="90" oninput="onStateChange()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="q-block">
+                <label class="q-label">Thời gian đi lại thực tế trên đường (bao gồm cả lúc đường đông)</label>
+                <div class="two-col">
+                    <div class="mini-field">
+                        <label for="th_transit_5km_urban_min">Đi 5 km trong nội đô mất khoảng (phút)</label>
+                        <input type="number" id="th_transit_5km_urban_min" min="5" max="90" step="5" value="20" oninput="onStateChange()">
+                        <span class="q-hint">VD: Từ Hồ Hoàn Kiếm đi Bảo tàng Dân tộc học.</span>
+                    </div>
+                    <div class="mini-field">
+                        <label for="th_transit_15km_suburban_min">Đi 15 km ra ngoại thành mất khoảng (phút)</label>
+                        <input type="number" id="th_transit_15km_suburban_min" min="10" max="120" step="5" value="35" oninput="onStateChange()">
+                        <span class="q-hint">VD: Từ Phố Cổ đi Làng gốm Bát Tràng.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="q-block">
+                <div class="mini-field">
+                    <label for="th_far_km">Điểm cách trung tâm từ bao nhiêu km trở lên nên tách thành chuyến đi ngoại thành riêng?</label>
+                    <input type="number" id="th_far_km" min="3" max="60" step="1" value="12" oninput="onStateChange()">
+                    <span class="q-hint">VD: Bát Tràng (~11 km), Vạn Phúc (~12 km), Ba Vì (~55 km).</span>
+                </div>
+            </div>
+
+            <div class="q-block">
+                <label class="q-label">Chi phí vé tham quan + ăn uống tối đa / người / ngày (chưa tính xe &amp; khách sạn)</label>
+                <div class="two-col">
+                    <div class="mini-field">
+                        <label for="th_budget_low">Gói Tiết kiệm (VNĐ)</label>
+                        <input type="number" id="th_budget_low" min="100000" max="2000000" step="50000" value="500000" oninput="onStateChange()">
+                    </div>
+                    <div class="mini-field">
+                        <label for="th_budget_mid">Gói Tiêu chuẩn (VNĐ)</label>
+                        <input type="number" id="th_budget_mid" min="300000" max="5000000" step="50000" value="1500000" oninput="onStateChange()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="gf-card">
+            <div class="section-heading">Phân bổ 100 điểm ưu tiên <span class="req">*</span></div>
+            <div class="section-sub">Kéo thanh trượt hoặc nhập số sao cho mỗi bảng có tổng đúng 100 điểm.</div>
+
+            <div class="weight-box">
+                <div class="weight-top">
+                    <strong style="font-size:14px;">1. Tiêu chí đánh giá cả lịch trình</strong>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <span class="sum-pill sum-ok" id="sum-it-pill">Tổng: 100/100</span>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="normalizeWeights('itinerary')">Cân bằng 100</button>
+                    </div>
+                </div>
+                <div class="slider-row">
+                    <span>Đúng gu &amp; sở thích khách</span>
+                    <input type="range" min="0" max="100" id="r_w_match" value="35" oninput="syncWeight('w_match', this.value)">
+                    <input type="number" min="0" max="100" id="w_match" value="35" oninput="syncWeight('w_match', this.value)">
+                </div>
+                <div class="slider-row">
+                    <span>Đường đi ngắn, thuận tuyến</span>
+                    <input type="range" min="0" max="100" id="r_w_route" value="25" oninput="syncWeight('w_route', this.value)">
+                    <input type="number" min="0" max="100" id="w_route" value="25" oninput="syncWeight('w_route', this.value)">
+                </div>
+                <div class="slider-row">
+                    <span>Giờ giấc &amp; nhịp độ hợp lý</span>
+                    <input type="range" min="0" max="100" id="r_w_time" value="15" oninput="syncWeight('w_time', this.value)">
+                    <input type="number" min="0" max="100" id="w_time" value="15" oninput="syncWeight('w_time', this.value)">
+                </div>
+                <div class="slider-row">
+                    <span>Phù hợp ngân sách</span>
+                    <input type="range" min="0" max="100" id="r_w_budget" value="15" oninput="syncWeight('w_budget', this.value)">
+                    <input type="number" min="0" max="100" id="w_budget" value="15" oninput="syncWeight('w_budget', this.value)">
+                </div>
+                <div class="slider-row">
+                    <span>Đa dạng trải nghiệm, không lặp</span>
+                    <input type="range" min="0" max="100" id="r_w_diversity" value="10" oninput="syncWeight('w_diversity', this.value)">
+                    <input type="number" min="0" max="100" id="w_diversity" value="10" oninput="syncWeight('w_diversity', this.value)">
+                </div>
+            </div>
+
+            <div class="weight-box" style="margin-bottom:0;">
+                <div class="weight-top">
+                    <strong style="font-size:14px;">2. Tiêu chí khi đổi 1 điểm thay thế</strong>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <span class="sum-pill sum-ok" id="sum-sw-pill">Tổng: 100/100</span>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="normalizeWeights('swap')">Cân bằng 100</button>
+                    </div>
+                </div>
+                <div class="slider-row">
+                    <span>Hợp chủ đề tour đang đi</span>
+                    <input type="range" min="0" max="100" id="r_swap_theme" value="45" oninput="syncWeight('swap_theme', this.value)">
+                    <input type="number" min="0" max="100" id="swap_theme" value="45" oninput="syncWeight('swap_theme', this.value)">
+                </div>
+                <div class="slider-row">
+                    <span>Gần tuyến đường hiện tại</span>
+                    <input type="range" min="0" max="100" id="r_swap_proximity" value="35" oninput="syncWeight('swap_proximity', this.value)">
+                    <input type="number" min="0" max="100" id="swap_proximity" value="35" oninput="syncWeight('swap_proximity', this.value)">
+                </div>
+                <div class="slider-row">
+                    <span>Tương đương chi phí &amp; thời lượng</span>
+                    <input type="range" min="0" max="100" id="r_swap_budget_time" value="20" oninput="syncWeight('swap_budget_time', this.value)">
+                    <input type="number" min="0" max="100" id="swap_budget_time" value="20" oninput="syncWeight('swap_budget_time', this.value)">
+                </div>
+            </div>
+        </div>
+
+        <div class="gf-card">
+            <div class="section-heading">Thời lượng tham quan tại 10 điểm tiêu biểu</div>
+            <div class="section-sub">Điều chỉnh số phút thực tế khách thường dành tại mỗi điểm.</div>
+            <div style="overflow-x:auto;">
+                <table class="poi-table">
+                    <thead>
+                        <tr>
+                            <th>Địa điểm</th>
+                            <th style="width:82px;">Phút</th>
+                            <th style="width:120px;">Buổi đẹp nhất</th>
+                            <th style="width:155px;">Lưu ý đóng/mở</th>
+                        </tr>
+                    </thead>
+                    <tbody id="poi-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="nav-footer">
+            <button type="button" class="btn btn-outline" onclick="goStep(2)">&larr; Quay lại</button>
+            <button type="button" class="btn btn-primary" onclick="goStep(4)">Tiếp &rarr;</button>
+        </div>
+    </div>
+
+    <!-- STEP 4: CHẤM 3 LỊCH TRÌNH MẪU -->
+    <div class="step-section" id="step-4">
+        <div class="gf-card">
+            <div class="section-heading">Phần 4: Đánh giá 3 lịch trình mẫu thực tế <span class="req">*</span></div>
+            <div class="section-sub">Xem từng lịch trình do hệ thống hiện tại tạo ra và chấm điểm từ 1 (Rất tệ) đến 5 (Rất chuẩn).</div>
+
+            <div class="case-pills" id="case-pills"></div>
+            <div id="case-panels"></div>
+        </div>
+
+        <div class="nav-footer">
+            <button type="button" class="btn btn-outline" onclick="goStep(3)">&larr; Quay lại</button>
+            <button type="button" class="btn btn-primary" onclick="goStep(5)">Tiếp &rarr;</button>
+        </div>
+    </div>
+
+    <!-- STEP 5: GỬI & HOÀN TẤT -->
+    <div class="step-section" id="step-5">
+        <div class="gf-card">
+            <div class="section-heading">Hoàn tất &amp; Gửi khảo sát</div>
+            <div class="section-sub">Cảm ơn anh/chị đã dành thời gian đóng góp. Nhấn nút dưới đây để gửi kết quả trực tiếp về hệ thống.</div>
+
+            <div class="error-box" id="error-box"></div>
+            <div class="success-box" id="submit-success-box"></div>
+            <div class="warn-box" id="submit-warn-box"></div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;" id="submit-actions">
+                <button type="button" class="btn btn-primary" id="btn-submit-server" onclick="submitSurvey()">Gửi kết quả khảo sát</button>
+                <button type="button" class="btn btn-outline" onclick="downloadJSON()">Tải file JSON</button>
+                <button type="button" class="btn btn-outline" onclick="downloadCSV()">Tải Excel (CSV)</button>
+                <button type="button" class="btn btn-outline" onclick="copyJSON()">Sao chép</button>
+            </div>
+
+            <details style="margin-top:16px;">
+                <summary style="cursor:pointer; font-size:13px; color:var(--muted); font-weight:600;">Xem trước dữ liệu gửi đi (JSON)</summary>
+                <pre class="json-view" id="json-preview"></pre>
+            </details>
+        </div>
+
+        <div class="nav-footer">
+            <button type="button" class="btn btn-outline" onclick="goStep(4)">&larr; Quay lại</button>
+            <span></span>
+        </div>
+    </div>
+
+    <div class="quiet-footer">
+        Tự động lưu nháp trên trình duyệt &middot;
+        <button type="button" class="link-btn" onclick="fillDemoData()">Điền nhanh mẫu thử</button> &middot;
+        <button type="button" class="link-btn" onclick="clearDraft()">Xóa làm lại</button>
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STATIC_DATA = {
+  "meta": {
+    "total_attractions": 50,
+    "total_restaurants": 24,
+    "generated_from": [
+      "location_cities.json",
+      "restaurant_districts.json",
+      "restaurant_recommender.py",
+      "itinerary_service.py"
+    ],
+    "survey_version": "1.0"
+  },
+  "attractions": [
+    {
+      "location_id": "81329788-1d23-4bd3-8054-04f3c4e12ee4",
+      "location_name": "Hang Quân Y (Cát Bà)",
+      "city": "Hai Phong",
+      "address": "Đường xuyên đảo Cát Bà, Xã Trân Châu, Cát Hải, Hải Phòng",
+      "latitude": 20.7702,
+      "longitude": 107.0126,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 90
+    },
+    {
+      "location_id": "71bad641-9c84-42d6-8a3d-6c4685deb73b",
+      "location_name": "Leo núi Cát Bà",
+      "city": "Hai Phong",
+      "address": "Cảng Bến Bèo, Thị trấn Cát Bà, Cát Hải, Hải Phòng",
+      "latitude": 20.7275,
+      "longitude": 107.0583,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 90
+    },
+    {
+      "location_id": "3fba6d46-a78c-4561-98ef-16475580a79e",
+      "location_name": "Vườn quốc gia Cát Bà",
+      "city": "Hai Phong",
+      "address": "Xã Trân Châu, Huyện Cát Hải, Hải Phòng",
+      "latitude": 20.7997,
+      "longitude": 106.9997,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 150
+    },
+    {
+      "location_id": "b687c486-19c1-4af7-86aa-919aa61e2ae9",
+      "location_name": "Vịnh Lan Hạ",
+      "city": "Hai Phong",
+      "address": "Quần đảo Cát Bà, Huyện Cát Hải, Hải Phòng",
+      "latitude": 20.7289,
+      "longitude": 107.0789,
+      "estimated_cost_vnd": 450000,
+      "price_range": "350.000đ - 550.000đ/người",
+      "price_tier": "luxury",
+      "recommended_duration_minutes": 180
+    },
+    {
+      "location_id": "e30eba33-a90c-4410-8b0a-f22c0ab0df94",
+      "location_name": "Đảo Khỉ (Cát Bà)",
+      "city": "Hai Phong",
+      "address": "Đảo Cát Dứa, Vịnh Lan Hạ, Cát Hải, Hải Phòng",
+      "latitude": 20.7308,
+      "longitude": 107.0772,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 90
+    },
+    {
+      "location_id": "a7d14bf4-228f-4d26-aeb5-8a86581fa854",
+      "location_name": "Động Thiên Long (Cát Bà)",
+      "city": "Hai Phong",
+      "address": "Xã Phù Long, Huyện Cát Hải, Hải Phòng",
+      "latitude": 20.8225,
+      "longitude": 106.9422,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 90
+    },
+    {
+      "location_id": "2b796bcf-94cb-4d28-9721-d750c4fb703b",
+      "location_name": "Chùa Một Cột",
+      "city": "Hanoi",
+      "address": "Phố Chùa Một Cột, Đội Cấn, Ba Đình, Hà Nội",
+      "latitude": 21.0359,
+      "longitude": 105.8336,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 45
+    },
+    {
+      "location_id": "9e4cd0c6-594e-4c43-8a73-be7075fc55c7",
+      "location_name": "Chùa Quán Sứ",
+      "city": "Hanoi",
+      "address": "73 Quán Sứ, Trần Hưng Đạo, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0241,
+      "longitude": 105.8447,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 45
+    },
+    {
+      "location_id": "c923f7c3-d272-4b2e-a31e-888b5140bdfd",
+      "location_name": "Con đường gốm sứ Hà Nội",
+      "city": "Hanoi",
+      "address": "Đường Âu Cơ - Yên Phụ - Trần Nhật Duật, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0378,
+      "longitude": 105.8528,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 45
+    },
+    {
+      "location_id": "f6477dd3-31d9-4f66-a026-c0694d99420f",
+      "location_name": "Công viên nước Hồ Tây",
+      "city": "Hanoi",
+      "address": "614 Lạc Long Quân, Nhật Tân, Tây Hồ, Hà Nội",
+      "latitude": 21.0736,
+      "longitude": 105.8184,
+      "estimated_cost_vnd": 250000,
+      "price_range": "200.000đ - 250.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 150
+    },
+    {
+      "location_id": "2dd522f5-52df-4e38-9fd3-2c6901b12043",
+      "location_name": "Dong Xuan Market",
+      "city": "Hanoi",
+      "address": "Phố Đồng Xuân, Phường Đồng Xuân, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0381,
+      "longitude": 105.8499,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 60
+    },
+    {
+      "location_id": "54d55a0c-8081-4dbc-8d7f-079e6185b0fe",
+      "location_name": "Hanoi Train Street",
+      "city": "Hanoi",
+      "address": "Số 5 Trần Phú, Hàng Bông, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0294,
+      "longitude": 105.8441,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 45
+    },
+    {
+      "location_id": "36cc7668-1bf5-418f-8886-d34623b2f300",
+      "location_name": "Ho Chi Minh Mausoleum",
+      "city": "Hanoi",
+      "address": "Số 2 Hùng Vương, Điện Biên, Ba Đình, Hà Nội",
+      "latitude": 21.0368,
+      "longitude": 105.8347,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 60
+    },
+    {
+      "location_id": "aacea215-d17e-4940-af69-27d3e5dd4a53",
+      "location_name": "Hoa Lo Prison",
+      "city": "Hanoi",
+      "address": "Số 1 Hỏa Lò, Trần Hưng Đạo, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0253,
+      "longitude": 105.8465,
+      "estimated_cost_vnd": 45000,
+      "price_range": "30.000đ - 50.000đ/người",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "048e774a-5326-4708-8173-be78f9d6df86",
+      "location_name": "Lake of the Restored Sword (Hoan Kiem Lake)",
+      "city": "Hanoi",
+      "address": "Phố Đinh Tiên Hoàng - Lê Thái Tổ, Hàng Trống, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0285,
+      "longitude": 105.8525,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 60
+    },
+    {
+      "location_id": "0ffd741c-7cda-43d5-81f2-fc2a3d989feb",
+      "location_name": "Làng gốm Bát Tràng",
+      "city": "Hanoi",
+      "address": "Xã Bát Tràng, Huyện Gia Lâm, Hà Nội",
+      "latitude": 20.9774,
+      "longitude": 105.9136,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 120
+    },
+    {
+      "location_id": "2ddc718a-1018-4d68-aef8-bf8664a9d454",
+      "location_name": "Làng lụa Vạn Phúc",
+      "city": "Hanoi",
+      "address": "Phố Lụa, Phường Vạn Phúc, Quận Hà Đông, Hà Nội",
+      "latitude": 20.9786,
+      "longitude": 105.7724,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 120
+    },
+    {
+      "location_id": "ef212c57-224d-45a0-a181-89a0a4e23e27",
+      "location_name": "Nhà hát múa rối Thăng Long",
+      "city": "Hanoi",
+      "address": "57B Đinh Tiên Hoàng, Hàng Bạc, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0316,
+      "longitude": 105.8534,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 60
+    },
+    {
+      "location_id": "2c596a36-1a81-4dee-b6c6-9ed38b453c89",
+      "location_name": "Night Market",
+      "city": "Hanoi",
+      "address": "Phố Hàng Đào - Hàng Ngang - Hàng Đường, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0345,
+      "longitude": 105.8505,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "afaccbfe-0703-4069-aef2-ba08c61965b5",
+      "location_name": "Old Quarter",
+      "city": "Hanoi",
+      "address": "Khu 36 phố phường, Quận Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0341,
+      "longitude": 105.8508,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "08d1ba74-fc6e-4494-aa31-e469c467a84f",
+      "location_name": "St. Joseph's Cathedral",
+      "city": "Hanoi",
+      "address": "40 Nhà Chung, Hàng Trống, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0288,
+      "longitude": 105.849,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 45
+    },
+    {
+      "location_id": "4e965634-605e-47ac-a9e5-0fe6e045f871",
+      "location_name": "Ta Hien Street",
+      "city": "Hanoi",
+      "address": "Phố Tạ Hiện, Phường Hàng Buồm, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0344,
+      "longitude": 105.8522,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 60
+    },
+    {
+      "location_id": "e23875b0-7261-40f3-a2c8-71912bfe996c",
+      "location_name": "Temple of Literature & National University",
+      "city": "Hanoi",
+      "address": "58 Quốc Tử Giám, Văn Miếu, Đống Đa, Hà Nội",
+      "latitude": 21.0276,
+      "longitude": 105.8355,
+      "estimated_cost_vnd": 45000,
+      "price_range": "30.000đ - 50.000đ/người",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "7b9e2a8d-95b2-4097-b3df-0bcc1ca4b3f8",
+      "location_name": "Vietnam Military History Museum",
+      "city": "Hanoi",
+      "address": "28A Điện Biên Phủ, Điện Biên, Ba Đình, Hà Nội",
+      "latitude": 21.0325,
+      "longitude": 105.8403,
+      "estimated_cost_vnd": 45000,
+      "price_range": "30.000đ - 50.000đ/người",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "23ebe45e-6cc2-420a-9970-d3d731dda91a",
+      "location_name": "Vietnam Museum of Ethnology",
+      "city": "Hanoi",
+      "address": "Đường Nguyễn Văn Huyên, Quan Hoa, Cầu Giấy, Hà Nội",
+      "latitude": 21.0405,
+      "longitude": 105.7987,
+      "estimated_cost_vnd": 45000,
+      "price_range": "30.000đ - 50.000đ/người",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 105
+    },
+    {
+      "location_id": "9d0176e5-1b12-4660-ba6e-21ca71876341",
+      "location_name": "Vietnamese Women's Museum",
+      "city": "Hanoi",
+      "address": "36 Lý Thường Kiệt, Hàng Bài, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0235,
+      "longitude": 105.8517,
+      "estimated_cost_vnd": 45000,
+      "price_range": "30.000đ - 50.000đ/người",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "f30df5d5-014d-4106-b432-15e5e591554c",
+      "location_name": "Vườn hoa Lý Thái Tổ",
+      "city": "Hanoi",
+      "address": "Phố Đinh Tiên Hoàng, Tràng Tiền, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0276,
+      "longitude": 105.8548,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 45
+    },
+    {
+      "location_id": "98be71a1-8f59-4e9f-8314-857115ada295",
+      "location_name": "Vườn quốc gia Ba Vì",
+      "city": "Hanoi",
+      "address": "Xã Tản Lĩnh, Huyện Ba Vì, Hà Nội",
+      "latitude": 21.0619,
+      "longitude": 105.3664,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 150
+    },
+    {
+      "location_id": "2dd3f9b3-40b0-41c8-84da-9b54b40282ea",
+      "location_name": "West Lake",
+      "city": "Hanoi",
+      "address": "Quận Tây Hồ, Hà Nội",
+      "latitude": 21.0545,
+      "longitude": 105.8239,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "4656361a-9d7e-44ce-bf76-ed5fddac62db",
+      "location_name": "Đài quan sát Lotte Hà Nội",
+      "city": "Hanoi",
+      "address": "Tầng 65 Lotte Center, 54 Liễu Giai, Cống Vị, Ba Đình, Hà Nội",
+      "latitude": 21.0321,
+      "longitude": 105.8126,
+      "estimated_cost_vnd": 250000,
+      "price_range": "200.000đ - 250.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 90
+    },
+    {
+      "location_id": "0eefcb92-efe7-4d88-93bc-29271409257c",
+      "location_name": "Đền Ngọc Sơn (Ngoc Son Temple)",
+      "city": "Hanoi",
+      "address": "Đảo Ngọc, Hồ Hoàn Kiếm, Đinh Tiên Hoàng, Hàng Trống, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0307,
+      "longitude": 105.8524,
+      "estimated_cost_vnd": 45000,
+      "price_range": "30.000đ - 50.000đ/người",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "33ca1b56-9c87-4987-a4f2-178f1020e322",
+      "location_name": "Chùa Bái Đính",
+      "city": "Ninh Binh",
+      "address": "Xã Gia Sinh, Huyện Gia Viễn, Ninh Bình",
+      "latitude": 20.2742,
+      "longitude": 105.8653,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 150
+    },
+    {
+      "location_id": "ac458037-ba82-4a51-8890-c84b32c7b9e8",
+      "location_name": "Chùa Bích Động",
+      "city": "Ninh Binh",
+      "address": "Thôn Đam Khê, Xã Ninh Hải, Hoa Lư, Ninh Bình",
+      "latitude": 20.2176,
+      "longitude": 105.9157,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 60
+    },
+    {
+      "location_id": "9a60ac12-3ee6-4d12-ae12-398b90671075",
+      "location_name": "Cơ sở bảo tồn gấu Ninh Bình",
+      "city": "Ninh Binh",
+      "address": "Xã Kỳ Phú, Huyện Nho Quan, Ninh Bình",
+      "latitude": 20.2336,
+      "longitude": 105.7367,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 60
+    },
+    {
+      "location_id": "64820fe1-a269-4b05-98d5-37b754d5f197",
+      "location_name": "Cố đô Hoa Lư",
+      "city": "Ninh Binh",
+      "address": "Xã Trường Yên, Huyện Hoa Lư, Ninh Bình",
+      "latitude": 20.2839,
+      "longitude": 105.9056,
+      "estimated_cost_vnd": 45000,
+      "price_range": "30.000đ - 50.000đ/người",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "40eec5c6-3562-4513-bc37-6935713c5dfc",
+      "location_name": "Hang Múa (Mua Cave)",
+      "city": "Ninh Binh",
+      "address": "Thôn Khê Đầu Hạ, Xã Ninh Xuân, Hoa Lư, Ninh Bình",
+      "latitude": 20.2319,
+      "longitude": 105.9369,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 90
+    },
+    {
+      "location_id": "d6ec39ed-bebc-4393-aa6a-c6dca8d2ac8b",
+      "location_name": "Khu bảo tồn thiên nhiên Đầm Vân Long",
+      "city": "Ninh Binh",
+      "address": "Xã Gia Vân, Huyện Gia Viễn, Ninh Bình",
+      "latitude": 20.3694,
+      "longitude": 105.8819,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 120
+    },
+    {
+      "location_id": "ad8e5eb5-f7fd-4901-94bc-34fd63109129",
+      "location_name": "Nhà thờ đá Phát Diệm",
+      "city": "Ninh Binh",
+      "address": "Thị trấn Phát Diệm, Huyện Kim Sơn, Ninh Bình",
+      "latitude": 20.0929,
+      "longitude": 106.0825,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "c5168377-2c12-4774-a12e-9905a1b4c218",
+      "location_name": "Phố Cổ Hoa Lư",
+      "city": "Ninh Binh",
+      "address": "Núi Kỳ Lân, Phường Tân Thành, TP. Ninh Bình, Ninh Bình",
+      "latitude": 20.2589,
+      "longitude": 105.9686,
+      "estimated_cost_vnd": 45000,
+      "price_range": "30.000đ - 50.000đ/người",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "6e1fcddc-09f6-4b34-9e8f-876cf9034f3b",
+      "location_name": "Quần thể danh thắng Tràng An",
+      "city": "Ninh Binh",
+      "address": "Đại lộ Tràng An, Xã Ninh Xuân, Hoa Lư, Ninh Bình",
+      "latitude": 20.2547,
+      "longitude": 105.9161,
+      "estimated_cost_vnd": 250000,
+      "price_range": "200.000đ - 250.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 150
+    },
+    {
+      "location_id": "18b04df5-1988-4336-a916-43434801e75e",
+      "location_name": "Tam Cốc - Bích Động",
+      "city": "Ninh Binh",
+      "address": "Bến thuyền Tam Cốc, Ninh Hải, Hoa Lư, Ninh Bình",
+      "latitude": 20.2163,
+      "longitude": 105.9372,
+      "estimated_cost_vnd": 250000,
+      "price_range": "200.000đ - 250.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 150
+    },
+    {
+      "location_id": "97ea8ba0-0864-45a9-a381-0bb6b982c052",
+      "location_name": "Tuyệt Tình Cốc Ninh Bình",
+      "city": "Ninh Binh",
+      "address": "Động Am Tiên, Xã Trường Yên, Huyện Hoa Lư, Ninh Bình",
+      "latitude": 20.2683,
+      "longitude": 105.9169,
+      "estimated_cost_vnd": 45000,
+      "price_range": "30.000đ - 50.000đ/người",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "d4627e22-b08e-4233-b899-d45c7f200da9",
+      "location_name": "Vườn quốc gia Cúc Phương",
+      "city": "Ninh Binh",
+      "address": "Xã Cúc Phương, Huyện Nho Quan, Ninh Bình",
+      "latitude": 20.2528,
+      "longitude": 105.7131,
+      "estimated_cost_vnd": 100000,
+      "price_range": "60.000đ - 150.000đ/người",
+      "price_tier": "moderate",
+      "recommended_duration_minutes": 150
+    },
+    {
+      "location_id": "9d57ff65-2123-4b42-9071-eb82edca6798",
+      "location_name": "Đền vua Đinh - vua Lê",
+      "city": "Ninh Binh",
+      "address": "Cố đô Hoa Lư, Xã Trường Yên, Huyện Hoa Lư, Ninh Bình",
+      "latitude": 20.2845,
+      "longitude": 105.9048,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 60
+    },
+    {
+      "location_id": "809cd108-ddc2-41c5-9820-093db745bfab",
+      "location_name": "Bãi biển Bãi Cháy",
+      "city": "Quang Ninh",
+      "address": "Đường Hạ Long, Phường Bãi Cháy, TP. Hạ Long, Quảng Ninh",
+      "latitude": 20.9554,
+      "longitude": 107.0468,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 60
+    },
+    {
+      "location_id": "43cccf70-6344-415b-851d-1cd4b7d8053d",
+      "location_name": "Bảo tàng Quảng Ninh",
+      "city": "Quang Ninh",
+      "address": "Đường Trần Quốc Nghiễn, Hồng Gai, TP. Hạ Long, Quảng Ninh",
+      "latitude": 20.9507,
+      "longitude": 107.0956,
+      "estimated_cost_vnd": 45000,
+      "price_range": "30.000đ - 50.000đ/người",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 75
+    },
+    {
+      "location_id": "825ff5bb-1a1f-48bc-b77e-81ecd53d04ae",
+      "location_name": "Hòn Gà Chọi (Hòn Trống Mái)",
+      "city": "Quang Ninh",
+      "address": "Vịnh Hạ Long, TP. Hạ Long, Quảng Ninh",
+      "latitude": 20.9033,
+      "longitude": 107.0758,
+      "estimated_cost_vnd": 0,
+      "price_range": "Miễn phí tham quan",
+      "price_tier": "budget",
+      "recommended_duration_minutes": 45
+    },
+    {
+      "location_id": "4d56ad69-ae3c-4fd5-846b-c042b2bd4a68",
+      "location_name": "Vịnh Bái Tử Long",
+      "city": "Quang Ninh",
+      "address": "Huyện Vân Đồn & TP. Cẩm Phả, Quảng Ninh",
+      "latitude": 21.0125,
+      "longitude": 107.3825,
+      "estimated_cost_vnd": 450000,
+      "price_range": "350.000đ - 550.000đ/người",
+      "price_tier": "luxury",
+      "recommended_duration_minutes": 180
+    },
+    {
+      "location_id": "912a0fde-cc4f-4389-8580-ff592050a0ac",
+      "location_name": "Vịnh Hạ Long",
+      "city": "Quang Ninh",
+      "address": "Cảng tàu khách quốc tế Hạ Long, TP. Hạ Long, Quảng Ninh",
+      "latitude": 20.9101,
+      "longitude": 107.1839,
+      "estimated_cost_vnd": 450000,
+      "price_range": "350.000đ - 550.000đ/người",
+      "price_tier": "luxury",
+      "recommended_duration_minutes": 180
+    },
+    {
+      "location_id": "724397a8-cc27-4702-867b-a59b4a98a3bc",
+      "location_name": "Đảo Cô Tô",
+      "city": "Quang Ninh",
+      "address": "Thị trấn Cô Tô, Huyện đảo Cô Tô, Quảng Ninh",
+      "latitude": 20.9719,
+      "longitude": 107.7644,
+      "estimated_cost_vnd": 450000,
+      "price_range": "350.000đ - 550.000đ/người",
+      "price_tier": "luxury",
+      "recommended_duration_minutes": 180
+    }
+  ],
+  "restaurants": [
+    {
+      "location_id": "75393e20-4c3a-46cc-b894-0c39eb3a8b89",
+      "location_name": "Bún chả Hương Liên (Bún chả Obama)",
+      "city": "Hanoi",
+      "district": "Hai Ba Trung",
+      "address": "24 Lê Văn Hưu, Phan Chu Trinh, Hai Bà Trưng, Hà Nội",
+      "latitude": 21.0182,
+      "longitude": 105.854,
+      "signature_dishes": [
+        "Bún chả Obama",
+        "Nem hải sản",
+        "Nem cua bể"
+      ],
+      "dining_category": [
+        "Noodle/Soup",
+        "Street Food/Snacks"
+      ],
+      "meal_occasions": [
+        "Quick Lunch",
+        "Family Dinner",
+        "Casual Hangout"
+      ],
+      "price_segment": "Budget/Street Price",
+      "estimated_cost_vnd": 75000,
+      "price_range": "60.000đ - 90.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "93f6501d-e798-4f23-8f89-141ba39989a7",
+      "location_name": "Phở Thìn (Lò Đúc)",
+      "city": "Hanoi",
+      "district": "Hai Ba Trung",
+      "address": "13 Lò Đúc, Phạm Đình Hổ, Hai Bà Trưng, Hà Nội",
+      "latitude": 21.0189,
+      "longitude": 105.8576,
+      "signature_dishes": [
+        "Phở bò tái lăn",
+        "Phở bò",
+        "Quẩy giòn"
+      ],
+      "dining_category": [
+        "Noodle/Soup"
+      ],
+      "meal_occasions": [
+        "Breakfast",
+        "Quick Lunch",
+        "Family Dinner"
+      ],
+      "price_segment": "Budget/Street Price",
+      "estimated_cost_vnd": 85000,
+      "price_range": "70.000đ - 100.000đ",
+      "suitable_meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "9c0e4952-3b4f-4f2b-a5c2-45bf06d01180",
+      "location_name": "Bánh Mì 1 Bon Mì",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "01 Hàng Buồm, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0358,
+      "longitude": 105.8515,
+      "signature_dishes": [
+        "Bánh mì pate truyền thống",
+        "Bánh mì thịt nướng",
+        "Bánh mì gà xé"
+      ],
+      "dining_category": [
+        "Street Food/Snacks"
+      ],
+      "meal_occasions": [
+        "Breakfast",
+        "Quick Lunch",
+        "Casual Hangout"
+      ],
+      "price_segment": "Budget/Street Price",
+      "estimated_cost_vnd": 45000,
+      "price_range": "35.000đ - 65.000đ",
+      "suitable_meals": [
+        "breakfast",
+        "cafe",
+        "lunch"
+      ]
+    },
+    {
+      "location_id": "52500f0b-0dcc-4a4c-a971-710a9c258ef7",
+      "location_name": "Bánh cuốn Gia Truyền (Thanh Vân)",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "12-14 Hàng Gà, Hàng Bồ, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0352,
+      "longitude": 105.8473,
+      "signature_dishes": [
+        "Bánh cuốn nhân thịt",
+        "Bánh cuốn chả quế",
+        "Bánh cuốn ruốc tôm",
+        "Bún thang"
+      ],
+      "dining_category": [
+        "Street Food/Snacks",
+        "Noodle/Soup"
+      ],
+      "meal_occasions": [
+        "Breakfast",
+        "Quick Lunch"
+      ],
+      "price_segment": "Budget/Street Price",
+      "estimated_cost_vnd": 55000,
+      "price_range": "45.000đ - 70.000đ",
+      "suitable_meals": [
+        "breakfast",
+        "lunch",
+        "cafe"
+      ]
+    },
+    {
+      "location_id": "e7a40f17-1e56-4d6d-b3cb-54b976e7f9fa",
+      "location_name": "Bánh cuốn Kỳ Đồng",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "11 Tống Duy Tân, Hàng Bông, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0292,
+      "longitude": 105.844,
+      "signature_dishes": [
+        "Bánh cuốn nóng chả nướng",
+        "Bánh cuốn trứng",
+        "Nem rán Hà Nội"
+      ],
+      "dining_category": [
+        "Street Food/Snacks",
+        "Noodle/Soup"
+      ],
+      "meal_occasions": [
+        "Breakfast",
+        "Quick Lunch",
+        "Late Night"
+      ],
+      "price_segment": "Budget/Street Price",
+      "estimated_cost_vnd": 50000,
+      "price_range": "40.000đ - 65.000đ",
+      "suitable_meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "e72c5a81-9b9f-4c66-af2b-3696f944c934",
+      "location_name": "Bún Chả Ta",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "21 Nguyễn Hữu Huân, Lý Thái Tổ, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0332,
+      "longitude": 105.8541,
+      "signature_dishes": [
+        "Bún chả truyền thống",
+        "Nem cua bể",
+        "Nem rán giòn"
+      ],
+      "dining_category": [
+        "Noodle/Soup",
+        "Traditional/Family Meal"
+      ],
+      "meal_occasions": [
+        "Quick Lunch",
+        "Family Dinner",
+        "Casual Hangout"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 100000,
+      "price_range": "80.000đ - 120.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "a2568702-5c51-4a97-88b8-c81eaab6e2ca",
+      "location_name": "Bún bò Huế O Xuân",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "5D Quang Trung, Tràng Tiền, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0249,
+      "longitude": 105.8498,
+      "signature_dishes": [
+        "Bún bò Huế",
+        "Nem lụi nướng",
+        "Chè bưởi",
+        "Chè Thái"
+      ],
+      "dining_category": [
+        "Noodle/Soup",
+        "Street Food/Snacks"
+      ],
+      "meal_occasions": [
+        "Breakfast",
+        "Quick Lunch",
+        "Casual Hangout"
+      ],
+      "price_segment": "Budget/Street Price",
+      "estimated_cost_vnd": 65000,
+      "price_range": "50.000đ - 80.000đ",
+      "suitable_meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "1aad9f60-0d7e-454d-b07d-c3aa7f1a1b39",
+      "location_name": "Bún bò Nam Bộ Bách Phương",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "67 Hàng Điếu, Cửa Đông, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0329,
+      "longitude": 105.8468,
+      "signature_dishes": [
+        "Bún bò Nam Bộ",
+        "Bún bò trộn",
+        "Nem rán"
+      ],
+      "dining_category": [
+        "Noodle/Soup",
+        "Street Food/Snacks"
+      ],
+      "meal_occasions": [
+        "Quick Lunch",
+        "Family Dinner",
+        "Casual Hangout"
+      ],
+      "price_segment": "Budget/Street Price",
+      "estimated_cost_vnd": 75000,
+      "price_range": "65.000đ - 90.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner",
+        "breakfast"
+      ]
+    },
+    {
+      "location_id": "590f5fa7-ef4e-49d4-a78b-81e249108fb0",
+      "location_name": "Cỏ Vietnamese Restaurant (Vegan)",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "11B Báo Khánh, Hàng Trống, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0309,
+      "longitude": 105.8507,
+      "signature_dishes": [
+        "Phở chay",
+        "Bánh xèo chay",
+        "Gỏi cuốn chay",
+        "Đậu phụ sốt nấm"
+      ],
+      "dining_category": [
+        "Vegetarian"
+      ],
+      "meal_occasions": [
+        "Quick Lunch",
+        "Family Dinner",
+        "Casual Hangout"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 130000,
+      "price_range": "90.000đ - 180.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "c7562735-6d6f-4124-a583-b6562dde9ab2",
+      "location_name": "Gánh Hà Nội Restaurant",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "115 Hàng Buồm, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0354,
+      "longitude": 105.8519,
+      "signature_dishes": [
+        "Chả cá Lã Vọng",
+        "Bánh xèo",
+        "Nem ốc",
+        "Mâm cơm gia đình Hà Nội"
+      ],
+      "dining_category": [
+        "Traditional/Family Meal"
+      ],
+      "meal_occasions": [
+        "Family Dinner",
+        "Quick Lunch",
+        "Casual Hangout"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 200000,
+      "price_range": "150.000đ - 300.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "2e13acef-40f9-48dd-a0fc-51ecf50f7ab4",
+      "location_name": "Hanoi Coffee Culture (Cà phê trứng)",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "45 Nguyễn Hữu Huân, Hàng Bạc, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0342,
+      "longitude": 105.8543,
+      "signature_dishes": [
+        "Cà phê trứng Hà Nội",
+        "Cà phê muối",
+        "Cà phê cốt dừa",
+        "Trà sen"
+      ],
+      "dining_category": [
+        "Street Food/Snacks",
+        "Drinking/Gathering"
+      ],
+      "meal_occasions": [
+        "Casual Hangout",
+        "Breakfast"
+      ],
+      "price_segment": "Budget/Street Price",
+      "estimated_cost_vnd": 60000,
+      "price_range": "45.000đ - 75.000đ",
+      "suitable_meals": [
+        "cafe",
+        "breakfast"
+      ]
+    },
+    {
+      "location_id": "efcd4d77-88cc-4025-803b-1d842ae64cdd",
+      "location_name": "Hanoi Food Culture",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "60 Ngõ Phất Lộc, Hàng Buồm, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0348,
+      "longitude": 105.8535,
+      "signature_dishes": [
+        "Mâm cơm truyền thống",
+        "Bún chả",
+        "Nem rán",
+        "Cà phê trứng"
+      ],
+      "dining_category": [
+        "Traditional/Family Meal",
+        "Street Food/Snacks"
+      ],
+      "meal_occasions": [
+        "Family Dinner",
+        "Quick Lunch",
+        "Casual Hangout"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 140000,
+      "price_range": "90.000đ - 180.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner",
+        "cafe"
+      ]
+    },
+    {
+      "location_id": "d0b857df-4893-49a1-a9c6-9aa0ee793e7d",
+      "location_name": "Hanoi Ơi Kitchen",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "42 Hàng Trống, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0297,
+      "longitude": 105.8505,
+      "signature_dishes": [
+        "Thịt kho tàu",
+        "Bún chả Hà Nội",
+        "Gỏi cuốn",
+        "Bánh xèo"
+      ],
+      "dining_category": [
+        "Traditional/Family Meal"
+      ],
+      "meal_occasions": [
+        "Family Dinner",
+        "Quick Lunch",
+        "Casual Hangout"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 170000,
+      "price_range": "120.000đ - 250.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "f5fa49f2-9cb1-4fb1-96cd-1c7623788634",
+      "location_name": "Mẹt Vietnamese Restaurant (Vegan)",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "29 Hàng Trống, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0303,
+      "longitude": 105.8502,
+      "signature_dishes": [
+        "Mẹt đồ chay tổng hợp",
+        "Bún chả chay",
+        "Bánh xèo chay",
+        "Nem chay"
+      ],
+      "dining_category": [
+        "Vegetarian"
+      ],
+      "meal_occasions": [
+        "Quick Lunch",
+        "Family Dinner",
+        "Casual Hangout"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 120000,
+      "price_range": "85.000đ - 160.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "2f4f9bec-b9f3-4e16-aedd-af77a30113ef",
+      "location_name": "Mộc Vietnamese Restaurant (Vegetarian)",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "2A Lý Thái Tổ, Lý Thái Tổ, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.027,
+      "longitude": 105.8565,
+      "signature_dishes": [
+        "Cơm chay lá sen",
+        "Bánh xèo chay",
+        "Gỏi cuốn chay",
+        "Lẩu nấm chay"
+      ],
+      "dining_category": [
+        "Vegetarian",
+        "Traditional/Family Meal"
+      ],
+      "meal_occasions": [
+        "Quick Lunch",
+        "Family Dinner",
+        "Casual Hangout"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 150000,
+      "price_range": "100.000đ - 250.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "77660f39-b00f-49ff-a463-9fb8227b1bb5",
+      "location_name": "Noodle & Roll",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "39C Lý Quốc Sư, Hàng Trống, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0298,
+      "longitude": 105.8492,
+      "signature_dishes": [
+        "Phở cuốn",
+        "Gỏi cuốn tôm thịt",
+        "Nem rán",
+        "Bún chả"
+      ],
+      "dining_category": [
+        "Street Food/Snacks",
+        "Noodle/Soup"
+      ],
+      "meal_occasions": [
+        "Quick Lunch",
+        "Casual Hangout",
+        "Family Dinner"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 110000,
+      "price_range": "80.000đ - 150.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "8bbb53d7-1a83-4185-a83a-8550099df8ea",
+      "location_name": "Phở Gia Truyền (Bát Đàn)",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "49 Bát Đàn, Cửa Đông, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0337,
+      "longitude": 105.8464,
+      "signature_dishes": [
+        "Phở bò gia truyền",
+        "Phở tái nạm",
+        "Phở chín",
+        "Quẩy giòn"
+      ],
+      "dining_category": [
+        "Noodle/Soup"
+      ],
+      "meal_occasions": [
+        "Breakfast",
+        "Quick Lunch",
+        "Family Dinner"
+      ],
+      "price_segment": "Budget/Street Price",
+      "estimated_cost_vnd": 70000,
+      "price_range": "60.000đ - 85.000đ",
+      "suitable_meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "bc2d3ede-dbc2-4740-8c55-dacdfdb1d133",
+      "location_name": "Railway Cafe (Phố Đường Tàu)",
+      "city": "Hanoi",
+      "district": "Hoan Kiem",
+      "address": "5 Trần Phú, Hàng Bông, Hoàn Kiếm, Hà Nội",
+      "latitude": 21.0296,
+      "longitude": 105.8442,
+      "signature_dishes": [
+        "Cà phê trứng",
+        "Cà phê cốt dừa",
+        "Cà phê phin Việt Nam",
+        "Trà hoa quả"
+      ],
+      "dining_category": [
+        "Street Food/Snacks",
+        "Drinking/Gathering"
+      ],
+      "meal_occasions": [
+        "Casual Hangout",
+        "Breakfast"
+      ],
+      "price_segment": "Budget/Street Price",
+      "estimated_cost_vnd": 55000,
+      "price_range": "40.000đ - 70.000đ",
+      "suitable_meals": [
+        "cafe",
+        "breakfast"
+      ]
+    },
+    {
+      "location_id": "71a46aa7-ed38-4e75-97df-433c3f134864",
+      "location_name": "Buffet Sen Tây Hồ",
+      "city": "Hanoi",
+      "district": "Tay Ho",
+      "address": "614 Lạc Long Quân, Nhật Tân, Tây Hồ, Hà Nội",
+      "latitude": 21.0743,
+      "longitude": 105.8192,
+      "signature_dishes": [
+        "Buffet hải sản tươi sống",
+        "Tôm cua ghẹ hấp",
+        "Hàu nướng mỡ hành",
+        "Sashimi & Sushi",
+        "Đồ nướng BBQ"
+      ],
+      "dining_category": [
+        "Seafood",
+        "Traditional/Family Meal"
+      ],
+      "meal_occasions": [
+        "Family Dinner",
+        "Formal/Banquet"
+      ],
+      "price_segment": "Upscale",
+      "estimated_cost_vnd": 400000,
+      "price_range": "350.000đ - 450.000đ",
+      "suitable_meals": [
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "3d268a7f-ca7d-43d3-a225-b3742af71c5f",
+      "location_name": "Chookie's Beer Garden (Ninh Bình)",
+      "city": "Ninh Binh",
+      "district": "Tam Coc - Hoa Lu",
+      "address": "Đội 1 Tam Cốc, Ninh Hải, Hoa Lư, Ninh Bình",
+      "latitude": 20.2178,
+      "longitude": 105.9365,
+      "signature_dishes": [
+        "Bia thủ công & Bia hơi",
+        "Pizza nướng củi",
+        "Burger bò",
+        "Khoai tây chiên"
+      ],
+      "dining_category": [
+        "Drinking/Gathering",
+        "Street Food/Snacks"
+      ],
+      "meal_occasions": [
+        "Casual Hangout",
+        "Drinking/Nhậu",
+        "Family Dinner"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 140000,
+      "price_range": "80.000đ - 200.000đ",
+      "suitable_meals": [
+        "cafe",
+        "dinner",
+        "lunch"
+      ]
+    },
+    {
+      "location_id": "99948fd8-ada4-4454-8772-155bc33cc7cc",
+      "location_name": "Forest Sunset Bar & Restaurant (Ninh Bình)",
+      "city": "Ninh Binh",
+      "district": "Tam Coc - Hoa Lu",
+      "address": "Bến thuyền Tam Cốc, Ninh Hải, Hoa Lư, Ninh Bình",
+      "latitude": 20.2155,
+      "longitude": 105.9382,
+      "signature_dishes": [
+        "Sinh tố xoài & Cocktail hoàng hôn",
+        "Cơm rang đặc biệt",
+        "Bánh mì gà nướng",
+        "Đồ nướng BBQ"
+      ],
+      "dining_category": [
+        "Drinking/Gathering",
+        "Traditional/Family Meal"
+      ],
+      "meal_occasions": [
+        "Casual Hangout",
+        "Family Dinner"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 160000,
+      "price_range": "120.000đ - 250.000đ",
+      "suitable_meals": [
+        "cafe",
+        "dinner",
+        "lunch"
+      ]
+    },
+    {
+      "location_id": "2f4121f5-eb6b-4ceb-9947-33d3c14ddbc2",
+      "location_name": "Gạo Restaurant (Ninh Bình)",
+      "city": "Ninh Binh",
+      "district": "Tam Coc - Hoa Lu",
+      "address": "Khu Tuấn Cao, Xã Ninh Thắng, Hoa Lư, Ninh Bình",
+      "latitude": 20.2248,
+      "longitude": 105.9324,
+      "signature_dishes": [
+        "Thịt dê núi Ninh Bình",
+        "Cơm cháy sốt dê",
+        "Cá rô Tổng Trường"
+      ],
+      "dining_category": [
+        "Traditional/Family Meal"
+      ],
+      "meal_occasions": [
+        "Family Dinner",
+        "Quick Lunch",
+        "Casual Hangout"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 200000,
+      "price_range": "150.000đ - 300.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "56f1df7d-b1ce-42ea-a6b8-b1e38926f4c4",
+      "location_name": "Heo Say Xỉn Ninh Bình",
+      "city": "Ninh Binh",
+      "district": "Tam Coc - Hoa Lu",
+      "address": "Đội 2 Tam Cốc, Ninh Hải, Hoa Lư, Ninh Bình",
+      "latitude": 20.2195,
+      "longitude": 105.9358,
+      "signature_dishes": [
+        "Sườn heo nướng mật ong",
+        "Cơm cháy Ninh Bình",
+        "Thịt heo quay giòn bì"
+      ],
+      "dining_category": [
+        "Hotpot & BBQ",
+        "Traditional/Family Meal"
+      ],
+      "meal_occasions": [
+        "Quick Lunch",
+        "Family Dinner",
+        "Drinking/Nhậu"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 160000,
+      "price_range": "120.000đ - 220.000đ",
+      "suitable_meals": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    {
+      "location_id": "cce17041-04d8-4294-8417-fb89b33bda9d",
+      "location_name": "Tam Cốc Délices Restaurant",
+      "city": "Ninh Binh",
+      "district": "Tam Coc - Hoa Lu",
+      "address": "Bến thuyền Tam Cốc, Ninh Hải, Hoa Lư, Ninh Bình",
+      "latitude": 20.2168,
+      "longitude": 105.9376,
+      "signature_dishes": [
+        "Nộm hoa chuối Tam Cốc",
+        "Nem rán truyền thống",
+        "Phở bò & Mì xào",
+        "Cơm gia đình"
+      ],
+      "dining_category": [
+        "Traditional/Family Meal",
+        "Noodle/Soup"
+      ],
+      "meal_occasions": [
+        "Breakfast",
+        "Quick Lunch",
+        "Family Dinner"
+      ],
+      "price_segment": "Mid-range",
+      "estimated_cost_vnd": 150000,
+      "price_range": "100.000đ - 250.000đ",
+      "suitable_meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ]
+    }
+  ],
+  "poi_calibration_ids": [
+    "36cc7668-1bf5-418f-8886-d34623b2f300",
+    "e23875b0-7261-40f3-a2c8-71912bfe996c",
+    "aacea215-d17e-4940-af69-27d3e5dd4a53",
+    "0ffd741c-7cda-43d5-81f2-fc2a3d989feb",
+    "98be71a1-8f59-4e9f-8314-857115ada295",
+    "6e1fcddc-09f6-4b34-9e8f-876cf9034f3b",
+    "40eec5c6-3562-4513-bc37-6935713c5dfc",
+    "33ca1b56-9c87-4987-a4f2-178f1020e322",
+    "912a0fde-cc4f-4389-8580-ff592050a0ac",
+    "3fba6d46-a78c-4561-98ef-16475580a79e"
+  ],
+  "sample_itineraries": [
+    {
+      "case_id": "case_1_hanoi_1d_culture",
+      "title": "Case 1: Hà Nội 1 ngày – Văn hóa, Di sản & Ẩm thực phố cổ",
+      "city": "Hanoi",
+      "duration_days": 1,
+      "pace": "moderate",
+      "budget": "moderate",
+      "user_prompt": "A relaxing day exploring Hanoi Old Quarter, historical landmarks and cultural museums, ancient architecture photography, traditional pho for breakfast, egg coffee in the afternoon and walking around Hoan Kiem Lake.",
+      "days": [
+        {
+          "day_number": 1,
+          "day_title": "Ngày 1: Khám Phá Cụm Điểm Gần Nhau tại Hanoi",
+          "total_distance_km": 4.9,
+          "total_visit_minutes": 630,
+          "total_transit_minutes": 0,
+          "estimated_day_cost_vnd": 665000,
+          "requires_bring_own_food": false,
+          "schedule_items": [
+            {
+              "order": 1,
+              "time_slot": "07:30 - 08:30",
+              "period_name": "Buổi Sáng",
+              "item_type": "restaurant",
+              "category_badge": "Bữa Sáng & Cà Phê",
+              "title": "Bữa sáng: Phở Gia Truyền (Bát Đàn)",
+              "location_id": "8bbb53d7-1a83-4185-a83a-8550099df8ea",
+              "location_name": "Phở Gia Truyền (Bát Đàn)",
+              "address": "49 Bát Đàn, Cửa Đông, Hoàn Kiếm, Hà Nội",
+              "district": "Hoan Kiem",
+              "estimated_duration_minutes": 60,
+              "estimated_cost_vnd": 70000,
+              "price_range": "60.000đ - 85.000đ",
+              "distance_from_prev_km": 0.0,
+              "travel_time_minutes": 0,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Phở bò gia truyền",
+                "Phở tái nạm",
+                "Phở chín"
+              ],
+              "dining_category": [
+                "Noodle/Soup"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "52500f0b-0dcc-4a4c-a971-710a9c258ef7",
+                  "location_name": "Bánh cuốn Gia Truyền (Thanh Vân)",
+                  "distance_from_prev_km": 0.19,
+                  "delta_distance_km": 0.36,
+                  "effectiveness_score": 91.7,
+                  "estimated_cost_vnd": 55000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "93f6501d-e798-4f23-8f89-141ba39989a7",
+                  "location_name": "Phở Thìn (Lò Đúc)",
+                  "distance_from_prev_km": 2.01,
+                  "delta_distance_km": 3.18,
+                  "effectiveness_score": 89.6,
+                  "estimated_cost_vnd": 85000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "9c0e4952-3b4f-4f2b-a5c2-45bf06d01180",
+                  "location_name": "Bánh Mì 1 Bon Mì",
+                  "distance_from_prev_km": 0.58,
+                  "delta_distance_km": 1.15,
+                  "effectiveness_score": 89.1,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 2,
+              "time_slot": "08:40 - 09:55",
+              "period_name": "Buổi Sáng",
+              "item_type": "attraction",
+              "category_badge": "Di Sản & Thắng Cảnh Trọng Điểm",
+              "title": "Tham quan: Temple of Literature & National University",
+              "location_id": "e23875b0-7261-40f3-a2c8-71912bfe996c",
+              "location_name": "Temple of Literature & National University",
+              "address": "58 Quốc Tử Giám, Văn Miếu, Đống Đa, Hà Nội",
+              "district": "",
+              "estimated_duration_minutes": 75,
+              "estimated_cost_vnd": 45000,
+              "price_range": "30.000đ - 50.000đ/người",
+              "distance_from_prev_km": 1.32,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "7b9e2a8d-95b2-4097-b3df-0bcc1ca4b3f8",
+                  "location_name": "Vietnam Military History Museum",
+                  "distance_from_prev_km": 0.65,
+                  "delta_distance_km": -0.81,
+                  "effectiveness_score": 93.6,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "36cc7668-1bf5-418f-8886-d34623b2f300",
+                  "location_name": "Ho Chi Minh Mausoleum",
+                  "distance_from_prev_km": 1.26,
+                  "delta_distance_km": 0.54,
+                  "effectiveness_score": 90.6,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "9d0176e5-1b12-4660-ba6e-21ca71876341",
+                  "location_name": "Vietnamese Women's Museum",
+                  "distance_from_prev_km": 1.26,
+                  "delta_distance_km": -0.65,
+                  "effectiveness_score": 90.2,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 3,
+              "time_slot": "10:05 - 11:20",
+              "period_name": "Buổi Sáng",
+              "item_type": "attraction",
+              "category_badge": "Điểm Tham Quan Kế Cận",
+              "title": "Tham quan: Hoa Lo Prison",
+              "location_id": "aacea215-d17e-4940-af69-27d3e5dd4a53",
+              "location_name": "Hoa Lo Prison",
+              "address": "Số 1 Hỏa Lò, Trần Hưng Đạo, Hoàn Kiếm, Hà Nội",
+              "district": "",
+              "estimated_duration_minutes": 75,
+              "estimated_cost_vnd": 45000,
+              "price_range": "30.000đ - 50.000đ/người",
+              "distance_from_prev_km": 1.17,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "9d0176e5-1b12-4660-ba6e-21ca71876341",
+                  "location_name": "Vietnamese Women's Museum",
+                  "distance_from_prev_km": 1.74,
+                  "delta_distance_km": 0.5,
+                  "effectiveness_score": 92.0,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "08d1ba74-fc6e-4494-aa31-e469c467a84f",
+                  "location_name": "St. Joseph's Cathedral",
+                  "distance_from_prev_km": 1.41,
+                  "delta_distance_km": -0.22,
+                  "effectiveness_score": 89.2,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "9e4cd0c6-594e-4c43-8a73-be7075fc55c7",
+                  "location_name": "Chùa Quán Sứ",
+                  "distance_from_prev_km": 1.03,
+                  "delta_distance_km": 0.09,
+                  "effectiveness_score": 88.3,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 4,
+              "time_slot": "11:45 - 13:00",
+              "period_name": "Buổi Trưa",
+              "item_type": "restaurant",
+              "category_badge": "Bữa Trưa Đặc Sản (75 phút)",
+              "title": "Bữa trưa: Bún Chả Ta",
+              "location_id": "e72c5a81-9b9f-4c66-af2b-3696f944c934",
+              "location_name": "Bún Chả Ta",
+              "address": "21 Nguyễn Hữu Huân, Lý Thái Tổ, Hoàn Kiếm, Hà Nội",
+              "district": "Hoan Kiem",
+              "estimated_duration_minutes": 75,
+              "estimated_cost_vnd": 100000,
+              "price_range": "80.000đ - 120.000đ",
+              "distance_from_prev_km": 1.18,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Bún chả truyền thống",
+                "Nem cua bể",
+                "Nem rán giòn"
+              ],
+              "dining_category": [
+                "Noodle/Soup",
+                "Traditional/Family Meal"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "1aad9f60-0d7e-454d-b07d-c3aa7f1a1b39",
+                  "location_name": "Bún bò Nam Bộ Bách Phương",
+                  "distance_from_prev_km": 0.85,
+                  "delta_distance_km": -0.03,
+                  "effectiveness_score": 92.4,
+                  "estimated_cost_vnd": 75000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "77660f39-b00f-49ff-a463-9fb8227b1bb5",
+                  "location_name": "Noodle & Roll",
+                  "distance_from_prev_km": 0.57,
+                  "delta_distance_km": -0.59,
+                  "effectiveness_score": 91.2,
+                  "estimated_cost_vnd": 110000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "d0b857df-4893-49a1-a9c6-9aa0ee793e7d",
+                  "location_name": "Hanoi Ơi Kitchen",
+                  "distance_from_prev_km": 0.64,
+                  "delta_distance_km": -0.64,
+                  "effectiveness_score": 91.2,
+                  "estimated_cost_vnd": 170000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 5,
+              "time_slot": "13:10 - 14:25",
+              "period_name": "Buổi Chiều",
+              "item_type": "attraction",
+              "category_badge": "Khám Phá & Trải Nghiệm Chiều",
+              "title": "Tham quan: Đền Ngọc Sơn (Ngoc Son Temple)",
+              "location_id": "0eefcb92-efe7-4d88-93bc-29271409257c",
+              "location_name": "Đền Ngọc Sơn (Ngoc Son Temple)",
+              "address": "Đảo Ngọc, Hồ Hoàn Kiếm, Đinh Tiên Hoàng, Hàng Trống, Hoàn Kiếm, Hà Nội",
+              "district": "",
+              "estimated_duration_minutes": 75,
+              "estimated_cost_vnd": 45000,
+              "price_range": "30.000đ - 50.000đ/người",
+              "distance_from_prev_km": 0.33,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "048e774a-5326-4708-8173-be78f9d6df86",
+                  "location_name": "Lake of the Restored Sword (Hoan Kiem Lake)",
+                  "distance_from_prev_km": 0.55,
+                  "delta_distance_km": 0.44,
+                  "effectiveness_score": 93.8,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "08d1ba74-fc6e-4494-aa31-e469c467a84f",
+                  "location_name": "St. Joseph's Cathedral",
+                  "distance_from_prev_km": 0.72,
+                  "delta_distance_km": 0.8,
+                  "effectiveness_score": 91.2,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "f30df5d5-014d-4106-b432-15e5e591554c",
+                  "location_name": "Vườn hoa Lý Thái Tổ",
+                  "distance_from_prev_km": 0.63,
+                  "delta_distance_km": 0.63,
+                  "effectiveness_score": 88.2,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 6,
+              "time_slot": "14:35 - 15:35",
+              "period_name": "Buổi Chiều",
+              "item_type": "attraction",
+              "category_badge": "Ngắm Cảnh & Check-in Chiều",
+              "title": "Tham quan: Nhà hát múa rối Thăng Long",
+              "location_id": "ef212c57-224d-45a0-a181-89a0a4e23e27",
+              "location_name": "Nhà hát múa rối Thăng Long",
+              "address": "57B Đinh Tiên Hoàng, Hàng Bạc, Hoàn Kiếm, Hà Nội",
+              "district": "",
+              "estimated_duration_minutes": 60,
+              "estimated_cost_vnd": 100000,
+              "price_range": "60.000đ - 150.000đ/người",
+              "distance_from_prev_km": 0.14,
+              "travel_time_minutes": 5,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "048e774a-5326-4708-8173-be78f9d6df86",
+                  "location_name": "Lake of the Restored Sword (Hoan Kiem Lake)",
+                  "distance_from_prev_km": 0.24,
+                  "delta_distance_km": 0.46,
+                  "effectiveness_score": 92.1,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "2dd522f5-52df-4e38-9fd3-2c6901b12043",
+                  "location_name": "Dong Xuan Market",
+                  "distance_from_prev_km": 0.86,
+                  "delta_distance_km": 1.05,
+                  "effectiveness_score": 88.5,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "54d55a0c-8081-4dbc-8d7f-079e6185b0fe",
+                  "location_name": "Hanoi Train Street",
+                  "distance_from_prev_km": 0.87,
+                  "delta_distance_km": 1.62,
+                  "effectiveness_score": 87.1,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 7,
+              "time_slot": "15:45 - 16:30",
+              "period_name": "Buổi Chiều",
+              "item_type": "restaurant",
+              "category_badge": "Trà Chiều & Cà Phê (45 phút)",
+              "title": "Cà phê chiều: Hanoi Coffee Culture (Cà phê trứng)",
+              "location_id": "2e13acef-40f9-48dd-a0fc-51ecf50f7ab4",
+              "location_name": "Hanoi Coffee Culture (Cà phê trứng)",
+              "address": "45 Nguyễn Hữu Huân, Hàng Bạc, Hoàn Kiếm, Hà Nội",
+              "district": "Hoan Kiem",
+              "estimated_duration_minutes": 45,
+              "estimated_cost_vnd": 60000,
+              "price_range": "45.000đ - 75.000đ",
+              "distance_from_prev_km": 0.3,
+              "travel_time_minutes": 5,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Cà phê trứng Hà Nội",
+                "Cà phê muối",
+                "Cà phê cốt dừa"
+              ],
+              "dining_category": [
+                "Street Food/Snacks",
+                "Drinking/Gathering"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "bc2d3ede-dbc2-4740-8c55-dacdfdb1d133",
+                  "location_name": "Railway Cafe (Phố Đường Tàu)",
+                  "distance_from_prev_km": 0.98,
+                  "delta_distance_km": 1.43,
+                  "effectiveness_score": 92.8,
+                  "estimated_cost_vnd": 55000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "efcd4d77-88cc-4025-803b-1d842ae64cdd",
+                  "location_name": "Hanoi Food Culture",
+                  "distance_from_prev_km": 0.36,
+                  "delta_distance_km": -0.04,
+                  "effectiveness_score": 90.3,
+                  "estimated_cost_vnd": 140000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 8,
+              "time_slot": "18:30 - 20:00",
+              "period_name": "Buổi Tối",
+              "item_type": "restaurant",
+              "category_badge": "Bữa Tối Ẩm Thực (90 phút)",
+              "title": "Bữa tối: Gánh Hà Nội Restaurant",
+              "location_id": "c7562735-6d6f-4124-a583-b6562dde9ab2",
+              "location_name": "Gánh Hà Nội Restaurant",
+              "address": "115 Hàng Buồm, Hoàn Kiếm, Hà Nội",
+              "district": "Hoan Kiem",
+              "estimated_duration_minutes": 90,
+              "estimated_cost_vnd": 200000,
+              "price_range": "150.000đ - 300.000đ",
+              "distance_from_prev_km": 0.28,
+              "travel_time_minutes": 5,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Chả cá Lã Vọng",
+                "Bánh xèo",
+                "Nem ốc"
+              ],
+              "dining_category": [
+                "Traditional/Family Meal"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "d0b857df-4893-49a1-a9c6-9aa0ee793e7d",
+                  "location_name": "Hanoi Ơi Kitchen",
+                  "distance_from_prev_km": 0.64,
+                  "delta_distance_km": 0.67,
+                  "effectiveness_score": 93.1,
+                  "estimated_cost_vnd": 170000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "efcd4d77-88cc-4025-803b-1d842ae64cdd",
+                  "location_name": "Hanoi Food Culture",
+                  "distance_from_prev_km": 0.11,
+                  "delta_distance_km": -0.06,
+                  "effectiveness_score": 92.3,
+                  "estimated_cost_vnd": 140000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "2f4f9bec-b9f3-4e16-aedd-af77a30113ef",
+                  "location_name": "Mộc Vietnamese Restaurant (Vegetarian)",
+                  "distance_from_prev_km": 0.83,
+                  "delta_distance_km": 1.36,
+                  "effectiveness_score": 89.2,
+                  "estimated_cost_vnd": 150000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 9,
+              "time_slot": "20:10 - 21:25",
+              "period_name": "Buổi Tối",
+              "item_type": "attraction",
+              "category_badge": "Phố Đi Bộ & Khám Phá Đêm",
+              "title": "Tham quan: Old Quarter",
+              "location_id": "afaccbfe-0703-4069-aef2-ba08c61965b5",
+              "location_name": "Old Quarter",
+              "address": "Khu 36 phố phường, Quận Hoàn Kiếm, Hà Nội",
+              "district": "",
+              "estimated_duration_minutes": 75,
+              "estimated_cost_vnd": 0,
+              "price_range": "Miễn phí tham quan",
+              "distance_from_prev_km": 0.18,
+              "travel_time_minutes": 5,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "2c596a36-1a81-4dee-b6c6-9ed38b453c89",
+                  "location_name": "Night Market",
+                  "distance_from_prev_km": 0.18,
+                  "delta_distance_km": 0.0,
+                  "effectiveness_score": 94.8,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "4e965634-605e-47ac-a9e5-0fe6e045f871",
+                  "location_name": "Ta Hien Street",
+                  "distance_from_prev_km": 0.12,
+                  "delta_distance_km": -0.06,
+                  "effectiveness_score": 91.3,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "total_distance_km": 4.9,
+      "total_estimated_cost_vnd": 665000,
+      "total_visit_minutes": 630,
+      "total_transit_minutes": 0
+    },
+    {
+      "case_id": "case_2_hanoi_2d_outskirts",
+      "title": "Case 2: Hà Nội 2 ngày – Trung tâm lịch sử & Làng nghề ngoại thành",
+      "city": "Hanoi",
+      "duration_days": 2,
+      "pace": "moderate",
+      "budget": "moderate",
+      "user_prompt": "2-day Hanoi itinerary: Day 1 explore central historical temples, museums and Old Quarter street food. Day 2 travel further to Bat Trang pottery village, Van Phuc silk village or Ba Vi National Park.",
+      "days": [
+        {
+          "day_number": 1,
+          "day_title": "Ngày 1: Khám Phá Cụm Điểm Gần Nhau tại Hanoi",
+          "total_distance_km": 8.57,
+          "total_visit_minutes": 525,
+          "total_transit_minutes": 0,
+          "estimated_day_cost_vnd": 475000,
+          "requires_bring_own_food": false,
+          "schedule_items": [
+            {
+              "order": 1,
+              "time_slot": "07:30 - 08:30",
+              "period_name": "Buổi Sáng",
+              "item_type": "restaurant",
+              "category_badge": "Bữa Sáng & Cà Phê",
+              "title": "Bữa sáng: Phở Thìn (Lò Đúc)",
+              "location_id": "93f6501d-e798-4f23-8f89-141ba39989a7",
+              "location_name": "Phở Thìn (Lò Đúc)",
+              "address": "13 Lò Đúc, Phạm Đình Hổ, Hai Bà Trưng, Hà Nội",
+              "district": "Hai Ba Trung",
+              "estimated_duration_minutes": 60,
+              "estimated_cost_vnd": 85000,
+              "price_range": "70.000đ - 100.000đ",
+              "distance_from_prev_km": 0.0,
+              "travel_time_minutes": 0,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Phở bò tái lăn",
+                "Phở bò",
+                "Quẩy giòn"
+              ],
+              "dining_category": [
+                "Noodle/Soup"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "8bbb53d7-1a83-4185-a83a-8550099df8ea",
+                  "location_name": "Phở Gia Truyền (Bát Đàn)",
+                  "distance_from_prev_km": 2.01,
+                  "delta_distance_km": 0.17,
+                  "effectiveness_score": 91.9,
+                  "estimated_cost_vnd": 70000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "e7a40f17-1e56-4d6d-b3cb-54b976e7f9fa",
+                  "location_name": "Bánh cuốn Kỳ Đồng",
+                  "distance_from_prev_km": 1.82,
+                  "delta_distance_km": 0.0,
+                  "effectiveness_score": 88.9,
+                  "estimated_cost_vnd": 50000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 2,
+              "time_slot": "08:45 - 09:45",
+              "period_name": "Buổi Sáng",
+              "item_type": "attraction",
+              "category_badge": "Di Sản & Thắng Cảnh Trọng Điểm",
+              "title": "Tham quan: Ho Chi Minh Mausoleum",
+              "location_id": "36cc7668-1bf5-418f-8886-d34623b2f300",
+              "location_name": "Ho Chi Minh Mausoleum",
+              "address": "Số 2 Hùng Vương, Điện Biên, Ba Đình, Hà Nội",
+              "district": "",
+              "estimated_duration_minutes": 60,
+              "estimated_cost_vnd": 0,
+              "price_range": "Miễn phí tham quan",
+              "distance_from_prev_km": 3.1,
+              "travel_time_minutes": 15,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "e23875b0-7261-40f3-a2c8-71912bfe996c",
+                  "location_name": "Temple of Literature & National University",
+                  "distance_from_prev_km": 2.49,
+                  "delta_distance_km": 0.18,
+                  "effectiveness_score": 90.6,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "23ebe45e-6cc2-420a-9970-d3d731dda91a",
+                  "location_name": "Vietnam Museum of Ethnology",
+                  "distance_from_prev_km": 6.57,
+                  "delta_distance_km": 6.98,
+                  "effectiveness_score": 81.1,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 3,
+              "time_slot": "09:55 - 10:40",
+              "period_name": "Buổi Sáng",
+              "item_type": "attraction",
+              "category_badge": "Điểm Tham Quan Kế Cận",
+              "title": "Tham quan: Chùa Một Cột",
+              "location_id": "2b796bcf-94cb-4d28-9721-d750c4fb703b",
+              "location_name": "Chùa Một Cột",
+              "address": "Phố Chùa Một Cột, Đội Cấn, Ba Đình, Hà Nội",
+              "district": "",
+              "estimated_duration_minutes": 45,
+              "estimated_cost_vnd": 0,
+              "price_range": "Miễn phí tham quan",
+              "distance_from_prev_km": 0.15,
+              "travel_time_minutes": 5,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "e23875b0-7261-40f3-a2c8-71912bfe996c",
+                  "location_name": "Temple of Literature & National University",
+                  "distance_from_prev_km": 1.03,
+                  "delta_distance_km": 0.83,
+                  "effectiveness_score": 92.3,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "9e4cd0c6-594e-4c43-8a73-be7075fc55c7",
+                  "location_name": "Chùa Quán Sứ",
+                  "distance_from_prev_km": 1.75,
+                  "delta_distance_km": 1.85,
+                  "effectiveness_score": 89.0,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 4,
+              "time_slot": "11:45 - 13:00",
+              "period_name": "Buổi Trưa",
+              "item_type": "restaurant",
+              "category_badge": "Bữa Trưa Đặc Sản (75 phút)",
+              "title": "Bữa trưa: Bún bò Nam Bộ Bách Phương",
+              "location_id": "1aad9f60-0d7e-454d-b07d-c3aa7f1a1b39",
+              "location_name": "Bún bò Nam Bộ Bách Phương",
+              "address": "67 Hàng Điếu, Cửa Đông, Hoàn Kiếm, Hà Nội",
+              "district": "Hoan Kiem",
+              "estimated_duration_minutes": 75,
+              "estimated_cost_vnd": 75000,
+              "price_range": "65.000đ - 90.000đ",
+              "distance_from_prev_km": 1.41,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Bún bò Nam Bộ",
+                "Bún bò trộn",
+                "Nem rán"
+              ],
+              "dining_category": [
+                "Noodle/Soup",
+                "Street Food/Snacks"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "e72c5a81-9b9f-4c66-af2b-3696f944c934",
+                  "location_name": "Bún Chả Ta",
+                  "distance_from_prev_km": 2.15,
+                  "delta_distance_km": 1.49,
+                  "effectiveness_score": 90.0,
+                  "estimated_cost_vnd": 100000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "a2568702-5c51-4a97-88b8-c81eaab6e2ca",
+                  "location_name": "Bún bò Huế O Xuân",
+                  "distance_from_prev_km": 2.08,
+                  "delta_distance_km": 1.29,
+                  "effectiveness_score": 89.1,
+                  "estimated_cost_vnd": 65000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 5,
+              "time_slot": "13:10 - 14:25",
+              "period_name": "Buổi Chiều",
+              "item_type": "attraction",
+              "category_badge": "Khám Phá & Trải Nghiệm Chiều",
+              "title": "Tham quan: Vietnam Military History Museum",
+              "location_id": "7b9e2a8d-95b2-4097-b3df-0bcc1ca4b3f8",
+              "location_name": "Vietnam Military History Museum",
+              "address": "28A Điện Biên Phủ, Điện Biên, Ba Đình, Hà Nội",
+              "district": "",
+              "estimated_duration_minutes": 75,
+              "estimated_cost_vnd": 45000,
+              "price_range": "30.000đ - 50.000đ/người",
+              "distance_from_prev_km": 0.68,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "aacea215-d17e-4940-af69-27d3e5dd4a53",
+                  "location_name": "Hoa Lo Prison",
+                  "distance_from_prev_km": 0.85,
+                  "delta_distance_km": -0.8,
+                  "effectiveness_score": 93.6,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "23ebe45e-6cc2-420a-9970-d3d731dda91a",
+                  "location_name": "Vietnam Museum of Ethnology",
+                  "distance_from_prev_km": 5.06,
+                  "delta_distance_km": 8.65,
+                  "effectiveness_score": 82.1,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 6,
+              "time_slot": "14:35 - 15:50",
+              "period_name": "Buổi Chiều",
+              "item_type": "attraction",
+              "category_badge": "Ngắm Cảnh & Check-in Chiều",
+              "title": "Tham quan: Vietnamese Women's Museum",
+              "location_id": "9d0176e5-1b12-4660-ba6e-21ca71876341",
+              "location_name": "Vietnamese Women's Museum",
+              "address": "36 Lý Thường Kiệt, Hàng Bài, Hoàn Kiếm, Hà Nội",
+              "district": "",
+              "estimated_duration_minutes": 75,
+              "estimated_cost_vnd": 45000,
+              "price_range": "30.000đ - 50.000đ/người",
+              "distance_from_prev_km": 1.55,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "aacea215-d17e-4940-af69-27d3e5dd4a53",
+                  "location_name": "Hoa Lo Prison",
+                  "distance_from_prev_km": 1.03,
+                  "delta_distance_km": -1.02,
+                  "effectiveness_score": 93.2,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "0eefcb92-efe7-4d88-93bc-29271409257c",
+                  "location_name": "Đền Ngọc Sơn (Ngoc Son Temple)",
+                  "distance_from_prev_km": 1.27,
+                  "delta_distance_km": -0.45,
+                  "effectiveness_score": 90.3,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 7,
+              "time_slot": "16:00 - 16:45",
+              "period_name": "Buổi Chiều",
+              "item_type": "restaurant",
+              "category_badge": "Trà Chiều & Cà Phê (45 phút)",
+              "title": "Cà phê chiều: Railway Cafe (Phố Đường Tàu)",
+              "location_id": "bc2d3ede-dbc2-4740-8c55-dacdfdb1d133",
+              "location_name": "Railway Cafe (Phố Đường Tàu)",
+              "address": "5 Trần Phú, Hàng Bông, Hoàn Kiếm, Hà Nội",
+              "district": "Hoan Kiem",
+              "estimated_duration_minutes": 45,
+              "estimated_cost_vnd": 55000,
+              "price_range": "40.000đ - 70.000đ",
+              "distance_from_prev_km": 1.03,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Cà phê trứng",
+                "Cà phê cốt dừa",
+                "Cà phê phin Việt Nam"
+              ],
+              "dining_category": [
+                "Street Food/Snacks",
+                "Drinking/Gathering"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "2e13acef-40f9-48dd-a0fc-51ecf50f7ab4",
+                  "location_name": "Hanoi Coffee Culture (Cà phê trứng)",
+                  "distance_from_prev_km": 1.22,
+                  "delta_distance_km": 0.18,
+                  "effectiveness_score": 93.3,
+                  "estimated_cost_vnd": 60000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 8,
+              "time_slot": "18:30 - 20:00",
+              "period_name": "Buổi Tối",
+              "item_type": "restaurant",
+              "category_badge": "Bữa Tối Ẩm Thực (90 phút)",
+              "title": "Bữa tối: Hanoi Ơi Kitchen",
+              "location_id": "d0b857df-4893-49a1-a9c6-9aa0ee793e7d",
+              "location_name": "Hanoi Ơi Kitchen",
+              "address": "42 Hàng Trống, Hoàn Kiếm, Hà Nội",
+              "district": "Hoan Kiem",
+              "estimated_duration_minutes": 90,
+              "estimated_cost_vnd": 170000,
+              "price_range": "120.000đ - 250.000đ",
+              "distance_from_prev_km": 0.65,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Thịt kho tàu",
+                "Bún chả Hà Nội",
+                "Gỏi cuốn"
+              ],
+              "dining_category": [
+                "Traditional/Family Meal"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "efcd4d77-88cc-4025-803b-1d842ae64cdd",
+                  "location_name": "Hanoi Food Culture",
+                  "distance_from_prev_km": 1.13,
+                  "delta_distance_km": 0.48,
+                  "effectiveness_score": 92.0,
+                  "estimated_cost_vnd": 140000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "c7562735-6d6f-4124-a583-b6562dde9ab2",
+                  "location_name": "Gánh Hà Nội Restaurant",
+                  "distance_from_prev_km": 1.03,
+                  "delta_distance_km": 0.38,
+                  "effectiveness_score": 91.5,
+                  "estimated_cost_vnd": 200000,
+                  "is_in_schedule": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day_number": 2,
+          "day_title": "Ngày 2: Hành Trình Mở Rộng & Trải Nghiệm Điểm Xa tại Hanoi",
+          "total_distance_km": 67.71,
+          "total_visit_minutes": 465,
+          "total_transit_minutes": 100,
+          "estimated_day_cost_vnd": 290000,
+          "requires_bring_own_food": true,
+          "schedule_items": [
+            {
+              "order": 1,
+              "time_slot": "07:30 - 08:30",
+              "period_name": "Buổi Sáng",
+              "item_type": "restaurant",
+              "category_badge": "Bữa Sáng & Cà Phê",
+              "title": "Bữa sáng: Bánh cuốn Gia Truyền (Thanh Vân)",
+              "location_id": "52500f0b-0dcc-4a4c-a971-710a9c258ef7",
+              "location_name": "Bánh cuốn Gia Truyền (Thanh Vân)",
+              "address": "12-14 Hàng Gà, Hàng Bồ, Hoàn Kiếm, Hà Nội",
+              "district": "Hoan Kiem",
+              "estimated_duration_minutes": 60,
+              "estimated_cost_vnd": 55000,
+              "price_range": "45.000đ - 70.000đ",
+              "distance_from_prev_km": 0.0,
+              "travel_time_minutes": 0,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Bánh cuốn nhân thịt",
+                "Bánh cuốn chả quế",
+                "Bánh cuốn ruốc tôm"
+              ],
+              "dining_category": [
+                "Street Food/Snacks",
+                "Noodle/Soup"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "9c0e4952-3b4f-4f2b-a5c2-45bf06d01180",
+                  "location_name": "Bánh Mì 1 Bon Mì",
+                  "distance_from_prev_km": 0.44,
+                  "delta_distance_km": 0.17,
+                  "effectiveness_score": 82.8,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "8bbb53d7-1a83-4185-a83a-8550099df8ea",
+                  "location_name": "Phở Gia Truyền (Bát Đàn)",
+                  "distance_from_prev_km": 0.19,
+                  "delta_distance_km": 0.14,
+                  "effectiveness_score": 76.0,
+                  "estimated_cost_vnd": 70000,
+                  "is_in_schedule": true
+                }
+              ]
+            },
+            {
+              "order": 2,
+              "time_slot": "08:30 - 09:00",
+              "period_name": "Buổi Sáng",
+              "item_type": "transit",
+              "category_badge": "🚌 Khởi Hành Đi Xa (~9.42 km)",
+              "title": "🚌 Di chuyển ngoại thành: Xuất phát đi Làng gốm Bát Tràng",
+              "location_id": "transit-outbound-2",
+              "location_name": "🚌 Di chuyển ngoại thành: Xuất phát đi Làng gốm Bát Tràng",
+              "address": "Xã Bát Tràng, Huyện Gia Lâm, Hà Nội",
+              "estimated_duration_minutes": 30,
+              "estimated_cost_vnd": 0,
+              "distance_from_prev_km": 9.42,
+              "travel_time_minutes": 30,
+              "bring_own_food": false,
+              "note": "Hệ thống phát hiện điểm tham quan xa trung tâm (> 6.5 km) và không có quán ăn trong bán kính 4.5 km.",
+              "alternatives": []
+            },
+            {
+              "order": 3,
+              "time_slot": "09:00 - 11:00",
+              "period_name": "Buổi Sáng",
+              "item_type": "attraction",
+              "category_badge": "Khám Phá Điểm Xa (2 giờ (120 phút))",
+              "title": "Tham quan: Làng gốm Bát Tràng",
+              "location_id": "0ffd741c-7cda-43d5-81f2-fc2a3d989feb",
+              "location_name": "Làng gốm Bát Tràng",
+              "address": "Xã Bát Tràng, Huyện Gia Lâm, Hà Nội",
+              "district": "",
+              "estimated_duration_minutes": 120,
+              "estimated_cost_vnd": 100000,
+              "price_range": "60.000đ - 150.000đ/người",
+              "distance_from_prev_km": 9.42,
+              "travel_time_minutes": 30,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "c923f7c3-d272-4b2e-a31e-888b5140bdfd",
+                  "location_name": "Con đường gốm sứ Hà Nội",
+                  "distance_from_prev_km": 0.64,
+                  "delta_distance_km": -12.81,
+                  "effectiveness_score": 80.3,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "2ddc718a-1018-4d68-aef8-bf8664a9d454",
+                  "location_name": "Làng lụa Vạn Phúc",
+                  "distance_from_prev_km": 10.0,
+                  "delta_distance_km": -14.08,
+                  "effectiveness_score": 75.7,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": true
+                }
+              ]
+            },
+            {
+              "order": 4,
+              "time_slot": "11:00 - 12:15",
+              "period_name": "Buổi Trưa",
+              "item_type": "restaurant",
+              "category_badge": "🎒 Tự Mang Đồ Ăn (Xa Quán Ăn)",
+              "title": "Bữa trưa: Tự chuẩn bị đồ ăn tại Làng gốm Bát Tràng",
+              "location_id": "bring-own-food-lunch-4",
+              "location_name": "Bữa trưa: Tự chuẩn bị đồ ăn tại Làng gốm Bát Tràng",
+              "address": "Xã Bát Tràng, Huyện Gia Lâm, Hà Nội",
+              "estimated_duration_minutes": 75,
+              "estimated_cost_vnd": 60000,
+              "distance_from_prev_km": 0.0,
+              "travel_time_minutes": 0,
+              "bring_own_food": true,
+              "note": "Khu vực quanh Làng gốm Bát Tràng không có quán ăn hệ thống trong bán kính 4.5 km -> hệ thống tự bật bring_own_food=True.",
+              "alternatives": []
+            },
+            {
+              "order": 5,
+              "time_slot": "12:15 - 12:55",
+              "period_name": "Buổi Chiều",
+              "item_type": "transit",
+              "category_badge": "🚌 Di Chuyển Liên Tuyến (~14.66 km)",
+              "title": "🚌 Di chuyển từ Làng gốm Bát Tràng sang Làng lụa Vạn Phúc",
+              "location_id": "transit-inter_route-5",
+              "location_name": "🚌 Di chuyển từ Làng gốm Bát Tràng sang Làng lụa Vạn Phúc",
+              "address": "Phố Lụa, Phường Vạn Phúc, Quận Hà Đông, Hà Nội",
+              "estimated_duration_minutes": 40,
+              "estimated_cost_vnd": 0,
+              "distance_from_prev_km": 14.66,
+              "travel_time_minutes": 40,
+              "bring_own_food": false,
+              "note": "Di chuyển liên tuyến từ Gia Lâm (Đông) sang Hà Đông (Tây Nam) ~14.7 km.",
+              "alternatives": []
+            },
+            {
+              "order": 6,
+              "time_slot": "12:55 - 14:55",
+              "period_name": "Buổi Chiều",
+              "item_type": "attraction",
+              "category_badge": "Khám Phá Điểm Xa (2 giờ (120 phút))",
+              "title": "Tham quan: Làng lụa Vạn Phúc",
+              "location_id": "2ddc718a-1018-4d68-aef8-bf8664a9d454",
+              "location_name": "Làng lụa Vạn Phúc",
+              "address": "Phố Lụa, Phường Vạn Phúc, Quận Hà Đông, Hà Nội",
+              "district": "",
+              "estimated_duration_minutes": 120,
+              "estimated_cost_vnd": 0,
+              "price_range": "Miễn phí tham quan",
+              "distance_from_prev_km": 14.66,
+              "travel_time_minutes": 40,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "e23875b0-7261-40f3-a2c8-71912bfe996c",
+                  "location_name": "Temple of Literature & National University",
+                  "distance_from_prev_km": 9.84,
+                  "delta_distance_km": -12.18,
+                  "effectiveness_score": 79.9,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "23ebe45e-6cc2-420a-9970-d3d731dda91a",
+                  "location_name": "Vietnam Museum of Ethnology",
+                  "distance_from_prev_km": 13.84,
+                  "delta_distance_km": -4.12,
+                  "effectiveness_score": 76.3,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 7,
+              "time_slot": "14:55 - 15:25",
+              "period_name": "Buổi Chiều",
+              "item_type": "transit",
+              "category_badge": "🔙 Hành Trình Quay Về (~10.0 km)",
+              "title": "🔙 Quay trở về trung tâm Hanoi & Nghỉ ngơi",
+              "location_id": "transit-return-7",
+              "location_name": "🔙 Quay trở về trung tâm Hanoi & Nghỉ ngơi",
+              "address": "Trung tâm Hanoi",
+              "estimated_duration_minutes": 30,
+              "estimated_cost_vnd": 0,
+              "distance_from_prev_km": 10.0,
+              "travel_time_minutes": 30,
+              "bring_own_food": false,
+              "note": "Quay về trung tâm Hồ Hoàn Kiếm trước khi ăn tối.",
+              "alternatives": []
+            },
+            {
+              "order": 8,
+              "time_slot": "18:30 - 20:00",
+              "period_name": "Buổi Tối",
+              "item_type": "restaurant",
+              "category_badge": "Bữa Tối Ẩm Thực (90 phút)",
+              "title": "Bữa tối: Bún chả Hương Liên (Bún chả Obama)",
+              "location_id": "75393e20-4c3a-46cc-b894-0c39eb3a8b89",
+              "location_name": "Bún chả Hương Liên (Bún chả Obama)",
+              "address": "24 Lê Văn Hưu, Phan Chu Trinh, Hai Bà Trưng, Hà Nội",
+              "district": "Hai Ba Trung",
+              "estimated_duration_minutes": 90,
+              "estimated_cost_vnd": 75000,
+              "price_range": "60.000đ - 90.000đ",
+              "distance_from_prev_km": 9.55,
+              "travel_time_minutes": 30,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Bún chả Obama",
+                "Nem hải sản",
+                "Nem cua bể"
+              ],
+              "dining_category": [
+                "Noodle/Soup",
+                "Street Food/Snacks"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "c7562735-6d6f-4124-a583-b6562dde9ab2",
+                  "location_name": "Gánh Hà Nội Restaurant",
+                  "distance_from_prev_km": 10.39,
+                  "delta_distance_km": 0.84,
+                  "effectiveness_score": 78.8,
+                  "estimated_cost_vnd": 200000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "590f5fa7-ef4e-49d4-a78b-81e249108fb0",
+                  "location_name": "Cỏ Vietnamese Restaurant (Vegan)",
+                  "distance_from_prev_km": 9.99,
+                  "delta_distance_km": 0.44,
+                  "effectiveness_score": 76.5,
+                  "estimated_cost_vnd": 130000,
+                  "is_in_schedule": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "total_distance_km": 76.28,
+      "total_estimated_cost_vnd": 765000,
+      "total_visit_minutes": 990,
+      "total_transit_minutes": 100
+    },
+    {
+      "case_id": "case_3_ninhbinh_1d_nature",
+      "title": "Case 3: Ninh Bình 1 ngày – Sinh thái Tràng An, Hang Múa & Đặc sản",
+      "city": "Ninh Binh",
+      "duration_days": 1,
+      "pace": "moderate",
+      "budget": "moderate",
+      "user_prompt": "1-day nature trip in Ninh Binh: scenic boat tour through Trang An or Tam Coc limestone caves, hike Mua Cave viewpoint for panoramic views, enjoy local goat meat specialty and chill at a rice field beer garden.",
+      "days": [
+        {
+          "day_number": 1,
+          "day_title": "Ngày 1: Khám Phá Cụm Điểm Gần Nhau tại Ninh Binh",
+          "total_distance_km": 20.57,
+          "total_visit_minutes": 630,
+          "total_transit_minutes": 0,
+          "estimated_day_cost_vnd": 1065000,
+          "requires_bring_own_food": false,
+          "schedule_items": [
+            {
+              "order": 1,
+              "time_slot": "07:30 - 08:30",
+              "period_name": "Buổi Sáng",
+              "item_type": "restaurant",
+              "category_badge": "Bữa Sáng & Cà Phê",
+              "title": "Bữa sáng: Tam Cốc Délices Restaurant",
+              "location_id": "cce17041-04d8-4294-8417-fb89b33bda9d",
+              "location_name": "Tam Cốc Délices Restaurant",
+              "address": "Bến thuyền Tam Cốc, Ninh Hải, Hoa Lư, Ninh Bình",
+              "district": "Tam Coc - Hoa Lu",
+              "estimated_duration_minutes": 60,
+              "estimated_cost_vnd": 150000,
+              "price_range": "100.000đ - 250.000đ",
+              "distance_from_prev_km": 0.0,
+              "travel_time_minutes": 0,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Nộm hoa chuối Tam Cốc",
+                "Nem rán truyền thống",
+                "Phở bò & Mì xào"
+              ],
+              "dining_category": [
+                "Traditional/Family Meal",
+                "Noodle/Soup"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "2f4121f5-eb6b-4ceb-9947-33d3c14ddbc2",
+                  "location_name": "Gạo Restaurant (Ninh Bình)",
+                  "distance_from_prev_km": 1.04,
+                  "delta_distance_km": 0.0,
+                  "effectiveness_score": 87.3,
+                  "estimated_cost_vnd": 200000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 2,
+              "time_slot": "08:45 - 11:15",
+              "period_name": "Buổi Sáng",
+              "item_type": "attraction",
+              "category_badge": "Di Sản & Thắng Cảnh Trọng Điểm",
+              "title": "Tham quan: Quần thể danh thắng Tràng An",
+              "location_id": "6e1fcddc-09f6-4b34-9e8f-876cf9034f3b",
+              "location_name": "Quần thể danh thắng Tràng An",
+              "address": "Đại lộ Tràng An, Xã Ninh Xuân, Hoa Lư, Ninh Bình",
+              "district": "",
+              "estimated_duration_minutes": 150,
+              "estimated_cost_vnd": 250000,
+              "price_range": "200.000đ - 250.000đ/người",
+              "distance_from_prev_km": 4.77,
+              "travel_time_minutes": 20,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "18b04df5-1988-4336-a916-43434801e75e",
+                  "location_name": "Tam Cốc - Bích Động",
+                  "distance_from_prev_km": 0.07,
+                  "delta_distance_km": -6.31,
+                  "effectiveness_score": 94.0,
+                  "estimated_cost_vnd": 250000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "d6ec39ed-bebc-4393-aa6a-c6dca8d2ac8b",
+                  "location_name": "Khu bảo tồn thiên nhiên Đầm Vân Long",
+                  "distance_from_prev_km": 17.94,
+                  "delta_distance_km": 26.16,
+                  "effectiveness_score": 72.2,
+                  "estimated_cost_vnd": 100000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 3,
+              "time_slot": "11:45 - 13:00",
+              "period_name": "Buổi Trưa",
+              "item_type": "restaurant",
+              "category_badge": "Bữa Trưa Đặc Sản (75 phút)",
+              "title": "Bữa trưa: Gạo Restaurant (Ninh Bình)",
+              "location_id": "2f4121f5-eb6b-4ceb-9947-33d3c14ddbc2",
+              "location_name": "Gạo Restaurant (Ninh Bình)",
+              "address": "Khu Tuấn Cao, Xã Ninh Thắng, Hoa Lư, Ninh Bình",
+              "district": "Tam Coc - Hoa Lu",
+              "estimated_duration_minutes": 75,
+              "estimated_cost_vnd": 200000,
+              "price_range": "150.000đ - 300.000đ",
+              "distance_from_prev_km": 3.73,
+              "travel_time_minutes": 15,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Thịt dê núi Ninh Bình",
+                "Cơm cháy sốt dê",
+                "Cá rô Tổng Trường"
+              ],
+              "dining_category": [
+                "Traditional/Family Meal"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "56f1df7d-b1ce-42ea-a6b8-b1e38926f4c4",
+                  "location_name": "Heo Say Xỉn Ninh Bình",
+                  "distance_from_prev_km": 4.42,
+                  "delta_distance_km": 1.15,
+                  "effectiveness_score": 88.1,
+                  "estimated_cost_vnd": 160000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "cce17041-04d8-4294-8417-fb89b33bda9d",
+                  "location_name": "Tam Cốc Délices Restaurant",
+                  "distance_from_prev_km": 4.77,
+                  "delta_distance_km": 1.8,
+                  "effectiveness_score": 77.7,
+                  "estimated_cost_vnd": 150000,
+                  "is_in_schedule": true
+                }
+              ]
+            },
+            {
+              "order": 4,
+              "time_slot": "13:10 - 14:40",
+              "period_name": "Buổi Chiều",
+              "item_type": "attraction",
+              "category_badge": "Khám Phá & Trải Nghiệm Chiều",
+              "title": "Tham quan: Hang Múa (Mua Cave)",
+              "location_id": "40eec5c6-3562-4513-bc37-6935713c5dfc",
+              "location_name": "Hang Múa (Mua Cave)",
+              "address": "Thôn Khê Đầu Hạ, Xã Ninh Xuân, Hoa Lư, Ninh Bình",
+              "district": "",
+              "estimated_duration_minutes": 90,
+              "estimated_cost_vnd": 100000,
+              "price_range": "60.000đ - 150.000đ/người",
+              "distance_from_prev_km": 0.92,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "97ea8ba0-0864-45a9-a381-0bb6b982c052",
+                  "location_name": "Tuyệt Tình Cốc Ninh Bình",
+                  "distance_from_prev_km": 5.1,
+                  "delta_distance_km": 7.1,
+                  "effectiveness_score": 82.2,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "64820fe1-a269-4b05-98d5-37b754d5f197",
+                  "location_name": "Cố đô Hoa Lư",
+                  "distance_from_prev_km": 7.14,
+                  "delta_distance_km": 10.95,
+                  "effectiveness_score": 79.6,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 5,
+              "time_slot": "14:55 - 15:55",
+              "period_name": "Buổi Chiều",
+              "item_type": "attraction",
+              "category_badge": "Ngắm Cảnh & Check-in Chiều",
+              "title": "Tham quan: Chùa Bích Động",
+              "location_id": "ac458037-ba82-4a51-8890-c84b32c7b9e8",
+              "location_name": "Chùa Bích Động",
+              "address": "Thôn Đam Khê, Xã Ninh Hải, Hoa Lư, Ninh Bình",
+              "district": "",
+              "estimated_duration_minutes": 60,
+              "estimated_cost_vnd": 0,
+              "price_range": "Miễn phí tham quan",
+              "distance_from_prev_km": 2.72,
+              "travel_time_minutes": 15,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "18b04df5-1988-4336-a916-43434801e75e",
+                  "location_name": "Tam Cốc - Bích Động",
+                  "distance_from_prev_km": 1.73,
+                  "delta_distance_km": -3.21,
+                  "effectiveness_score": 92.0,
+                  "estimated_cost_vnd": 250000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "64820fe1-a269-4b05-98d5-37b754d5f197",
+                  "location_name": "Cố đô Hoa Lư",
+                  "distance_from_prev_km": 6.64,
+                  "delta_distance_km": 9.89,
+                  "effectiveness_score": 79.1,
+                  "estimated_cost_vnd": 45000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 6,
+              "time_slot": "16:05 - 16:50",
+              "period_name": "Buổi Chiều",
+              "item_type": "restaurant",
+              "category_badge": "Trà Chiều & Cà Phê (45 phút)",
+              "title": "Cà phê chiều: Forest Sunset Bar & Restaurant (Ninh Bình)",
+              "location_id": "99948fd8-ada4-4454-8772-155bc33cc7cc",
+              "location_name": "Forest Sunset Bar & Restaurant (Ninh Bình)",
+              "address": "Bến thuyền Tam Cốc, Ninh Hải, Hoa Lư, Ninh Bình",
+              "district": "Tam Coc - Hoa Lu",
+              "estimated_duration_minutes": 45,
+              "estimated_cost_vnd": 160000,
+              "price_range": "120.000đ - 250.000đ",
+              "distance_from_prev_km": 2.36,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Sinh tố xoài & Cocktail hoàng hôn",
+                "Cơm rang đặc biệt",
+                "Bánh mì gà nướng"
+              ],
+              "dining_category": [
+                "Drinking/Gathering",
+                "Traditional/Family Meal"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "3d268a7f-ca7d-43d3-a225-b3742af71c5f",
+                  "location_name": "Chookie's Beer Garden (Ninh Bình)",
+                  "distance_from_prev_km": 2.17,
+                  "delta_distance_km": -0.5,
+                  "effectiveness_score": 92.6,
+                  "estimated_cost_vnd": 140000,
+                  "is_in_schedule": false
+                }
+              ]
+            },
+            {
+              "order": 7,
+              "time_slot": "18:30 - 20:00",
+              "period_name": "Buổi Tối",
+              "item_type": "restaurant",
+              "category_badge": "Bữa Tối Ẩm Thực (90 phút)",
+              "title": "Bữa tối: Heo Say Xỉn Ninh Bình",
+              "location_id": "56f1df7d-b1ce-42ea-a6b8-b1e38926f4c4",
+              "location_name": "Heo Say Xỉn Ninh Bình",
+              "address": "Đội 2 Tam Cốc, Ninh Hải, Hoa Lư, Ninh Bình",
+              "district": "Tam Coc - Hoa Lu",
+              "estimated_duration_minutes": 90,
+              "estimated_cost_vnd": 160000,
+              "price_range": "120.000đ - 220.000đ",
+              "distance_from_prev_km": 0.51,
+              "travel_time_minutes": 10,
+              "bring_own_food": false,
+              "signature_dishes": [
+                "Sườn heo nướng mật ong",
+                "Cơm cháy Ninh Bình",
+                "Thịt heo quay giòn bì"
+              ],
+              "dining_category": [
+                "Hotpot & BBQ",
+                "Traditional/Family Meal"
+              ],
+              "alternatives": [
+                {
+                  "location_id": "3d268a7f-ca7d-43d3-a225-b3742af71c5f",
+                  "location_name": "Chookie's Beer Garden (Ninh Bình)",
+                  "distance_from_prev_km": 0.31,
+                  "delta_distance_km": -0.09,
+                  "effectiveness_score": 87.3,
+                  "estimated_cost_vnd": 140000,
+                  "is_in_schedule": false
+                },
+                {
+                  "location_id": "2f4121f5-eb6b-4ceb-9947-33d3c14ddbc2",
+                  "location_name": "Gạo Restaurant (Ninh Bình)",
+                  "distance_from_prev_km": 1.2,
+                  "delta_distance_km": 0.48,
+                  "effectiveness_score": 77.6,
+                  "estimated_cost_vnd": 200000,
+                  "is_in_schedule": true
+                }
+              ]
+            },
+            {
+              "order": 8,
+              "time_slot": "20:15 - 21:15",
+              "period_name": "Buổi Tối",
+              "item_type": "attraction",
+              "category_badge": "Phố Đi Bộ & Khám Phá Đêm",
+              "title": "Tham quan: Phố Cổ Hoa Lư",
+              "location_id": "c5168377-2c12-4774-a12e-9905a1b4c218",
+              "location_name": "Phố Cổ Hoa Lư",
+              "address": "Núi Kỳ Lân, Phường Tân Thành, TP. Ninh Bình, Ninh Bình",
+              "district": "",
+              "estimated_duration_minutes": 60,
+              "estimated_cost_vnd": 45000,
+              "price_range": "30.000đ - 50.000đ/người",
+              "distance_from_prev_km": 5.56,
+              "travel_time_minutes": 25,
+              "bring_own_food": false,
+              "signature_dishes": [],
+              "dining_category": [],
+              "alternatives": [
+                {
+                  "location_id": "9d57ff65-2123-4b42-9071-eb82edca6798",
+                  "location_name": "Đền vua Đinh - vua Lê",
+                  "distance_from_prev_km": 7.92,
+                  "delta_distance_km": 2.36,
+                  "effectiveness_score": 75.8,
+                  "estimated_cost_vnd": 0,
+                  "is_in_schedule": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "total_distance_km": 20.57,
+      "total_estimated_cost_vnd": 1065000,
+      "total_visit_minutes": 630,
+      "total_transit_minutes": 0
+    }
+  ]
+};
+
+const RULE_GROUPS = [
+    {
+        group: "Nhóm A · Giờ giấc & Vận hành",
+        rules: [
+            { id: "R01", title: "Tôn trọng giờ mở/đóng cửa, nghỉ trưa & ngày nghỉ cố định (vd: Lăng Bác chỉ mở sáng, nghỉ T2 & T6)" },
+            { id: "R02", title: "Giữ lịch trong khung giờ hợp lý (không khởi hành quá sớm trước 07:30 và không kết thúc quá muộn)" },
+            { id: "R03", title: "Điểm tâm linh / trang nghiêm (Lăng Bác, Đền, Chùa) ưu tiên xếp buổi sáng" },
+            { id: "R04", title: "Hoạt động phố đêm, chợ đêm, phố bia (Chợ Đêm, Tạ Hiện, Phố Cổ Hoa Lư) chỉ xếp sau 18:30" },
+            { id: "R05", title: "Tránh xếp leo núi / đi bộ ngoài trời tốn sức (Hang Múa, Ba Vì, Cát Bà) vào khung nắng gắt 11:30–14:30" }
+        ]
+    },
+    {
+        group: "Nhóm B · Tuyến đường & Di chuyển",
+        rules: [
+            { id: "R06", title: "Sắp xếp điểm theo tuyến 1 chiều hoặc vòng tròn khép kín, không chạy ngược đường đi lại nhiều lần" },
+            { id: "R07", title: "Điểm ngoại thành (>12–15 km như Bát Tràng, Vạn Phúc, Ba Vì) gom trọn 1 buổi hoặc 1 ngày, không xen kẽ nội đô" },
+            { id: "R08", title: "Không nối 2 điểm ngoại thành ở 2 hướng ngược nhau trong cùng 1 ngày (vd: Bát Tràng sang Vạn Phúc)" },
+            { id: "R09", title: "Tour 1 ngày nội đô không nên gài điểm ngoại thành quá xa (>30 km như Ba Vì, Cúc Phương)" },
+            { id: "R10", title: "Tính đủ thời gian di chuyển thực tế (gồm đường đông) và thời gian đệm lên/xuống xe giữa các chặng" }
+        ]
+    },
+    {
+        group: "Nhóm C · Ẩm thực & Nghỉ ngơi",
+        rules: [
+            { id: "R11", title: "Bữa ăn đúng khung giờ sinh học (Sáng 07:00–09:00, Trưa 11:30–13:30, Tối 18:00–20:30)" },
+            { id: "R12", title: "Không lặp nhóm món ăn chính trong cùng 1 ngày (vd: sáng ăn Phở thì trưa/tối tránh xếp món nước tương tự)" },
+            { id: "R13", title: "Quán ăn nằm thuận tuyến giữa điểm trước và điểm sau, không vòng ngược xa chỉ để ăn" },
+            { id: "R14", title: "Khi điểm tham quan xa khu ăn uống, ưu tiên ăn tại trung tâm trước/sau thay vì bắt khách tự mang đồ ăn" }
+        ]
+    },
+    {
+        group: "Nhóm D · Trải nghiệm, Sức khỏe & Chi phí",
+        rules: [
+            { id: "R15", title: "Không xếp 3 điểm cùng loại hình liên tiếp (vd: 3 bảo tàng hoặc 3 ngôi chùa liền nhau) gây nhàm chán" },
+            { id: "R16", title: "Xen kẽ điểm đi bộ nhiều / leo núi với điểm nhẹ nhàng hoặc dừng nghỉ cà phê để khách hồi sức" },
+            { id: "R17", title: "Tổng chi phí vé + ăn uống bám sát gói ngân sách khách chọn (chênh lệch tối đa khoảng ±15%)" },
+            { id: "R18", title: "Với tour từ 2 ngày trở lên, không lặp lại điểm tham quan hay quán ăn đã đi ở ngày trước" }
+        ]
+    }
+];
+
+const RULES_CATALOG = RULE_GROUPS.flatMap(g => g.rules);
+
+const RUBRIC_CRITERIA = [
+    { key: "match_score", label: "Đúng nhu cầu" },
+    { key: "route_logic", label: "Đường đi hợp lý" },
+    { key: "time_pace", label: "Giờ giấc & nhịp độ" },
+    { key: "dining_budget", label: "Ăn uống & chi phí" },
+    { key: "sale_usability", label: "Dùng tư vấn ngay được" }
+];
+
+const ISSUE_OPTIONS = [
+    { value: "opening_hours", label: "Sai giờ mở cửa / ngày nghỉ" },
+    { value: "bad_routing", label: "Đường đi vòng vèo / điểm xa không hợp lý" },
+    { value: "pace_issue", label: "Lịch quá dày hoặc quá rảnh" },
+    { value: "meal_mismatch", label: "Ăn uống / tự mang đồ ăn chưa hợp lý" },
+    { value: "transit_underestimated", label: "Thời gian di chuyển hơi ít" },
+    { value: "budget_mismatch", label: "Chi phí chưa sát ngân sách" }
+];
+
+const CASE_SHORT_NAMES = {
+    case_1_hanoi_1d_culture: "1. Hà Nội (1 ngày)",
+    case_2_hanoi_2d_outskirts: "2. Hà Nội (2 ngày)",
+    case_3_ninhbinh_1d_nature: "3. Ninh Bình (1 ngày)"
+};
+
+const STORAGE_KEY = "recommender_itinerary_expert_survey_v2";
+const entityMap = {};
+STATIC_DATA.attractions.forEach(a => entityMap[a.location_id] = { ...a, kind: "attraction" });
+STATIC_DATA.restaurants.forEach(r => entityMap[r.location_id] = { ...r, kind: "restaurant" });
+
+let currentStep = 1;
+let activeCaseId = STATIC_DATA.sample_itineraries[0].case_id;
+let swapSuggestions = {};
+STATIC_DATA.sample_itineraries.forEach(c => swapSuggestions[c.case_id] = []);
+
+function fmtVnd(n) {
+    return (Number(n) || 0).toLocaleString("vi-VN") + "đ";
+}
+
+function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+}
+
+function goStep(stepNum) {
+    currentStep = stepNum;
+    document.querySelectorAll(".step-section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".step-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(`step-${stepNum}`).classList.add("active");
+    document.getElementById(`sbtn-${stepNum}`).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (stepNum === 5) {
+        validateData(collectSurveyResponse());
+    }
+}
+
+function onRoleChange() {
+    const roleEl = document.querySelector('input[name="expert_role"]:checked');
+    const wrap = document.getElementById("role-other-wrap");
+    wrap.style.display = (roleEl && roleEl.value === "other") ? "block" : "none";
+    onStateChange();
+}
+
+function renderRules() {
+    let html = "";
+    RULE_GROUPS.forEach(grp => {
+        html += `<tr class="group-row"><td colspan="4">${grp.group}</td></tr>`;
+        grp.rules.forEach(r => {
+            html += `
+                <tr>
+                    <td><strong>${r.id}.</strong> ${r.title}</td>
+                    <td><input type="radio" name="rule_${r.id}" value="hard" onchange="onStateChange()"></td>
+                    <td><input type="radio" name="rule_${r.id}" value="soft" onchange="onStateChange()"></td>
+                    <td><input type="radio" name="rule_${r.id}" value="optional" onchange="onStateChange()"></td>
+                </tr>
+            `;
+        });
+    });
+    document.getElementById("rules-tbody").innerHTML = html;
+}
+
+function renderPOIs() {
+    document.getElementById("poi-tbody").innerHTML = STATIC_DATA.poi_calibration_ids.map(pid => {
+        const p = entityMap[pid];
+        return `
+            <tr>
+                <td><strong>${p.location_name}</strong><span class="poi-city">${p.city}</span></td>
+                <td><input type="number" min="15" max="480" step="15" id="poi_dur_${pid}" value="${p.recommended_duration_minutes}" oninput="onStateChange()"></td>
+                <td>
+                    <select id="poi_time_${pid}" onchange="onStateChange()">
+                        <option value="flexible">Linh hoạt</option>
+                        <option value="morning">Sáng</option>
+                        <option value="afternoon">Chiều</option>
+                        <option value="evening">Tối</option>
+                    </select>
+                </td>
+                <td><input type="text" id="poi_note_${pid}" placeholder="VD: Nghỉ T2, T6" oninput="onStateChange()"></td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function buildReplacementOptionsHTML(city, itemType) {
+    const targetList = itemType === "restaurant" ? STATIC_DATA.restaurants : STATIC_DATA.attractions;
+    const sameCity = targetList.filter(x => x.city === city);
+    const otherCity = targetList.filter(x => x.city !== city);
+    const optFn = x => `<option value="${x.location_id}">${x.location_name}${x.district ? ` (${x.district})` : ""}</option>`;
+    let html = `<option value="">-- Chọn điểm thay thế --</option>`;
+    if (sameCity.length) html += `<optgroup label="${city}">${sameCity.map(optFn).join("")}</optgroup>`;
+    if (otherCity.length) html += `<optgroup label="Tỉnh/TP khác">${otherCity.map(optFn).join("")}</optgroup>`;
+    return html;
+}
+
+function renderCases() {
+    document.getElementById("case-pills").innerHTML = STATIC_DATA.sample_itineraries.map((c, i) => `
+        <button type="button" class="case-pill ${i === 0 ? 'active' : ''}" id="cpill-${c.case_id}" onclick="switchCase('${c.case_id}')">
+            ${CASE_SHORT_NAMES[c.case_id] || c.title} <span id="cdone-${c.case_id}"></span>
+        </button>
+    `).join("");
+
+    document.getElementById("case-panels").innerHTML = STATIC_DATA.sample_itineraries.map((c, i) => {
+        const allStops = [];
+        c.days.forEach(d => d.schedule_items.forEach(it => {
+            if (it.item_type !== "transit" && !it.location_id.startsWith("bring-own-food-")) {
+                allStops.push({ day: d.day_number, ...it });
+            }
+        }));
+
+        const daysHtml = c.days.map(d => `
+            <div class="day-title">
+                <span>Ngày ${d.day_number}</span>
+                <span style="font-weight:500; font-size:12.5px; color:var(--muted);">${d.total_distance_km} km &middot; ${fmtVnd(d.estimated_day_cost_vnd)}</span>
+            </div>
+            <div class="stop-list">
+                ${d.schedule_items.map(it => {
+                    const cls = it.item_type === "transit" ? "is-transit" : (it.bring_own_food ? "is-warn" : (it.item_type === "restaurant" ? "is-food" : ""));
+                    const note = (it.item_type === "transit" || it.bring_own_food) && it.note ? `<div class="stop-note">${it.note}</div>` : "";
+                    const subParts = [];
+                    if (it.estimated_duration_minutes) subParts.push(`${it.estimated_duration_minutes} phút`);
+                    if (it.distance_from_prev_km > 0) subParts.push(`cách điểm trước ${it.distance_from_prev_km} km`);
+                    if (it.estimated_cost_vnd > 0) subParts.push(fmtVnd(it.estimated_cost_vnd));
+                    if (it.signature_dishes && it.signature_dishes.length) subParts.push(it.signature_dishes.slice(0, 2).join(", "));
+                    return `
+                        <div class="stop-item ${cls}">
+                            <div class="stop-head">
+                                <span>${it.title}</span>
+                                <span class="stop-time">${it.time_slot}</span>
+                            </div>
+                            <div class="stop-sub">${subParts.join(" · ")}</div>
+                            ${note}
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        `).join("");
+
+        return `
+            <div class="case-panel ${i === 0 ? 'active' : ''}" id="cpanel-${c.case_id}">
+                <div class="case-meta-line">
+                    <strong>${c.title}</strong><br>
+                    Tổng quãng đường: <strong>${c.total_distance_km} km</strong> &middot; Dự kiến: <strong>${fmtVnd(c.total_estimated_cost_vnd)}</strong>
+                </div>
+                ${daysHtml}
+
+                <div class="q-block">
+                    <div class="q-label">Đánh giá nhanh lịch trình này (1 = Rất tệ, 5 = Rất chuẩn) <span class="req">*</span></div>
+                    ${RUBRIC_CRITERIA.map(cr => `
+                        <div class="scale-row">
+                            <div class="scale-title">${cr.label}</div>
+                            <div class="scale-options">
+                                <span class="scale-end">Tệ</span>
+                                ${[1,2,3,4,5].map(v => `
+                                    <label class="scale-btn"><input type="radio" name="rubric_${c.case_id}_${cr.key}" value="${v}" onchange="onStateChange()"><span>${v}</span></label>
+                                `).join("")}
+                                <span class="scale-end">Chuẩn</span>
+                            </div>
+                        </div>
+                    `).join("")}
+                </div>
+
+                <div class="q-block">
+                    <label class="q-label">Lỗi gặp phải trong lịch trình này (nếu có)</label>
+                    <div class="chip-group">
+                        ${ISSUE_OPTIONS.map(iss => `
+                            <label class="chip-item"><input type="checkbox" name="issues_${c.case_id}" value="${iss.value}" onchange="onStateChange()"> ${iss.label}</label>
+                        `).join("")}
+                    </div>
+                </div>
+
+                <details class="swap-details">
+                    <summary>Đề xuất đổi 1 điểm cụ thể (không bắt buộc)</summary>
+                    <div class="swap-grid">
+                        <div>
+                            <label style="font-size:12px; color:var(--muted); font-weight:600;">Điểm hiện tại</label>
+                            <select id="swap_from_${c.case_id}" onchange="updateSwapTarget('${c.case_id}')">
+                                <option value="">-- Chọn điểm --</option>
+                                ${allStops.map(st => `<option value="${st.location_id}" data-type="${st.item_type}">Ngày ${st.day}: ${st.location_name}</option>`).join("")}
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:12px; color:var(--muted); font-weight:600;">Đổi thành</label>
+                            <select id="swap_to_${c.case_id}">
+                                ${buildReplacementOptionsHTML(c.city, "attraction")}
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-top:8px;">
+                        <input type="text" id="swap_reason_${c.case_id}" placeholder="Lý do đổi (ngắn gọn)...">
+                        <button type="button" class="btn btn-teal btn-sm" style="white-space:nowrap;" onclick="addSwap('${c.case_id}')">+ Thêm</button>
+                    </div>
+                    <div id="swap_list_${c.case_id}"></div>
+                </details>
+
+                <div class="q-block">
+                    <label class="q-label" for="comment_${c.case_id}">Góp ý ngắn (nếu sửa 1 điều, anh/chị sửa gì?)</label>
+                    <input type="text" id="comment_${c.case_id}" placeholder="Nhập góp ý..." oninput="onStateChange()">
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function switchCase(caseId) {
+    activeCaseId = caseId;
+    document.querySelectorAll(".case-pill").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".case-panel").forEach(p => p.classList.remove("active"));
+    document.getElementById(`cpill-${caseId}`).classList.add("active");
+    document.getElementById(`cpanel-${caseId}`).classList.add("active");
+}
+
+function updateSwapTarget(caseId) {
+    const c = STATIC_DATA.sample_itineraries.find(x => x.case_id === caseId);
+    const sel = document.getElementById(`swap_from_${caseId}`);
+    const opt = sel.options[sel.selectedIndex];
+    const tp = opt ? opt.getAttribute("data-type") : "attraction";
+    document.getElementById(`swap_to_${caseId}`).innerHTML = buildReplacementOptionsHTML(c.city, tp || "attraction");
+}
+
+function addSwap(caseId) {
+    const fromId = document.getElementById(`swap_from_${caseId}`).value;
+    const toId = document.getElementById(`swap_to_${caseId}`).value;
+    const reason = document.getElementById(`swap_reason_${caseId}`).value.trim();
+    if (!fromId || !toId) { showToast("Chọn đủ điểm hiện tại và điểm thay thế."); return; }
+    if (fromId === toId) { showToast("Hai điểm đang trùng nhau."); return; }
+    swapSuggestions[caseId].push({
+        from_location_id: fromId,
+        from_location_name: entityMap[fromId]?.location_name || fromId,
+        to_location_id: toId,
+        to_location_name: entityMap[toId]?.location_name || toId,
+        reason: reason || "Tối ưu hơn"
+    });
+    document.getElementById(`swap_reason_${caseId}`).value = "";
+    renderSwapList(caseId);
+    onStateChange();
+}
+
+function removeSwap(caseId, idx) {
+    swapSuggestions[caseId].splice(idx, 1);
+    renderSwapList(caseId);
+    onStateChange();
+}
+
+function renderSwapList(caseId) {
+    const el = document.getElementById(`swap_list_${caseId}`);
+    const list = swapSuggestions[caseId] || [];
+    el.innerHTML = list.map((s, idx) => `
+        <div class="swap-added">
+            <span><strong>${s.from_location_name}</strong> &rarr; <strong style="color:var(--teal);">${s.to_location_name}</strong> (${s.reason})</span>
+            <button type="button" class="link-btn" style="color:var(--danger);" onclick="removeSwap('${caseId}', ${idx})">Xóa</button>
+        </div>
+    `).join("");
+}
+
+function syncWeight(id, val) {
+    const n = Math.max(0, Math.min(100, Number(val) || 0));
+    document.getElementById(id).value = n;
+    document.getElementById(`r_${id}`).value = n;
+    updateWeightPills();
+    onStateChange();
+}
+
+function updateWeightPills() {
+    const itSum = ["w_match", "w_route", "w_time", "w_budget", "w_diversity"]
+        .reduce((a, id) => a + (Number(document.getElementById(id).value) || 0), 0);
+    const swSum = ["swap_theme", "swap_proximity", "swap_budget_time"]
+        .reduce((a, id) => a + (Number(document.getElementById(id).value) || 0), 0);
+
+    const p1 = document.getElementById("sum-it-pill");
+    p1.textContent = `Tổng: ${itSum}/100`;
+    p1.className = `sum-pill ${itSum === 100 ? "sum-ok" : "sum-bad"}`;
+
+    const p2 = document.getElementById("sum-sw-pill");
+    p2.textContent = `Tổng: ${swSum}/100`;
+    p2.className = `sum-pill ${swSum === 100 ? "sum-ok" : "sum-bad"}`;
+    return { itSum, swSum };
+}
+
+function normalizeWeights(group) {
+    const ids = group === "itinerary"
+        ? ["w_match", "w_route", "w_time", "w_budget", "w_diversity"]
+        : ["swap_theme", "swap_proximity", "swap_budget_time"];
+    const vals = ids.map(id => Math.max(0, Number(document.getElementById(id).value) || 0));
+    const total = vals.reduce((a, b) => a + b, 0);
+    if (total === 0) {
+        const eq = Math.floor(100 / ids.length);
+        ids.forEach((id, i) => {
+            const v = i === 0 ? 100 - eq * (ids.length - 1) : eq;
+            document.getElementById(id).value = v;
+            document.getElementById(`r_${id}`).value = v;
+        });
+    } else {
+        const scaled = vals.map(v => Math.round((v / total) * 100));
+        const maxIdx = scaled.indexOf(Math.max(...scaled));
+        scaled[maxIdx] += 100 - scaled.reduce((a, b) => a + b, 0);
+        ids.forEach((id, i) => {
+            document.getElementById(id).value = scaled[i];
+            document.getElementById(`r_${id}`).value = scaled[i];
+        });
+    }
+    updateWeightPills();
+    onStateChange();
+    showToast("Đã cân bằng về 100 điểm");
+}
+
+function collectSurveyResponse() {
+    const roleEl = document.querySelector('input[name="expert_role"]:checked');
+    const yearsEl = document.querySelector('input[name="expert_years"]:checked');
+    const regions = Array.from(document.querySelectorAll('input[name="regions"]:checked')).map(x => x.value);
+
+    const rules = {};
+    RULES_CATALOG.forEach(r => {
+        const el = document.querySelector(`input[name="rule_${r.id}"]:checked`);
+        rules[r.id] = el ? el.value : null;
+    });
+
+    const poiCalibration = STATIC_DATA.poi_calibration_ids.map(pid => ({
+        location_id: pid,
+        location_name: entityMap[pid].location_name,
+        city: entityMap[pid].city,
+        system_default_duration_minutes: entityMap[pid].recommended_duration_minutes,
+        expert_duration_minutes: Number(document.getElementById(`poi_dur_${pid}`).value) || entityMap[pid].recommended_duration_minutes,
+        best_time_of_day: document.getElementById(`poi_time_${pid}`).value,
+        opening_closing_note: document.getElementById(`poi_note_${pid}`).value.trim()
+    }));
+
+    const caseEvaluations = STATIC_DATA.sample_itineraries.map(c => {
+        const rubric = {};
+        RUBRIC_CRITERIA.forEach(cr => {
+            const el = document.querySelector(`input[name="rubric_${c.case_id}_${cr.key}"]:checked`);
+            rubric[cr.key] = el ? Number(el.value) : null;
+        });
+        const issues = Array.from(document.querySelectorAll(`input[name="issues_${c.case_id}"]:checked`)).map(x => x.value);
+        return {
+            case_id: c.case_id,
+            city: c.city,
+            rubric_scores: rubric,
+            detected_issues: issues,
+            swap_suggestions: swapSuggestions[c.case_id] || [],
+            general_comment: document.getElementById(`comment_${c.case_id}`).value.trim()
+        };
+    });
+
+    const t5Urban = Math.max(1, Number(document.getElementById("th_transit_5km_urban_min").value) || 20);
+    const t15Sub = Math.max(1, Number(document.getElementById("th_transit_15km_suburban_min").value) || 35);
+
+    const wMatch = Number(document.getElementById("w_match").value) || 0;
+    const wRoute = Number(document.getElementById("w_route").value) || 0;
+    const wTime = Number(document.getElementById("w_time").value) || 0;
+    const wBudget = Number(document.getElementById("w_budget").value) || 0;
+    const wDiv = Number(document.getElementById("w_diversity").value) || 0;
+    const swTheme = Number(document.getElementById("swap_theme").value) || 0;
+    const swProx = Number(document.getElementById("swap_proximity").value) || 0;
+    const swBT = Number(document.getElementById("swap_budget_time").value) || 0;
+
+    return {
+        survey_meta: {
+            survey_version: "2.0",
+            submitted_at: new Date().toISOString(),
+            dataset_poi_count: STATIC_DATA.attractions.length,
+            dataset_restaurant_count: STATIC_DATA.restaurants.length
+        },
+        expert_profile: {
+            name: document.getElementById("expert_name").value.trim(),
+            role: roleEl ? roleEl.value : "",
+            role_other: (roleEl && roleEl.value === "other") ? document.getElementById("expert_role_other").value.trim() : "",
+            years_experience: yearsEl ? yearsEl.value : "",
+            customer_segment: document.getElementById("customer_segment").value,
+            regions: regions
+        },
+        rules_classification: rules,
+        missing_rules_note: document.getElementById("missing_rules_note").value.trim(),
+        quantitative_thresholds: {
+            standard_start_time: document.getElementById("th_start_time").value,
+            attractions_per_day: {
+                relaxed: Number(document.getElementById("th_attr_relaxed").value),
+                moderate: Number(document.getElementById("th_attr_moderate").value),
+                packed: Number(document.getElementById("th_attr_packed").value)
+            },
+            meal_durations_minutes: {
+                breakfast: Number(document.getElementById("th_breakfast_min").value),
+                lunch: Number(document.getElementById("th_lunch_min").value),
+                cafe: Number(document.getElementById("th_cafe_min").value),
+                dinner: Number(document.getElementById("th_dinner_min").value)
+            },
+            nearby_restaurant_radius_km: Number(document.getElementById("th_res_radius_km").value),
+            far_attraction_threshold_km: Number(document.getElementById("th_far_km").value),
+            transit_5km_urban_minutes: t5Urban,
+            transit_15km_suburban_minutes: t15Sub,
+            derived_urban_speed_kmh: Math.round((5 / (t5Urban / 60)) * 10) / 10,
+            derived_suburban_speed_kmh: Math.round((15 / (t15Sub / 60)) * 10) / 10,
+            max_daily_budget_vnd: {
+                budget: Number(document.getElementById("th_budget_low").value),
+                moderate: Number(document.getElementById("th_budget_mid").value)
+            }
+        },
+        weights: {
+            itinerary_100: { w_match, w_route, w_time, w_budget, w_diversity: wDiv, sum: wMatch + wRoute + wTime + wBudget + wDiv },
+            swap_effectiveness_100: { swap_theme: swTheme, swap_proximity: swProx, swap_budget_time: swBT, sum: swTheme + swProx + swBT }
+        },
+        poi_duration_calibration: poiCalibration,
+        case_evaluations: caseEvaluations
+    };
+}
+
+function updateStepBadges(data) {
+    const s1 = Boolean(data.expert_profile.role && data.expert_profile.years_experience && data.expert_profile.regions.length);
+    const s2 = RULES_CATALOG.every(r => Boolean(data.rules_classification[r.id]));
+    const s3 = data.weights.itinerary_100.sum === 100 && data.weights.swap_effectiveness_100.sum === 100;
+    let s4Count = 0;
+    data.case_evaluations.forEach(ce => {
+        const ok = RUBRIC_CRITERIA.every(cr => ce.rubric_scores[cr.key] !== null);
+        if (ok) s4Count++;
+        const tag = document.getElementById(`cdone-${ce.case_id}`);
+        if (tag) tag.textContent = ok ? " ✓" : "";
+    });
+    const s4 = s4Count === STATIC_DATA.sample_itineraries.length;
+
+    document.getElementById("sbtn-1").classList.toggle("done", s1);
+    document.getElementById("sbtn-2").classList.toggle("done", s2);
+    document.getElementById("sbtn-3").classList.toggle("done", s3);
+    document.getElementById("sbtn-4").classList.toggle("done", s4);
+    document.getElementById("sbtn-5").classList.toggle("done", s1 && s2 && s3 && s4);
+}
+
+function validateData(data) {
+    const errs = [];
+    if (!data.expert_profile.role) errs.push({ step: 1, msg: "Phần 1: Chưa chọn vai trò." });
+    if (!data.expert_profile.years_experience) errs.push({ step: 1, msg: "Phần 1: Chưa chọn số năm kinh nghiệm." });
+    if (!data.expert_profile.regions.length) errs.push({ step: 1, msg: "Phần 1: Chưa chọn tuyến điểm phụ trách." });
+
+    const missingRules = RULES_CATALOG.filter(r => !data.rules_classification[r.id]).map(r => r.id);
+    if (missingRules.length) errs.push({ step: 2, msg: `Phần 2: Còn thiếu ${missingRules.length} quy tắc (${missingRules.slice(0, 5).join(", ")}${missingRules.length > 5 ? "..." : ""}).` });
+
+    if (data.weights.itinerary_100.sum !== 100) errs.push({ step: 3, msg: `Phần 3: Tổng điểm lịch trình phải bằng 100 (hiện tại ${data.weights.itinerary_100.sum}).` });
+    if (data.weights.swap_effectiveness_100.sum !== 100) errs.push({ step: 3, msg: `Phần 3: Tổng điểm đổi điểm phải bằng 100 (hiện tại ${data.weights.swap_effectiveness_100.sum}).` });
+
+    data.case_evaluations.forEach(ce => {
+        const miss = RUBRIC_CRITERIA.filter(cr => ce.rubric_scores[cr.key] === null).length;
+        if (miss > 0) errs.push({ step: 4, msg: `Phần 4 (${CASE_SHORT_NAMES[ce.case_id]}): Còn thiếu ${miss} mục chấm điểm.` });
+    });
+
+    const box = document.getElementById("error-box");
+    if (errs.length) {
+        box.style.display = "block";
+        box.innerHTML = `<strong>Vui lòng hoàn thành các mục còn thiếu:</strong><ul style="margin:6px 0 0 18px;">${errs.map(e => `<li><button type="button" class="link-btn" style="color:var(--danger);" onclick="goStep(${e.step})">${e.msg}</button></li>`).join("")}</ul>`;
+        return false;
+    }
+    box.style.display = "none";
+    return true;
+}
+
+async function submitSurvey() {
+    const data = collectSurveyResponse();
+    if (!validateData(data)) return;
+
+    const btn = document.getElementById("btn-submit-server");
+    const okBox = document.getElementById("submit-success-box");
+    const warnBox = document.getElementById("submit-warn-box");
+    okBox.style.display = "none";
+    warnBox.style.display = "none";
+
+    if (window.location.protocol === "file:") {
+        warnBox.style.display = "block";
+        warnBox.innerHTML = "Đang mở tệp offline (<code>file://</code>) nên chưa có kết nối máy chủ. Anh/chị vui lòng nhấn <strong>Tải file JSON</strong> hoặc <strong>Tải Excel (CSV)</strong> để gửi kết quả.";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Đang gửi...";
+    try {
+        const res = await fetch("/api/survey", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (!res.ok || !result.success) {
+            throw new Error(result.error || "Không thể lưu kết quả lên máy chủ");
+        }
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        okBox.style.display = "block";
+        okBox.innerHTML = `
+            <strong>Đã ghi nhận kết quả thành công!</strong><br>
+            Mã phiếu: <code>${result.id}</code> &middot; Cảm ơn anh/chị đã đóng góp chuyên môn.
+            <div style="margin-top:8px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="clearDraft()">Gửi thêm phản hồi mới</button>
+            </div>
+        `;
+        showToast("Gửi khảo sát thành công!");
+    } catch (err) {
+        warnBox.style.display = "block";
+        warnBox.innerHTML = `Không thể gửi trực tiếp lên máy chủ (${err.message}). Anh/chị vui lòng bấm <strong>Tải file JSON</strong> hoặc <strong>Tải Excel (CSV)</strong> để lưu lại kết quả.`;
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Gửi kết quả khảo sát";
+    }
+}
+
+function applyDataToForm(data) {
+    if (!data) return;
+    const ep = data.expert_profile || {};
+    if (ep.name !== undefined) document.getElementById("expert_name").value = ep.name;
+    if (ep.role) {
+        const r = document.querySelector(`input[name="expert_role"][value="${ep.role}"]`);
+        if (r) r.checked = true;
+        document.getElementById("role-other-wrap").style.display = ep.role === "other" ? "block" : "none";
+    }
+    if (ep.role_other !== undefined) document.getElementById("expert_role_other").value = ep.role_other;
+    if (ep.years_experience) {
+        const y = document.querySelector(`input[name="expert_years"][value="${ep.years_experience}"]`);
+        if (y) y.checked = true;
+    }
+    if (ep.customer_segment) document.getElementById("customer_segment").value = ep.customer_segment;
+    document.querySelectorAll('input[name="regions"]').forEach(cb => cb.checked = (ep.regions || []).includes(cb.value));
+
+    const rules = data.rules_classification || {};
+    RULES_CATALOG.forEach(r => {
+        if (rules[r.id]) {
+            const el = document.querySelector(`input[name="rule_${r.id}"][value="${rules[r.id]}"]`);
+            if (el) el.checked = true;
+        }
+    });
+    if (data.missing_rules_note !== undefined) document.getElementById("missing_rules_note").value = data.missing_rules_note;
+
+    const th = data.quantitative_thresholds || {};
+    if (th.standard_start_time) document.getElementById("th_start_time").value = th.standard_start_time;
+    if (th.attractions_per_day) {
+        document.getElementById("th_attr_relaxed").value = th.attractions_per_day.relaxed;
+        document.getElementById("th_attr_moderate").value = th.attractions_per_day.moderate;
+        document.getElementById("th_attr_packed").value = th.attractions_per_day.packed;
+    }
+    if (th.meal_durations_minutes) {
+        document.getElementById("th_breakfast_min").value = th.meal_durations_minutes.breakfast;
+        document.getElementById("th_lunch_min").value = th.meal_durations_minutes.lunch;
+        document.getElementById("th_cafe_min").value = th.meal_durations_minutes.cafe;
+        document.getElementById("th_dinner_min").value = th.meal_durations_minutes.dinner;
+    }
+    if (th.nearby_restaurant_radius_km !== undefined) document.getElementById("th_res_radius_km").value = th.nearby_restaurant_radius_km;
+    if (th.far_attraction_threshold_km !== undefined) document.getElementById("th_far_km").value = th.far_attraction_threshold_km;
+    if (th.transit_5km_urban_minutes !== undefined) document.getElementById("th_transit_5km_urban_min").value = th.transit_5km_urban_minutes;
+    if (th.transit_15km_suburban_minutes !== undefined) document.getElementById("th_transit_15km_suburban_min").value = th.transit_15km_suburban_minutes;
+    if (th.max_daily_budget_vnd) {
+        document.getElementById("th_budget_low").value = th.max_daily_budget_vnd.budget;
+        document.getElementById("th_budget_mid").value = th.max_daily_budget_vnd.moderate;
+    }
+
+    const wt = data.weights || {};
+    if (wt.itinerary_100) {
+        ["w_match", "w_route", "w_time", "w_budget", "w_diversity"].forEach(k => {
+            document.getElementById(k).value = wt.itinerary_100[k];
+            document.getElementById(`r_${k}`).value = wt.itinerary_100[k];
+        });
+    }
+    if (wt.swap_effectiveness_100) {
+        ["swap_theme", "swap_proximity", "swap_budget_time"].forEach(k => {
+            document.getElementById(k).value = wt.swap_effectiveness_100[k];
+            document.getElementById(`r_${k}`).value = wt.swap_effectiveness_100[k];
+        });
+    }
+
+    (data.poi_duration_calibration || []).forEach(p => {
+        if (document.getElementById(`poi_dur_${p.location_id}`)) {
+            document.getElementById(`poi_dur_${p.location_id}`).value = p.expert_duration_minutes;
+            document.getElementById(`poi_time_${p.location_id}`).value = p.best_time_of_day || "flexible";
+            document.getElementById(`poi_note_${p.location_id}`).value = p.opening_closing_note || "";
+        }
+    });
+
+    (data.case_evaluations || []).forEach(ce => {
+        Object.entries(ce.rubric_scores || {}).forEach(([k, v]) => {
+            if (v !== null) {
+                const el = document.querySelector(`input[name="rubric_${ce.case_id}_${k}"][value="${v}"]`);
+                if (el) el.checked = true;
+            }
+        });
+        document.querySelectorAll(`input[name="issues_${ce.case_id}"]`).forEach(cb => cb.checked = (ce.detected_issues || []).includes(cb.value));
+        swapSuggestions[ce.case_id] = Array.isArray(ce.swap_suggestions) ? ce.swap_suggestions : [];
+        renderSwapList(ce.case_id);
+        const cm = document.getElementById(`comment_${ce.case_id}`);
+        if (cm) cm.value = ce.general_comment || "";
+    });
+}
+
+function onStateChange() {
+    const data = collectSurveyResponse();
+    updateStepBadges(data);
+    document.getElementById("json-preview").textContent = JSON.stringify(data, null, 2);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+function timestampSlug() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+}
+
+function triggerDownload(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+}
+
+function downloadJSON() {
+    const data = collectSurveyResponse();
+    if (!validateData(data)) return;
+    triggerDownload(`survey_response_${timestampSlug()}.json`, JSON.stringify(data, null, 2), "application/json;charset=utf-8");
+    showToast("Đã tải file JSON");
+}
+
+function csvEsc(val) {
+    return `"${String(val ?? "").replace(/"/g, '""')}"`;
+}
+
+function downloadCSV() {
+    const data = collectSurveyResponse();
+    if (!validateData(data)) return;
+    const rows = [["section", "key_or_id", "sub_key", "value"]];
+    rows.push(["expert", "name", "", data.expert_profile.name]);
+    rows.push(["expert", "role", "", data.expert_profile.role]);
+    rows.push(["expert", "role_other", "", data.expert_profile.role_other]);
+    rows.push(["expert", "years_experience", "", data.expert_profile.years_experience]);
+    rows.push(["expert", "customer_segment", "", data.expert_profile.customer_segment]);
+    rows.push(["expert", "regions", "", data.expert_profile.regions.join("|")]);
+
+    Object.entries(data.rules_classification).forEach(([k, v]) => rows.push(["rule", k, "classification", v]));
+    rows.push(["rule", "missing_rules_note", "", data.missing_rules_note]);
+
+    const th = data.quantitative_thresholds;
+    rows.push(["threshold", "standard_start_time", "", th.standard_start_time]);
+    Object.entries(th.attractions_per_day).forEach(([k, v]) => rows.push(["threshold", "attractions_per_day", k, v]));
+    Object.entries(th.meal_durations_minutes).forEach(([k, v]) => rows.push(["threshold", "meal_durations_minutes", k, v]));
+    rows.push(["threshold", "nearby_restaurant_radius_km", "", th.nearby_restaurant_radius_km]);
+    rows.push(["threshold", "far_attraction_threshold_km", "", th.far_attraction_threshold_km]);
+    rows.push(["threshold", "transit_5km_urban_minutes", "", th.transit_5km_urban_minutes]);
+    rows.push(["threshold", "transit_15km_suburban_minutes", "", th.transit_15km_suburban_minutes]);
+    rows.push(["threshold", "derived_urban_speed_kmh", "", th.derived_urban_speed_kmh]);
+    rows.push(["threshold", "derived_suburban_speed_kmh", "", th.derived_suburban_speed_kmh]);
+    Object.entries(th.max_daily_budget_vnd).forEach(([k, v]) => rows.push(["threshold", "max_daily_budget_vnd", k, v]));
+
+    Object.entries(data.weights.itinerary_100).forEach(([k, v]) => rows.push(["weight_itinerary", k, "", v]));
+    Object.entries(data.weights.swap_effectiveness_100).forEach(([k, v]) => rows.push(["weight_swap", k, "", v]));
+
+    data.poi_duration_calibration.forEach(p => {
+        rows.push(["poi_calibration", p.location_id, "duration_minutes", p.expert_duration_minutes]);
+        rows.push(["poi_calibration", p.location_id, "best_time_of_day", p.best_time_of_day]);
+        rows.push(["poi_calibration", p.location_id, "opening_closing_note", p.opening_closing_note]);
+    });
+
+    data.case_evaluations.forEach(ce => {
+        Object.entries(ce.rubric_scores).forEach(([k, v]) => rows.push(["case_rubric", ce.case_id, k, v]));
+        rows.push(["case_issues", ce.case_id, "issues", ce.detected_issues.join("|")]);
+        rows.push(["case_swaps", ce.case_id, "json", JSON.stringify(ce.swap_suggestions)]);
+        rows.push(["case_comment", ce.case_id, "comment", ce.general_comment]);
+    });
+
+    const csv = "\uFEFF" + rows.map(r => r.map(csvEsc).join(",")).join("\r\n");
+    triggerDownload(`survey_response_${timestampSlug()}.csv`, csv, "text/csv;charset=utf-8");
+    showToast("Đã tải file CSV");
+}
+
+function copyJSON() {
+    const data = collectSurveyResponse();
+    if (!validateData(data)) return;
+    navigator.clipboard.writeText(JSON.stringify(data, null, 2))
+        .then(() => showToast("Đã sao chép kết quả"))
+        .catch(() => showToast("Không thể sao chép tự động, hãy tải file JSON."));
+}
+
+function fillDemoData() {
+    applyDataToForm({
+        expert_profile: {
+            name: "Nguyễn Hoàng (Giám đốc - Mẫu thử)",
+            role: "director_founder",
+            role_other: "",
+            years_experience: "gt_5",
+            customer_segment: "mixed",
+            regions: ["Hanoi", "Ninh Binh", "Quang Ninh"]
+        },
+        rules_classification: {
+            R01: "hard", R02: "soft", R03: "soft", R04: "hard", R05: "soft",
+            R06: "hard", R07: "hard", R08: "hard", R09: "hard", R10: "hard",
+            R11: "hard", R12: "hard", R13: "soft", R14: "hard",
+            R15: "soft", R16: "soft", R17: "hard", R18: "hard"
+        },
+        missing_rules_note: "Tránh xếp bảo tàng vào giờ nghỉ trưa 11:30–13:30.",
+        quantitative_thresholds: {
+            standard_start_time: "08:00",
+            attractions_per_day: { relaxed: 3, moderate: 4, packed: 5 },
+            meal_durations_minutes: { breakfast: 45, lunch: 75, cafe: 45, dinner: 90 },
+            nearby_restaurant_radius_km: 3.5,
+            far_attraction_threshold_km: 12,
+            transit_5km_urban_minutes: 20,
+            transit_15km_suburban_minutes: 35,
+            max_daily_budget_vnd: { budget: 500000, moderate: 1500000 }
+        },
+        weights: {
+            itinerary_100: { w_match: 30, w_route: 25, w_time: 20, w_budget: 15, w_diversity: 10 },
+            swap_effectiveness_100: { swap_theme: 40, swap_proximity: 40, swap_budget_time: 20 }
+        },
+        poi_duration_calibration: [
+            { location_id: "36cc7668-1bf5-418f-8886-d34623b2f300", expert_duration_minutes: 75, best_time_of_day: "morning", opening_closing_note: "Chỉ mở sáng, nghỉ T2 & T6" },
+            { location_id: "e23875b0-7261-40f3-a2c8-71912bfe996c", expert_duration_minutes: 90, best_time_of_day: "morning", opening_closing_note: "Mở 08:00–17:00" },
+            { location_id: "0ffd741c-7cda-43d5-81f2-fc2a3d989feb", expert_duration_minutes: 150, best_time_of_day: "morning", opening_closing_note: "Đi trọn buổi sáng" }
+        ],
+        case_evaluations: [
+            {
+                case_id: "case_1_hanoi_1d_culture",
+                rubric_scores: { match_score: 5, route_logic: 4, time_pace: 4, dining_budget: 4, sale_usability: 4 },
+                detected_issues: ["opening_hours"],
+                swap_suggestions: [{
+                    from_location_id: "aacea215-d17e-4940-af69-27d3e5dd4a53",
+                    from_location_name: "Hoa Lo Prison",
+                    to_location_id: "7b9e2a8d-95b2-4097-b3df-0bcc1ca4b3f8",
+                    to_location_name: "Vietnam Military History Museum",
+                    reason: "Gần Văn Miếu hơn nếu đi buổi sáng"
+                }],
+                general_comment: "Nên bắt đầu lúc 08:00."
+            },
+            {
+                case_id: "case_2_hanoi_2d_outskirts",
+                rubric_scores: { match_score: 4, route_logic: 2, time_pace: 3, dining_budget: 3, sale_usability: 2 },
+                detected_issues: ["opening_hours", "bad_routing", "meal_mismatch"],
+                swap_suggestions: [{
+                    from_location_id: "2ddc718a-1018-4d68-aef8-bf8664a9d454",
+                    from_location_name: "Làng lụa Vạn Phúc",
+                    to_location_id: "c923f7c3-d272-4b2e-a31e-888b5140bdfd",
+                    to_location_name: "Con đường gốm sứ Hà Nội",
+                    reason: "Tránh chạy chéo từ Bát Tràng sang Hà Đông"
+                }],
+                general_comment: "Ngày 2 Bát Tràng sang Vạn Phúc quá xa."
+            },
+            {
+                case_id: "case_3_ninhbinh_1d_nature",
+                rubric_scores: { match_score: 5, route_logic: 4, time_pace: 3, dining_budget: 4, sale_usability: 4 },
+                detected_issues: ["pace_issue"],
+                swap_suggestions: [],
+                general_comment: "Hang Múa nên đi tầm 15:30 để mát và ngắm hoàng hôn."
+            }
+        ]
+    });
+    updateWeightPills();
+    onStateChange();
+    if (currentStep === 5) validateData(collectSurveyResponse());
+    showToast("Đã điền mẫu thử");
+}
+
+function clearDraft() {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+}
+
+renderRules();
+renderPOIs();
+renderCases();
+STATIC_DATA.sample_itineraries.forEach(c => renderSwapList(c.case_id));
+
+try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) applyDataToForm(JSON.parse(saved));
+} catch (e) {}
+
+updateWeightPills();
+onStateChange();
+</script>
+</body>
+</html>

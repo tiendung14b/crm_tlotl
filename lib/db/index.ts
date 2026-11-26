@@ -94,3 +94,16 @@ export interface LocationReview {
   created_at: string;
 }
 
+export interface SurveyResponseRecord {
+  id: string;
+  survey_version: string;
+  respondent_name: string | null;
+  respondent_role: string;
+  years_experience: string;
+  customer_segment: string | null;
+  regions: string; // JSON array string
+  payload_json: string; // Full JSON response payload
+  user_agent: string | null;
+  created_at: string;
+}
+

@@ -29,6 +29,8 @@ interface DistrictInfo {
   city: string;
   district: string;
   address: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 // Rich curated restaurant details with photos, coordinates, price ranges, and descriptions
@@ -463,24 +465,32 @@ export async function seedRestaurants() {
     const locId = res.id;
 
     // Only process restaurants that have metadata or are in restaurant_districts
-    const meta = RESTAURANT_METADATA[locId] || (rawDistricts[locId] ? {
-      name: rawDistricts[locId].name,
-      city: rawDistricts[locId].city === "Hanoi" ? "Hà Nội" : rawDistricts[locId].city,
-      district: rawDistricts[locId].district,
-      address: rawDistricts[locId].address,
-      lat: 21.0285,
-      lng: 105.8542,
+    const distInfo = rawDistricts[locId];
+    const baseMeta = RESTAURANT_METADATA[locId] || (distInfo ? {
+      name: distInfo.name,
+      city: distInfo.city === "Hanoi" ? "Hà Nội" : distInfo.city === "Ninh Binh" ? "Ninh Bình" : distInfo.city,
+      district: distInfo.district,
+      address: distInfo.address,
+      lat: distInfo.latitude ?? 21.0285,
+      lng: distInfo.longitude ?? 105.8542,
       price: "60.000đ - 120.000đ",
       openHours: "08:00",
       closeHours: "22:00",
-      description: `Quán ăn ẩm thực Việt Nam nổi tiếng tại ${rawDistricts[locId].address}.`,
+      description: `Quán ăn ẩm thực Việt Nam nổi tiếng tại ${distInfo.address}.`,
       image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1000&auto=format&fit=crop&q=80",
       gallery: ["https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1000&auto=format&fit=crop&q=80"],
     } : null);
 
-    if (!meta) {
+    if (!baseMeta) {
       continue;
     }
+
+    const meta = {
+      ...baseMeta,
+      address: distInfo?.address || baseMeta.address,
+      lat: distInfo?.latitude ?? baseMeta.lat,
+      lng: distInfo?.longitude ?? baseMeta.lng,
+    };
 
     // Calculate rating and count from reviews
     const reviews = res.reviews || [];

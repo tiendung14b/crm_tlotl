@@ -22,6 +22,8 @@ const getRefreshSecret = () => {
 // Public paths that do not require authentication
 const PUBLIC_PATHS = [
   "/login",
+  "/survey",
+  "/api/survey",
   "/api/auth/login",
   "/api/auth/refresh",
   "/api/auth/logout",
