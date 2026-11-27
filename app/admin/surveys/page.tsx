@@ -30,6 +30,7 @@ import {
 interface SurveyItem {
   id: string;
   survey_version: string;
+  survey_mode?: string;
   respondent_name: string | null;
   respondent_role: string;
   years_experience: string;
@@ -74,6 +75,12 @@ const CASE_LABELS: Record<string, string> = {
   case_1_hanoi_1d_culture: "Hà Nội 1 ngày",
   case_2_hanoi_2d_outskirts: "Hà Nội 2 ngày",
   case_3_ninhbinh_1d_nature: "Ninh Bình 1 ngày",
+};
+
+const MODE_LABELS: Record<string, string> = {
+  busy: "Nhanh ~2p",
+  moderate: "Vừa ~4p",
+  free: "Đầy đủ ~6p",
 };
 
 export default function AdminSurveysPage() {
@@ -288,6 +295,7 @@ export default function AdminSurveysPage() {
                 <thead className="bg-zinc-50 dark:bg-zinc-950/50 text-xs text-zinc-500 border-b border-zinc-200 dark:border-zinc-800">
                   <tr>
                     <th className="px-4 py-3">Người trả lời</th>
+                    <th className="px-4 py-3">Chế độ</th>
                     <th className="px-4 py-3">Vai trò</th>
                     <th className="px-4 py-3">Kinh nghiệm</th>
                     <th className="px-4 py-3">Tuyến điểm</th>
@@ -308,6 +316,11 @@ export default function AdminSurveysPage() {
                         <td className="px-4 py-3 font-medium">
                           {item.respondent_name || <span className="text-zinc-400 italic">Ẩn danh</span>}
                           <div className="text-[11px] text-zinc-400 font-mono">{item.id}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge variant="secondary" className="text-[11px]">
+                            {MODE_LABELS[item.survey_mode || "free"] || "Đầy đủ"}
+                          </Badge>
                         </td>
                         <td className="px-4 py-3">
                           <Badge variant="outline">{roleText}</Badge>

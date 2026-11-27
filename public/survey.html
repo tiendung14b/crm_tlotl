@@ -43,21 +43,21 @@
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 22px 24px;
+            padding: 20px 22px;
             margin-bottom: 14px;
             box-shadow: 0 1px 2px rgba(60, 64, 67, 0.08);
         }
 
         .gf-title-card {
             border-top: 8px solid var(--primary);
-            padding-top: 20px;
+            padding-top: 18px;
         }
 
         .gf-title-card h1 {
-            font-size: 22px;
+            font-size: 21px;
             font-weight: 700;
             color: var(--text);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .purpose-box {
@@ -65,25 +65,58 @@
             border: 1px solid #e2e8f0;
             border-left: 4px solid var(--primary);
             border-radius: 6px;
-            padding: 12px 14px;
+            padding: 10px 13px;
             font-size: 13.5px;
             color: #334155;
         }
-        .purpose-box ul {
-            margin: 0;
-            padding-left: 18px;
-        }
-        .purpose-box li {
-            margin-bottom: 4px;
-        }
-        .purpose-box li:last-child {
-            margin-bottom: 0;
-        }
 
         .req-note {
-            margin-top: 10px;
+            margin-top: 8px;
             font-size: 12.5px;
             color: var(--danger);
+        }
+
+        /* Mode Selector */
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .mode-card {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 11px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .mode-card:hover { background: #f8f9fa; }
+        .mode-card input { display: none; }
+        .mode-card:has(input:checked) {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+        .mode-title {
+            font-weight: 700;
+            font-size: 13.5px;
+            color: var(--text);
+        }
+        .mode-card:has(input:checked) .mode-title { color: var(--primary-dark); }
+        .mode-time {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--teal);
+        }
+        .mode-desc {
+            font-size: 11.5px;
+            color: var(--muted);
+            line-height: 1.35;
         }
 
         /* Step Bar */
@@ -109,18 +142,8 @@
         }
 
         .step-btn:hover { background: #f8f9fa; color: var(--text); }
-
-        .step-btn.active {
-            background: var(--primary);
-            border-color: var(--primary);
-            color: #fff;
-        }
-
-        .step-btn.done:not(.active) {
-            background: var(--success-bg);
-            border-color: #a8dab5;
-            color: var(--success);
-        }
+        .step-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .step-btn.done:not(.active) { background: var(--success-bg); border-color: #a8dab5; color: var(--success); }
 
         .step-section { display: none; }
         .step-section.active { display: block; }
@@ -135,12 +158,12 @@
         .section-sub {
             font-size: 13px;
             color: var(--muted);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         /* Form Fields */
         .q-block {
-            padding: 14px 0;
+            padding: 12px 0;
             border-top: 1px solid #f1f3f4;
         }
         .q-block:first-of-type { border-top: none; padding-top: 4px; }
@@ -169,7 +192,7 @@
         select,
         textarea {
             width: 100%;
-            padding: 9px 11px;
+            padding: 8px 11px;
             border: 1px solid var(--border);
             border-radius: 6px;
             font-family: inherit;
@@ -184,25 +207,11 @@
             box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
         }
 
-        .two-col {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        .three-col {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
         /* Radio & Checkbox Lists */
-        .choice-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
+        .choice-list { display: flex; flex-direction: column; gap: 7px; }
         .choice-row {
             display: flex;
             align-items: center;
@@ -214,25 +223,16 @@
             font-size: 13.5px;
             background: #fff;
         }
-
         .choice-row:hover { background: #f8f9fa; }
         .choice-row input { accent-color: var(--primary); width: 16px; height: 16px; flex-shrink: 0; }
-        .choice-row:has(input:checked) {
-            background: var(--primary-soft);
-            border-color: var(--primary);
-        }
+        .choice-row:has(input:checked) { background: var(--primary-soft); border-color: var(--primary); }
 
-        .chip-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
+        .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
         .chip-item {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 7px 12px;
+            padding: 6px 12px;
             border: 1px solid var(--border);
             border-radius: 999px;
             font-size: 13px;
@@ -253,7 +253,6 @@
             border-collapse: collapse;
             font-size: 13.5px;
         }
-
         .mc-grid th {
             font-weight: 600;
             color: var(--muted);
@@ -263,36 +262,24 @@
             border-bottom: 1px solid var(--border);
         }
         .mc-grid th:first-child { text-align: left; }
-
         .mc-grid td {
-            padding: 10px 6px;
+            padding: 9px 6px;
             border-bottom: 1px solid #f1f3f4;
             text-align: center;
             vertical-align: middle;
         }
-        .mc-grid td:first-child {
-            text-align: left;
-            padding-right: 12px;
-            color: var(--text);
-        }
+        .mc-grid td:first-child { text-align: left; padding-right: 12px; color: var(--text); }
         .mc-grid tr:not(.group-row):hover td { background: #f8fafc; }
-
         .mc-grid tr.group-row td {
             background: #f1f5f9;
             color: var(--primary-dark);
             font-weight: 700;
-            font-size: 13px;
-            padding: 8px 10px;
+            font-size: 12.5px;
+            padding: 7px 10px;
             border-top: 1px solid #e2e8f0;
             border-bottom: 1px solid #e2e8f0;
         }
-
-        .mc-grid input[type="radio"] {
-            width: 17px;
-            height: 17px;
-            accent-color: var(--primary);
-            cursor: pointer;
-        }
+        .mc-grid input[type="radio"] { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
 
         /* Threshold Grid (Step 3) */
         .mini-field label {
@@ -307,19 +294,17 @@
         .weight-box {
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 14px 16px;
+            padding: 13px 15px;
             margin-bottom: 14px;
             background: #fafbfc;
         }
-
         .weight-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
-
         .sum-pill {
             font-size: 12.5px;
             font-weight: 700;
@@ -334,27 +319,23 @@
             grid-template-columns: 1fr 140px 64px;
             gap: 10px;
             align-items: center;
-            padding: 6px 0;
+            padding: 5px 0;
         }
         .slider-row span { font-size: 13.5px; }
         .slider-row input[type="range"] { width: 100%; accent-color: var(--primary); }
         .slider-row input[type="number"] { padding: 5px 7px; text-align: center; font-weight: 600; }
 
         /* POI Calibration Table */
-        .poi-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
+        .poi-table { width: 100%; border-collapse: collapse; font-size: 13px; }
         .poi-table th {
             text-align: left;
             font-size: 12px;
             color: var(--muted);
-            padding: 8px 6px;
+            padding: 7px 6px;
             border-bottom: 1px solid var(--border);
         }
         .poi-table td {
-            padding: 8px 6px;
+            padding: 7px 6px;
             border-bottom: 1px solid #f1f3f4;
             vertical-align: middle;
         }
@@ -369,7 +350,6 @@
             gap: 8px;
             margin-bottom: 10px;
         }
-
         .case-index-badge {
             font-size: 12px;
             font-weight: 700;
@@ -379,7 +359,6 @@
             padding: 3px 10px;
             border-radius: 999px;
         }
-
         .case-status-pill {
             font-size: 12px;
             font-weight: 600;
@@ -388,112 +367,84 @@
             background: var(--amber-bg);
             color: var(--amber);
         }
-        .case-status-pill.done {
-            background: var(--success-bg);
-            color: var(--success);
-        }
+        .case-status-pill.done { background: var(--success-bg); color: var(--success); }
 
         .case-meta-line {
             font-size: 13px;
             color: var(--muted);
             background: #f8f9fa;
             border-radius: 8px;
-            padding: 10px 12px;
-            margin-bottom: 12px;
+            padding: 9px 12px;
+            margin-bottom: 10px;
         }
 
         .day-title {
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 700;
             color: var(--primary-dark);
-            margin: 12px 0 8px;
+            margin: 10px 0 6px;
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 6px;
         }
 
-        .stop-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 12px;
-        }
-
+        .stop-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
         .stop-item {
             border-left: 3px solid var(--primary);
             background: #fafbfc;
             border-radius: 0 6px 6px 0;
-            padding: 8px 11px;
+            padding: 6px 10px;
         }
         .stop-item.is-food { border-left-color: #f59e0b; background: #fffdf5; }
         .stop-item.is-transit { border-left-color: #9aa0a6; background: #f8f9fa; }
         .stop-item.is-warn { border-left-color: var(--danger); background: #fff8f7; }
 
-        .stop-head {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-            font-size: 13.5px;
-            font-weight: 600;
-        }
-        .stop-time { color: var(--primary-dark); font-size: 12.5px; white-space: nowrap; }
-        .stop-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-        .stop-note { font-size: 12px; color: var(--amber); margin-top: 3px; }
+        .stop-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+        .stop-time { color: var(--primary-dark); font-size: 12px; white-space: nowrap; }
+        .stop-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+        .stop-note { font-size: 11.5px; color: var(--amber); margin-top: 2px; }
 
-        /* Linear Scale 1-5 */
-        .scale-row {
-            padding: 10px 0;
-            border-bottom: 1px solid #f1f3f4;
-        }
-        .scale-row:last-child { border-bottom: none; }
-        .scale-title { font-size: 13.5px; font-weight: 600; margin-bottom: 7px; }
-        .scale-options {
-            display: grid;
-            grid-template-columns: auto repeat(5, 1fr) auto;
-            align-items: center;
-            gap: 6px;
-        }
-        .scale-end { font-size: 11.5px; color: var(--muted); }
-        .scale-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 34px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            background: #fff;
-            font-weight: 600;
+        /* Compact Rubric Matrix (1-5) */
+        .rubric-matrix {
+            width: 100%;
+            border-collapse: collapse;
             font-size: 13px;
-            cursor: pointer;
+            margin-top: 4px;
         }
-        .scale-btn input { display: none; }
-        .scale-btn:has(input:checked) {
-            background: var(--primary);
-            border-color: var(--primary);
-            color: #fff;
+        .rubric-matrix th {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            padding: 6px 4px;
+            border-bottom: 1px solid var(--border);
         }
+        .rubric-matrix th:first-child { text-align: left; }
+        .rubric-matrix td {
+            padding: 8px 4px;
+            border-bottom: 1px solid #f1f3f4;
+            text-align: center;
+        }
+        .rubric-matrix td:first-child {
+            text-align: left;
+            font-weight: 600;
+            color: var(--text);
+            padding-right: 10px;
+        }
+        .rubric-matrix tr:hover td { background: #f8fafc; }
+        .rubric-matrix input[type="radio"] { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
 
         /* Swap collapsible */
         details.swap-details {
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 10px 12px;
-            margin: 12px 0;
+            padding: 9px 12px;
+            margin: 10px 0;
             background: #fafbfc;
         }
-        details.swap-details summary {
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 13.5px;
-            color: var(--primary-dark);
-        }
-        .swap-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 10px;
-        }
+        details.swap-details summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--primary-dark); }
+        .swap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
         .swap-added {
             display: flex;
             justify-content: space-between;
@@ -513,7 +464,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            margin-top: 16px;
+            margin-top: 14px;
         }
 
         .btn {
@@ -533,10 +484,10 @@
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-primary { background: var(--primary); color: #fff; }
         .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
-        .btn-teal { background: var(--teal); color: #fff; }
-        .btn-teal:hover:not(:disabled) { background: #0f766e; }
         .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
         .btn-outline:hover:not(:disabled) { background: #f8f9fa; }
+        .btn-teal { background: var(--teal); color: #fff; }
+        .btn-teal:hover:not(:disabled) { background: #0f766e; }
         .btn-sm { padding: 5px 10px; font-size: 12.5px; }
 
         .error-box {
@@ -549,7 +500,6 @@
             margin-bottom: 12px;
             font-size: 13px;
         }
-
         .success-box {
             display: none;
             background: var(--success-bg);
@@ -560,7 +510,6 @@
             margin-bottom: 14px;
             font-size: 13.5px;
         }
-
         .warn-box {
             display: none;
             background: var(--amber-bg);
@@ -572,12 +521,7 @@
             font-size: 13px;
         }
 
-        .quiet-footer {
-            text-align: center;
-            margin-top: 18px;
-            font-size: 12.5px;
-            color: var(--muted);
-        }
+        .quiet-footer { text-align: center; margin-top: 18px; font-size: 12.5px; color: var(--muted); }
         .link-btn {
             background: none;
             border: none;
@@ -596,9 +540,9 @@
             padding: 12px;
             border-radius: 8px;
             font-size: 12px;
-            max-height: 300px;
+            max-height: 280px;
             overflow: auto;
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
         .toast {
@@ -616,14 +560,12 @@
         }
 
         @media (max-width: 640px) {
-            .gf-card { padding: 16px 14px; }
-            .two-col, .three-col, .swap-grid { grid-template-columns: 1fr; }
-            .step-bar { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+            .gf-card { padding: 15px 13px; }
+            .mode-grid, .two-col, .three-col, .swap-grid { grid-template-columns: 1fr; }
+            .step-bar { gap: 4px; }
             .step-btn { font-size: 11px; padding: 7px 3px; }
             .slider-row { grid-template-columns: 1fr 64px; }
             .slider-row input[type="range"] { display: none; }
-            .scale-options { grid-template-columns: repeat(5, 1fr); }
-            .scale-end { display: none; }
         }
     </style>
 </head>
@@ -634,29 +576,49 @@
     <div class="gf-card gf-title-card">
         <h1>Khảo sát chuẩn hóa quy tắc lập lịch trình du lịch</h1>
         <div class="purpose-box">
-            <ul>
-                <li><strong>Mục đích:</strong> Thu thập kinh nghiệm thực chiến từ người làm nghề du lịch để chuẩn hóa bộ quy tắc sắp xếp lịch trình và nâng cấp thuật toán gợi ý tự động.</li>
-                <li><strong>Giá trị mang lại:</strong> Giúp hệ thống tạo lịch trình thực tế hơn (đúng giờ mở cửa, cung đường gọn, ăn uống hợp bữa, sát ngân sách) để đội ngũ tư vấn dùng được ngay.</li>
-                <li><strong>Thời gian &amp; Bảo mật:</strong> Hoàn thành trong khoảng <strong>5–7 phút</strong>. Kết quả chỉ phục vụ mục đích nghiên cứu và cải thiện chất lượng sản phẩm.</li>
-            </ul>
+            <strong>Mục đích:</strong> Thu thập kinh nghiệm thực tế từ người làm nghề du lịch để hoàn thiện thuật toán sắp xếp lịch trình tự động (đúng giờ mở cửa, gọn tuyến đường, hợp ăn uống &amp; ngân sách). Dữ liệu chỉ dùng để cải tiến sản phẩm.
         </div>
         <div class="req-note">* Biểu thị câu hỏi bắt buộc</div>
     </div>
 
     <!-- STEP BAR -->
     <div class="step-bar">
-        <button type="button" class="step-btn active" id="sbtn-1" onclick="goStep(1)">1. Thông tin</button>
+        <button type="button" class="step-btn active" id="sbtn-1" onclick="goStep(1)">1. Bắt đầu</button>
         <button type="button" class="step-btn" id="sbtn-2" onclick="goStep(2)">2. Quy tắc</button>
-        <button type="button" class="step-btn" id="sbtn-3" onclick="goStep(3)">3. Thời gian</button>
+        <button type="button" class="step-btn" id="sbtn-3" onclick="goStep(3)">3. Thông số</button>
         <button type="button" class="step-btn" id="sbtn-4" onclick="goStep(4)">4. Lịch mẫu</button>
-        <button type="button" class="step-btn" id="sbtn-5" onclick="goStep(5)">5. Hoàn tất</button>
+        <button type="button" class="step-btn" id="sbtn-5" onclick="goStep(5)">5. Gửi bài</button>
     </div>
 
-    <!-- STEP 1: THÔNG TIN CHUNG -->
+    <!-- STEP 1: QUỸ THỜI GIAN & THÔNG TIN CHUNG -->
     <div class="step-section active" id="step-1">
         <div class="gf-card">
-            <div class="section-heading">Phần 1: Thông tin chung</div>
-            <div class="section-sub">Giúp phân nhóm ý kiến theo góc nhìn quản lý, điều hành và tư vấn thực tế.</div>
+            <div class="section-heading">Anh/chị đang có bao nhiêu thời gian? <span class="req">*</span></div>
+            <div class="section-sub">Hệ thống sẽ tự điều chỉnh số lượng câu hỏi cho phù hợp.</div>
+            <div class="mode-grid">
+                <label class="mode-card">
+                    <input type="radio" name="survey_mode" value="busy" onchange="onModeChange(this.value)">
+                    <span class="mode-title">⚡ Đang bận</span>
+                    <span class="mode-time">~2 phút</span>
+                    <span class="mode-desc">8 quy tắc cốt lõi, thông số ngắn gọn, 1 lịch mẫu.</span>
+                </label>
+                <label class="mode-card">
+                    <input type="radio" name="survey_mode" value="moderate" checked onchange="onModeChange(this.value)">
+                    <span class="mode-title">⏱ Rảnh vừa (Khuyên dùng)</span>
+                    <span class="mode-time">~4 phút</span>
+                    <span class="mode-desc">12 quy tắc trọng tâm, 5 điểm tiêu biểu, 2 lịch mẫu.</span>
+                </label>
+                <label class="mode-card">
+                    <input type="radio" name="survey_mode" value="free" onchange="onModeChange(this.value)">
+                    <span class="mode-title">☕ Đang rảnh</span>
+                    <span class="mode-time">~6 phút</span>
+                    <span class="mode-desc">Đầy đủ 18 quy tắc, 10 điểm tiêu biểu, cả 3 lịch mẫu.</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="gf-card">
+            <div class="section-heading">Thông tin chung</div>
 
             <div class="q-block">
                 <label class="q-label" for="expert_name">Tên hoặc bí danh (không bắt buộc)</label>
@@ -664,7 +626,7 @@
             </div>
 
             <div class="q-block">
-                <label class="q-label">Vai trò chính của anh/chị trong ngành <span class="req">*</span></label>
+                <label class="q-label">Vai trò chính trong ngành <span class="req">*</span></label>
                 <div class="choice-list">
                     <label class="choice-row"><input type="radio" name="expert_role" value="director_founder" onchange="onRoleChange()"> Giám đốc / Chủ doanh nghiệp lữ hành</label>
                     <label class="choice-row"><input type="radio" name="expert_role" value="department_head" onchange="onRoleChange()"> Trưởng phòng Sale / Điều hành / Sản phẩm</label>
@@ -679,7 +641,7 @@
             </div>
 
             <div class="q-block">
-                <label class="q-label">Số năm kinh nghiệm trong ngành <span class="req">*</span></label>
+                <label class="q-label">Số năm kinh nghiệm <span class="req">*</span></label>
                 <div class="chip-group">
                     <label class="chip-item"><input type="radio" name="expert_years" value="lt_1" onchange="onStateChange()"> Dưới 1 năm</label>
                     <label class="chip-item"><input type="radio" name="expert_years" value="1_3" onchange="onStateChange()"> 1 – 3 năm</label>
@@ -698,7 +660,7 @@
                 </div>
             </div>
 
-            <div class="q-block">
+            <div class="q-block" id="blk-customer-segment">
                 <label class="q-label" for="customer_segment">Tệp khách hàng chính</label>
                 <select id="customer_segment" onchange="onStateChange()">
                     <option value="mixed">Đa dạng (Nội địa &amp; Quốc tế)</option>
@@ -715,27 +677,27 @@
         </div>
     </div>
 
-    <!-- STEP 2: QUY TẮC LẬP LỊCH (18 RULES THEO 4 NHÓM) -->
+    <!-- STEP 2: QUY TẮC LẬP LỊCH -->
     <div class="step-section" id="step-2">
         <div class="gf-card">
             <div class="section-heading">Phần 2: Phân loại quy tắc lập lịch <span class="req">*</span></div>
-            <div class="section-sub"><strong>Bắt buộc</strong> = vi phạm là lịch trình sai, phải loại bỏ. <strong>Nên có</strong> = ưu tiên cộng điểm khi sắp xếp.</div>
+            <div class="section-sub" id="rules-subtitle">Chọn mức độ cần thiết cho từng quy tắc.</div>
 
             <table class="mc-grid">
                 <thead>
                     <tr>
-                        <th>Quy tắc nghiệp vụ (18 quy tắc chia theo 4 nhóm)</th>
-                        <th style="width:76px;">Bắt buộc</th>
-                        <th style="width:72px;">Nên có</th>
-                        <th style="width:82px;">Không cần</th>
+                        <th>Quy tắc nghiệp vụ</th>
+                        <th style="width:74px;">Bắt buộc</th>
+                        <th style="width:68px;">Nên có</th>
+                        <th style="width:80px;">Không cần</th>
                     </tr>
                 </thead>
                 <tbody id="rules-tbody"></tbody>
             </table>
 
-            <div class="q-block" style="margin-top: 12px;">
-                <label class="q-label" for="missing_rules_note">Còn quy tắc thực tế nào quan trọng cần bổ sung thêm? (không bắt buộc)</label>
-                <input type="text" id="missing_rules_note" placeholder="VD: Không xếp các điểm mua sắm vào đầu giờ sáng khi cửa hàng chưa mở..." oninput="onStateChange()">
+            <div class="q-block" id="blk-missing-rules" style="margin-top: 10px;">
+                <label class="q-label" for="missing_rules_note">Quy tắc quan trọng khác cần bổ sung (không bắt buộc)</label>
+                <input type="text" id="missing_rules_note" placeholder="VD: Bảo tàng thường đóng cửa nghỉ trưa 11:30–13:30..." oninput="onStateChange()">
             </div>
         </div>
         <div class="nav-footer">
@@ -744,31 +706,29 @@
         </div>
     </div>
 
-    <!-- STEP 3: THỜI GIAN, KHOẢNG CÁCH & ƯU TIÊN -->
+    <!-- STEP 3: THÔNG SỐ & ƯU TIÊN -->
     <div class="step-section" id="step-3">
         <div class="gf-card">
             <div class="section-heading">Phần 3: Thông số thực tế khi sắp xếp lịch</div>
-            <div class="section-sub">Các con số được gợi ý sẵn theo thực tế phổ biến, anh/chị điều chỉnh lại nếu thấy chưa hợp lý.</div>
+            <div class="section-sub">Điều chỉnh lại các con số gợi ý nếu thấy chưa sát thực tế.</div>
 
             <div class="q-block">
                 <div class="two-col">
                     <div class="mini-field">
-                        <label for="th_start_time">Giờ đón khách buổi sáng phổ biến</label>
+                        <label for="th_start_time">Giờ đón khách buổi sáng</label>
                         <input type="time" id="th_start_time" value="08:00" onchange="onStateChange()">
-                        <span class="q-hint">Giờ bắt đầu hợp lý cho ngày tham quan đầu tiên.</span>
                     </div>
                     <div class="mini-field">
                         <label for="th_res_radius_km">Quán ăn cách điểm tham quan tối đa (km)</label>
                         <input type="number" id="th_res_radius_km" min="0.5" max="20" step="0.5" value="3.5" oninput="onStateChange()">
-                        <span class="q-hint">Khoảng cách tiện để khách di chuyển sang quán ăn.</span>
                     </div>
                 </div>
             </div>
 
             <div class="q-block">
-                <label class="q-label">Số điểm tham quan phù hợp trong 1 ngày (chưa tính các bữa ăn)</label>
-                <div class="three-col">
-                    <div class="mini-field">
+                <label class="q-label">Số điểm tham quan / ngày (không tính bữa ăn)</label>
+                <div class="three-col" id="attr-count-grid">
+                    <div class="mini-field" id="blk-attr-relaxed">
                         <label for="th_attr_relaxed">Lịch thư thả</label>
                         <input type="number" id="th_attr_relaxed" min="1" max="8" value="3" oninput="onStateChange()">
                     </div>
@@ -776,15 +736,15 @@
                         <label for="th_attr_moderate">Lịch vừa phải</label>
                         <input type="number" id="th_attr_moderate" min="1" max="8" value="4" oninput="onStateChange()">
                     </div>
-                    <div class="mini-field">
+                    <div class="mini-field" id="blk-attr-packed">
                         <label for="th_attr_packed">Lịch dày đặc</label>
                         <input type="number" id="th_attr_packed" min="1" max="10" value="5" oninput="onStateChange()">
                     </div>
                 </div>
             </div>
 
-            <div class="q-block">
-                <label class="q-label">Thời gian dừng ăn uống trung bình mỗi bữa (phút)</label>
+            <div class="q-block" id="blk-meal-durations">
+                <label class="q-label">Thời gian ăn uống trung bình mỗi bữa (phút)</label>
                 <div class="two-col">
                     <div class="mini-field">
                         <label for="th_breakfast_min">Ăn sáng</label>
@@ -795,7 +755,7 @@
                         <input type="number" id="th_lunch_min" min="30" max="150" step="5" value="75" oninput="onStateChange()">
                     </div>
                     <div class="mini-field">
-                        <label for="th_cafe_min">Nghỉ uống cà phê chiều</label>
+                        <label for="th_cafe_min">Nghỉ cà phê chiều</label>
                         <input type="number" id="th_cafe_min" min="15" max="120" step="5" value="45" oninput="onStateChange()">
                     </div>
                     <div class="mini-field">
@@ -806,38 +766,31 @@
             </div>
 
             <div class="q-block">
-                <label class="q-label">Thời gian đi lại thực tế trên đường (bao gồm cả lúc đường đông)</label>
                 <div class="two-col">
                     <div class="mini-field">
-                        <label for="th_transit_5km_urban_min">Đi 5 km trong nội đô mất khoảng (phút)</label>
+                        <label for="th_transit_5km_urban_min">Đi 5 km nội đô mất khoảng (phút)</label>
                         <input type="number" id="th_transit_5km_urban_min" min="5" max="90" step="5" value="20" oninput="onStateChange()">
-                        <span class="q-hint">VD: Từ Hồ Hoàn Kiếm đi Bảo tàng Dân tộc học.</span>
+                    </div>
+                    <div class="mini-field" id="blk-suburban-transit">
+                        <label for="th_transit_15km_suburban_min">Đi 15 km ngoại thành mất (phút)</label>
+                        <input type="number" id="th_transit_15km_suburban_min" min="10" max="120" step="5" value="35" oninput="onStateChange()">
                     </div>
                     <div class="mini-field">
-                        <label for="th_transit_15km_suburban_min">Đi 15 km ra ngoại thành mất khoảng (phút)</label>
-                        <input type="number" id="th_transit_15km_suburban_min" min="10" max="120" step="5" value="35" oninput="onStateChange()">
-                        <span class="q-hint">VD: Từ Phố Cổ đi Làng gốm Bát Tràng.</span>
+                        <label for="th_far_km">Cách trung tâm bao nhiêu km coi là đi xa?</label>
+                        <input type="number" id="th_far_km" min="3" max="60" step="1" value="12" oninput="onStateChange()">
                     </div>
                 </div>
             </div>
 
-            <div class="q-block">
-                <div class="mini-field">
-                    <label for="th_far_km">Điểm cách trung tâm từ bao nhiêu km trở lên nên tách thành chuyến đi ngoại thành riêng?</label>
-                    <input type="number" id="th_far_km" min="3" max="60" step="1" value="12" oninput="onStateChange()">
-                    <span class="q-hint">VD: Bát Tràng (~11 km), Vạn Phúc (~12 km), Ba Vì (~55 km).</span>
-                </div>
-            </div>
-
-            <div class="q-block">
-                <label class="q-label">Chi phí vé tham quan + ăn uống tối đa / người / ngày (chưa tính xe &amp; khách sạn)</label>
+            <div class="q-block" id="blk-budget">
+                <label class="q-label">Chi phí vé + ăn uống tối đa / người / ngày (VNĐ)</label>
                 <div class="two-col">
                     <div class="mini-field">
-                        <label for="th_budget_low">Gói Tiết kiệm (VNĐ)</label>
+                        <label for="th_budget_low">Gói Tiết kiệm</label>
                         <input type="number" id="th_budget_low" min="100000" max="2000000" step="50000" value="500000" oninput="onStateChange()">
                     </div>
                     <div class="mini-field">
-                        <label for="th_budget_mid">Gói Tiêu chuẩn (VNĐ)</label>
+                        <label for="th_budget_mid">Gói Tiêu chuẩn</label>
                         <input type="number" id="th_budget_mid" min="300000" max="5000000" step="50000" value="1500000" oninput="onStateChange()">
                     </div>
                 </div>
@@ -846,11 +799,11 @@
 
         <div class="gf-card">
             <div class="section-heading">Phân bổ 100 điểm ưu tiên <span class="req">*</span></div>
-            <div class="section-sub">Kéo thanh trượt hoặc nhập số sao cho mỗi bảng có tổng đúng 100 điểm.</div>
+            <div class="section-sub">Kéo thanh trượt sao cho tổng đúng 100 điểm.</div>
 
-            <div class="weight-box">
+            <div class="weight-box" style="margin-bottom:0;">
                 <div class="weight-top">
-                    <strong style="font-size:14px;">1. Tiêu chí đánh giá cả lịch trình</strong>
+                    <strong style="font-size:14px;">Tiêu chí đánh giá lịch trình</strong>
                     <div style="display:flex; gap:8px; align-items:center;">
                         <span class="sum-pill sum-ok" id="sum-it-pill">Tổng: 100/100</span>
                         <button type="button" class="btn btn-outline btn-sm" onclick="normalizeWeights('itinerary')">Cân bằng 100</button>
@@ -883,9 +836,9 @@
                 </div>
             </div>
 
-            <div class="weight-box" style="margin-bottom:0;">
+            <div class="weight-box" id="blk-swap-weights" style="margin-top:14px; margin-bottom:0;">
                 <div class="weight-top">
-                    <strong style="font-size:14px;">2. Tiêu chí khi đổi 1 điểm thay thế</strong>
+                    <strong style="font-size:14px;">Tiêu chí khi đổi 1 điểm thay thế</strong>
                     <div style="display:flex; gap:8px; align-items:center;">
                         <span class="sum-pill sum-ok" id="sum-sw-pill">Tổng: 100/100</span>
                         <button type="button" class="btn btn-outline btn-sm" onclick="normalizeWeights('swap')">Cân bằng 100</button>
@@ -909,8 +862,8 @@
             </div>
         </div>
 
-        <div class="gf-card">
-            <div class="section-heading">Thời lượng tham quan tại 10 điểm tiêu biểu</div>
+        <div class="gf-card" id="blk-poi-card">
+            <div class="section-heading" id="poi-card-title">Thời lượng tham quan tại các điểm tiêu biểu</div>
             <div class="section-sub">Điều chỉnh số phút thực tế khách thường dành tại mỗi điểm.</div>
             <div style="overflow-x:auto;">
                 <table class="poi-table">
@@ -933,11 +886,11 @@
         </div>
     </div>
 
-    <!-- STEP 4: CHẤM 3 LỊCH TRÌNH MẪU -->
+    <!-- STEP 4: CHẤM LỊCH TRÌNH MẪU -->
     <div class="step-section" id="step-4">
         <div class="gf-card" style="padding-bottom:16px;">
-            <div class="section-heading">Phần 4: Đánh giá 3 lịch trình mẫu thực tế <span class="req">*</span></div>
-            <div class="section-sub" style="margin-bottom:0;">Cuộn xuống để xem và chấm điểm cả 3 lịch trình mẫu dưới đây từ 1 (Rất tệ) đến 5 (Rất chuẩn).</div>
+            <div class="section-heading">Phần 4: Đánh giá lịch trình mẫu <span class="req">*</span></div>
+            <div class="section-sub" id="cases-subtitle" style="margin-bottom:0;">Chấm điểm từng lịch trình mẫu từ 1 (Rất tệ) đến 5 (Rất chuẩn).</div>
         </div>
 
         <div id="case-panels"></div>
@@ -952,21 +905,20 @@
     <div class="step-section" id="step-5">
         <div class="gf-card">
             <div class="section-heading">Hoàn tất &amp; Gửi khảo sát</div>
-            <div class="section-sub">Cảm ơn anh/chị đã dành thời gian đóng góp. Nhấn nút dưới đây để gửi kết quả trực tiếp về hệ thống.</div>
+            <div class="section-sub">Cảm ơn anh/chị đã dành thời gian đóng góp. Nhấn nút dưới đây để gửi kết quả về hệ thống.</div>
 
             <div class="error-box" id="error-box"></div>
             <div class="success-box" id="submit-success-box"></div>
             <div class="warn-box" id="submit-warn-box"></div>
 
-            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;" id="submit-actions">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
                 <button type="button" class="btn btn-primary" id="btn-submit-server" onclick="submitSurvey()">Gửi kết quả khảo sát</button>
-                <button type="button" class="btn btn-outline" onclick="downloadJSON()">Tải file JSON</button>
-                <button type="button" class="btn btn-outline" onclick="downloadCSV()">Tải Excel (CSV)</button>
-                <button type="button" class="btn btn-outline" onclick="copyJSON()">Sao chép</button>
+                <button type="button" class="btn btn-outline" onclick="downloadJSON()">Tải JSON</button>
+                <button type="button" class="btn btn-outline" onclick="downloadCSV()">Tải Excel</button>
             </div>
 
-            <details style="margin-top:16px;">
-                <summary style="cursor:pointer; font-size:13px; color:var(--muted); font-weight:600;">Xem trước dữ liệu gửi đi (JSON)</summary>
+            <details style="margin-top:14px;">
+                <summary style="cursor:pointer; font-size:12.5px; color:var(--muted);">Xem JSON</summary>
                 <pre class="json-view" id="json-preview"></pre>
             </details>
         </div>
@@ -978,8 +930,8 @@
     </div>
 
     <div class="quiet-footer">
-        Tự động lưu nháp trên trình duyệt &middot;
-        <button type="button" class="link-btn" onclick="fillDemoData()">Điền nhanh mẫu thử</button> &middot;
+        Tự động lưu nháp &middot;
+        <button type="button" class="link-btn" onclick="fillDemoData()">Điền mẫu thử</button> &middot;
         <button type="button" class="link-btn" onclick="clearDraft()">Xóa làm lại</button>
     </div>
 
@@ -3838,6 +3790,59 @@ const RULE_GROUPS = [
 
 const RULES_CATALOG = RULE_GROUPS.flatMap(g => g.rules);
 
+const MODERATE_POI_IDS = [
+    "36cc7668-1bf5-418f-8886-d34623b2f300",
+    "e23875b0-7261-40f3-a2c8-71912bfe996c",
+    "0ffd741c-7cda-43d5-81f2-fc2a3d989feb",
+    "6e1fcddc-09f6-4b34-9e8f-876cf9034f3b",
+    "40eec5c6-3562-4513-bc37-6935713c5dfc"
+];
+
+const MODE_CONFIG = {
+    busy: {
+        label: "Đang bận (~2 phút)",
+        rules: ["R01", "R04", "R05", "R06", "R07", "R08", "R12", "R17"],
+        showCustomerSegment: false,
+        showMissingRulesNote: false,
+        showRelaxedPackedAttr: false,
+        showMealDurations: false,
+        showSuburbanTransit: false,
+        showBudget: false,
+        showSwapWeights: false,
+        poiIds: [],
+        cases: ["case_1_hanoi_1d_culture"],
+        showSwapTool: false
+    },
+    moderate: {
+        label: "Rảnh vừa (~4 phút)",
+        rules: ["R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R10", "R11", "R12", "R17"],
+        showCustomerSegment: false,
+        showMissingRulesNote: true,
+        showRelaxedPackedAttr: true,
+        showMealDurations: false,
+        showSuburbanTransit: true,
+        showBudget: true,
+        showSwapWeights: false,
+        poiIds: MODERATE_POI_IDS,
+        cases: ["case_1_hanoi_1d_culture", "case_2_hanoi_2d_outskirts"],
+        showSwapTool: true
+    },
+    free: {
+        label: "Đang rảnh (~6 phút)",
+        rules: RULES_CATALOG.map(r => r.id),
+        showCustomerSegment: true,
+        showMissingRulesNote: true,
+        showRelaxedPackedAttr: true,
+        showMealDurations: true,
+        showSuburbanTransit: true,
+        showBudget: true,
+        showSwapWeights: true,
+        poiIds: STATIC_DATA.poi_calibration_ids,
+        cases: STATIC_DATA.sample_itineraries.map(c => c.case_id),
+        showSwapTool: true
+    }
+};
+
 const RUBRIC_CRITERIA = [
     { key: "match_score", label: "Đúng nhu cầu" },
     { key: "route_logic", label: "Đường đi hợp lý" },
@@ -3855,18 +3860,13 @@ const ISSUE_OPTIONS = [
     { value: "budget_mismatch", label: "Chi phí chưa sát ngân sách" }
 ];
 
-const CASE_SHORT_NAMES = {
-    case_1_hanoi_1d_culture: "1. Hà Nội (1 ngày)",
-    case_2_hanoi_2d_outskirts: "2. Hà Nội (2 ngày)",
-    case_3_ninhbinh_1d_nature: "3. Ninh Bình (1 ngày)"
-};
-
 const STORAGE_KEY = "recommender_itinerary_expert_survey_v2";
 const entityMap = {};
 STATIC_DATA.attractions.forEach(a => entityMap[a.location_id] = { ...a, kind: "attraction" });
 STATIC_DATA.restaurants.forEach(r => entityMap[r.location_id] = { ...r, kind: "restaurant" });
 
 let currentStep = 1;
+let currentMode = "moderate";
 let swapSuggestions = {};
 STATIC_DATA.sample_itineraries.forEach(c => swapSuggestions[c.case_id] = []);
 
@@ -3882,6 +3882,10 @@ function showToast(msg) {
     window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
 }
 
+function getActiveConfig() {
+    return MODE_CONFIG[currentMode] || MODE_CONFIG.moderate;
+}
+
 function goStep(stepNum) {
     currentStep = stepNum;
     document.querySelectorAll(".step-section").forEach(s => s.classList.remove("active"));
@@ -3894,6 +3898,70 @@ function goStep(stepNum) {
     }
 }
 
+function onModeChange(mode) {
+    if (!MODE_CONFIG[mode]) return;
+    currentMode = mode;
+    applySurveyMode();
+    onStateChange();
+}
+
+function applySurveyMode() {
+    const cfg = getActiveConfig();
+    const ruleSet = new Set(cfg.rules);
+    const poiSet = new Set(cfg.poiIds);
+    const caseSet = new Set(cfg.cases);
+
+    document.getElementById("blk-customer-segment").style.display = cfg.showCustomerSegment ? "block" : "none";
+    document.getElementById("blk-missing-rules").style.display = cfg.showMissingRulesNote ? "block" : "none";
+
+    // Filter rules & group headers
+    document.querySelectorAll("#rules-tbody tr[data-rule-id]").forEach(tr => {
+        tr.style.display = ruleSet.has(tr.getAttribute("data-rule-id")) ? "" : "none";
+    });
+    document.querySelectorAll("#rules-tbody tr[data-group-idx]").forEach(gtr => {
+        const gIdx = gtr.getAttribute("data-group-idx");
+        const hasVisible = Array.from(document.querySelectorAll(`#rules-tbody tr[data-rule-group="${gIdx}"]`))
+            .some(r => r.style.display !== "none");
+        gtr.style.display = hasVisible ? "" : "none";
+    });
+    document.getElementById("rules-subtitle").textContent =
+        `Đang hiển thị ${cfg.rules.length} quy tắc (${cfg.label}). Chọn mức độ cần thiết cho từng quy tắc.`;
+
+    // Step 3 visibility
+    document.getElementById("blk-attr-relaxed").style.display = cfg.showRelaxedPackedAttr ? "block" : "none";
+    document.getElementById("blk-attr-packed").style.display = cfg.showRelaxedPackedAttr ? "block" : "none";
+    document.getElementById("attr-count-grid").style.gridTemplateColumns = cfg.showRelaxedPackedAttr ? "repeat(3, 1fr)" : "1fr";
+    document.getElementById("blk-meal-durations").style.display = cfg.showMealDurations ? "block" : "none";
+    document.getElementById("blk-suburban-transit").style.display = cfg.showSuburbanTransit ? "block" : "none";
+    document.getElementById("blk-budget").style.display = cfg.showBudget ? "block" : "none";
+    document.getElementById("blk-swap-weights").style.display = cfg.showSwapWeights ? "block" : "none";
+
+    // POIs
+    document.getElementById("blk-poi-card").style.display = cfg.poiIds.length > 0 ? "block" : "none";
+    document.getElementById("poi-card-title").textContent = `Thời lượng tham quan tại ${cfg.poiIds.length} điểm tiêu biểu`;
+    document.querySelectorAll("#poi-tbody tr[data-poi-id]").forEach(tr => {
+        tr.style.display = poiSet.has(tr.getAttribute("data-poi-id")) ? "" : "none";
+    });
+
+    // Cases
+    document.getElementById("cases-subtitle").textContent =
+        `Đang hiển thị ${cfg.cases.length} lịch trình mẫu (${cfg.label}). Chấm điểm từ 1 (Rất tệ) đến 5 (Rất chuẩn).`;
+    let visibleIdx = 0;
+    STATIC_DATA.sample_itineraries.forEach(c => {
+        const card = document.getElementById(`cpanel-${c.case_id}`);
+        if (!card) return;
+        const active = caseSet.has(c.case_id);
+        card.style.display = active ? "block" : "none";
+        if (active) {
+            visibleIdx++;
+            const badge = document.getElementById(`cidx-${c.case_id}`);
+            if (badge) badge.textContent = `Lịch trình mẫu ${visibleIdx}/${cfg.cases.length}`;
+            const swapEl = document.getElementById(`cswap-${c.case_id}`);
+            if (swapEl) swapEl.style.display = cfg.showSwapTool ? "block" : "none";
+        }
+    });
+}
+
 function onRoleChange() {
     const roleEl = document.querySelector('input[name="expert_role"]:checked');
     const wrap = document.getElementById("role-other-wrap");
@@ -3903,11 +3971,11 @@ function onRoleChange() {
 
 function renderRules() {
     let html = "";
-    RULE_GROUPS.forEach(grp => {
-        html += `<tr class="group-row"><td colspan="4">${grp.group}</td></tr>`;
+    RULE_GROUPS.forEach((grp, gIdx) => {
+        html += `<tr class="group-row" data-group-idx="${gIdx}"><td colspan="4">${grp.group}</td></tr>`;
         grp.rules.forEach(r => {
             html += `
-                <tr>
+                <tr data-rule-id="${r.id}" data-rule-group="${gIdx}">
                     <td><strong>${r.id}.</strong> ${r.title}</td>
                     <td><input type="radio" name="rule_${r.id}" value="hard" onchange="onStateChange()"></td>
                     <td><input type="radio" name="rule_${r.id}" value="soft" onchange="onStateChange()"></td>
@@ -3923,7 +3991,7 @@ function renderPOIs() {
     document.getElementById("poi-tbody").innerHTML = STATIC_DATA.poi_calibration_ids.map(pid => {
         const p = entityMap[pid];
         return `
-            <tr>
+            <tr data-poi-id="${pid}">
                 <td><strong>${p.location_name}</strong><span class="poi-city">${p.city}</span></td>
                 <td><input type="number" min="15" max="480" step="15" id="poi_dur_${pid}" value="${p.recommended_duration_minutes}" oninput="onStateChange()"></td>
                 <td>
@@ -3964,15 +4032,15 @@ function renderCases() {
         const daysHtml = c.days.map(d => `
             <div class="day-title">
                 <span>Ngày ${d.day_number}</span>
-                <span style="font-weight:500; font-size:12.5px; color:var(--muted);">${d.total_distance_km} km &middot; ${fmtVnd(d.estimated_day_cost_vnd)}</span>
+                <span style="font-weight:500; font-size:12px; color:var(--muted);">${d.total_distance_km} km &middot; ${fmtVnd(d.estimated_day_cost_vnd)}</span>
             </div>
             <div class="stop-list">
                 ${d.schedule_items.map(it => {
                     const cls = it.item_type === "transit" ? "is-transit" : (it.bring_own_food ? "is-warn" : (it.item_type === "restaurant" ? "is-food" : ""));
                     const note = (it.item_type === "transit" || it.bring_own_food) && it.note ? `<div class="stop-note">${it.note}</div>` : "";
                     const subParts = [];
-                    if (it.estimated_duration_minutes) subParts.push(`${it.estimated_duration_minutes} phút`);
-                    if (it.distance_from_prev_km > 0) subParts.push(`cách điểm trước ${it.distance_from_prev_km} km`);
+                    if (it.estimated_duration_minutes) subParts.push(`${it.estimated_duration_minutes}p`);
+                    if (it.distance_from_prev_km > 0) subParts.push(`+${it.distance_from_prev_km} km`);
                     if (it.estimated_cost_vnd > 0) subParts.push(fmtVnd(it.estimated_cost_vnd));
                     if (it.signature_dishes && it.signature_dishes.length) subParts.push(it.signature_dishes.slice(0, 2).join(", "));
                     return `
@@ -3992,7 +4060,7 @@ function renderCases() {
         return `
             <div class="gf-card" id="cpanel-${c.case_id}">
                 <div class="case-card-head">
-                    <span class="case-index-badge">Lịch trình mẫu ${i + 1}/${totalCases}</span>
+                    <span class="case-index-badge" id="cidx-${c.case_id}">Lịch trình mẫu ${i + 1}/${totalCases}</span>
                     <span class="case-status-pill" id="cdone-${c.case_id}">Chưa chấm (0/5)</span>
                 </div>
                 <div class="case-meta-line">
@@ -4002,23 +4070,33 @@ function renderCases() {
                 ${daysHtml}
 
                 <div class="q-block">
-                    <div class="q-label">Đánh giá nhanh lịch trình này (1 = Rất tệ, 5 = Rất chuẩn) <span class="req">*</span></div>
-                    ${RUBRIC_CRITERIA.map(cr => `
-                        <div class="scale-row">
-                            <div class="scale-title">${cr.label}</div>
-                            <div class="scale-options">
-                                <span class="scale-end">Tệ</span>
-                                ${[1,2,3,4,5].map(v => `
-                                    <label class="scale-btn"><input type="radio" name="rubric_${c.case_id}_${cr.key}" value="${v}" onchange="onStateChange()"><span>${v}</span></label>
-                                `).join("")}
-                                <span class="scale-end">Chuẩn</span>
-                            </div>
-                        </div>
-                    `).join("")}
+                    <div class="q-label">Chấm điểm lịch trình này (1 = Rất tệ &rarr; 5 = Rất chuẩn) <span class="req">*</span></div>
+                    <table class="rubric-matrix">
+                        <thead>
+                            <tr>
+                                <th>Tiêu chí</th>
+                                <th style="width:36px;">1</th>
+                                <th style="width:36px;">2</th>
+                                <th style="width:36px;">3</th>
+                                <th style="width:36px;">4</th>
+                                <th style="width:36px;">5</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${RUBRIC_CRITERIA.map(cr => `
+                                <tr>
+                                    <td>${cr.label}</td>
+                                    ${[1,2,3,4,5].map(v => `
+                                        <td><input type="radio" name="rubric_${c.case_id}_${cr.key}" value="${v}" onchange="onStateChange()"></td>
+                                    `).join("")}
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
                 </div>
 
                 <div class="q-block">
-                    <label class="q-label">Lỗi gặp phải trong lịch trình này (nếu có)</label>
+                    <label class="q-label">Lỗi gặp phải (nếu có)</label>
                     <div class="chip-group">
                         ${ISSUE_OPTIONS.map(iss => `
                             <label class="chip-item"><input type="checkbox" name="issues_${c.case_id}" value="${iss.value}" onchange="onStateChange()"> ${iss.label}</label>
@@ -4026,7 +4104,7 @@ function renderCases() {
                     </div>
                 </div>
 
-                <details class="swap-details">
+                <details class="swap-details" id="cswap-${c.case_id}">
                     <summary>Đề xuất đổi 1 điểm cụ thể (không bắt buộc)</summary>
                     <div class="swap-grid">
                         <div>
@@ -4154,17 +4232,25 @@ function normalizeWeights(group) {
 }
 
 function collectSurveyResponse() {
+    const cfg = getActiveConfig();
+    const activeRuleSet = new Set(cfg.rules);
+    const activeCaseSet = new Set(cfg.cases);
+
     const roleEl = document.querySelector('input[name="expert_role"]:checked');
     const yearsEl = document.querySelector('input[name="expert_years"]:checked');
     const regions = Array.from(document.querySelectorAll('input[name="regions"]:checked')).map(x => x.value);
 
     const rules = {};
     RULES_CATALOG.forEach(r => {
-        const el = document.querySelector(`input[name="rule_${r.id}"]:checked`);
-        rules[r.id] = el ? el.value : null;
+        if (!activeRuleSet.has(r.id)) {
+            rules[r.id] = null;
+        } else {
+            const el = document.querySelector(`input[name="rule_${r.id}"]:checked`);
+            rules[r.id] = el ? el.value : null;
+        }
     });
 
-    const poiCalibration = STATIC_DATA.poi_calibration_ids.map(pid => ({
+    const poiCalibration = cfg.poiIds.map(pid => ({
         location_id: pid,
         location_name: entityMap[pid].location_name,
         city: entityMap[pid].city,
@@ -4174,38 +4260,44 @@ function collectSurveyResponse() {
         opening_closing_note: document.getElementById(`poi_note_${pid}`).value.trim()
     }));
 
-    const caseEvaluations = STATIC_DATA.sample_itineraries.map(c => {
-        const rubric = {};
-        RUBRIC_CRITERIA.forEach(cr => {
-            const el = document.querySelector(`input[name="rubric_${c.case_id}_${cr.key}"]:checked`);
-            rubric[cr.key] = el ? Number(el.value) : null;
+    const caseEvaluations = STATIC_DATA.sample_itineraries
+        .filter(c => activeCaseSet.has(c.case_id))
+        .map(c => {
+            const rubric = {};
+            RUBRIC_CRITERIA.forEach(cr => {
+                const el = document.querySelector(`input[name="rubric_${c.case_id}_${cr.key}"]:checked`);
+                rubric[cr.key] = el ? Number(el.value) : null;
+            });
+            const issues = Array.from(document.querySelectorAll(`input[name="issues_${c.case_id}"]:checked`)).map(x => x.value);
+            return {
+                case_id: c.case_id,
+                city: c.city,
+                rubric_scores: rubric,
+                detected_issues: issues,
+                swap_suggestions: cfg.showSwapTool ? (swapSuggestions[c.case_id] || []) : [],
+                general_comment: document.getElementById(`comment_${c.case_id}`).value.trim()
+            };
         });
-        const issues = Array.from(document.querySelectorAll(`input[name="issues_${c.case_id}"]:checked`)).map(x => x.value);
-        return {
-            case_id: c.case_id,
-            city: c.city,
-            rubric_scores: rubric,
-            detected_issues: issues,
-            swap_suggestions: swapSuggestions[c.case_id] || [],
-            general_comment: document.getElementById(`comment_${c.case_id}`).value.trim()
-        };
-    });
 
     const t5Urban = Math.max(1, Number(document.getElementById("th_transit_5km_urban_min").value) || 20);
-    const t15Sub = Math.max(1, Number(document.getElementById("th_transit_15km_suburban_min").value) || 35);
+    const t15Sub = cfg.showSuburbanTransit
+        ? Math.max(1, Number(document.getElementById("th_transit_15km_suburban_min").value) || 35)
+        : null;
 
     const wMatch = Number(document.getElementById("w_match").value) || 0;
     const wRoute = Number(document.getElementById("w_route").value) || 0;
     const wTime = Number(document.getElementById("w_time").value) || 0;
     const wBudget = Number(document.getElementById("w_budget").value) || 0;
     const wDiv = Number(document.getElementById("w_diversity").value) || 0;
-    const swTheme = Number(document.getElementById("swap_theme").value) || 0;
-    const swProx = Number(document.getElementById("swap_proximity").value) || 0;
-    const swBT = Number(document.getElementById("swap_budget_time").value) || 0;
+
+    const swTheme = cfg.showSwapWeights ? (Number(document.getElementById("swap_theme").value) || 0) : null;
+    const swProx = cfg.showSwapWeights ? (Number(document.getElementById("swap_proximity").value) || 0) : null;
+    const swBT = cfg.showSwapWeights ? (Number(document.getElementById("swap_budget_time").value) || 0) : null;
 
     return {
         survey_meta: {
             survey_version: "2.0",
+            survey_mode: currentMode,
             submitted_at: new Date().toISOString(),
             dataset_poi_count: STATIC_DATA.attractions.length,
             dataset_restaurant_count: STATIC_DATA.restaurants.length
@@ -4215,38 +4307,44 @@ function collectSurveyResponse() {
             role: roleEl ? roleEl.value : "",
             role_other: (roleEl && roleEl.value === "other") ? document.getElementById("expert_role_other").value.trim() : "",
             years_experience: yearsEl ? yearsEl.value : "",
-            customer_segment: document.getElementById("customer_segment").value,
+            customer_segment: cfg.showCustomerSegment ? document.getElementById("customer_segment").value : null,
             regions: regions
         },
         rules_classification: rules,
-        missing_rules_note: document.getElementById("missing_rules_note").value.trim(),
+        missing_rules_note: cfg.showMissingRulesNote ? document.getElementById("missing_rules_note").value.trim() : "",
         quantitative_thresholds: {
             standard_start_time: document.getElementById("th_start_time").value,
             attractions_per_day: {
-                relaxed: Number(document.getElementById("th_attr_relaxed").value),
+                relaxed: cfg.showRelaxedPackedAttr ? Number(document.getElementById("th_attr_relaxed").value) : null,
                 moderate: Number(document.getElementById("th_attr_moderate").value),
-                packed: Number(document.getElementById("th_attr_packed").value)
+                packed: cfg.showRelaxedPackedAttr ? Number(document.getElementById("th_attr_packed").value) : null
             },
-            meal_durations_minutes: {
-                breakfast: Number(document.getElementById("th_breakfast_min").value),
-                lunch: Number(document.getElementById("th_lunch_min").value),
-                cafe: Number(document.getElementById("th_cafe_min").value),
-                dinner: Number(document.getElementById("th_dinner_min").value)
-            },
+            meal_durations_minutes: cfg.showMealDurations
+                ? {
+                    breakfast: Number(document.getElementById("th_breakfast_min").value),
+                    lunch: Number(document.getElementById("th_lunch_min").value),
+                    cafe: Number(document.getElementById("th_cafe_min").value),
+                    dinner: Number(document.getElementById("th_dinner_min").value)
+                }
+                : { breakfast: null, lunch: null, cafe: null, dinner: null },
             nearby_restaurant_radius_km: Number(document.getElementById("th_res_radius_km").value),
             far_attraction_threshold_km: Number(document.getElementById("th_far_km").value),
             transit_5km_urban_minutes: t5Urban,
             transit_15km_suburban_minutes: t15Sub,
             derived_urban_speed_kmh: Math.round((5 / (t5Urban / 60)) * 10) / 10,
-            derived_suburban_speed_kmh: Math.round((15 / (t15Sub / 60)) * 10) / 10,
-            max_daily_budget_vnd: {
-                budget: Number(document.getElementById("th_budget_low").value),
-                moderate: Number(document.getElementById("th_budget_mid").value)
-            }
+            derived_suburban_speed_kmh: t15Sub ? Math.round((15 / (t15Sub / 60)) * 10) / 10 : null,
+            max_daily_budget_vnd: cfg.showBudget
+                ? {
+                    budget: Number(document.getElementById("th_budget_low").value),
+                    moderate: Number(document.getElementById("th_budget_mid").value)
+                }
+                : { budget: null, moderate: null }
         },
         weights: {
             itinerary_100: { w_match, w_route, w_time, w_budget, w_diversity: wDiv, sum: wMatch + wRoute + wTime + wBudget + wDiv },
-            swap_effectiveness_100: { swap_theme: swTheme, swap_proximity: swProx, swap_budget_time: swBT, sum: swTheme + swProx + swBT }
+            swap_effectiveness_100: cfg.showSwapWeights
+                ? { swap_theme: swTheme, swap_proximity: swProx, swap_budget_time: swBT, sum: (swTheme || 0) + (swProx || 0) + (swBT || 0) }
+                : { swap_theme: null, swap_proximity: null, swap_budget_time: null, sum: null }
         },
         poi_duration_calibration: poiCalibration,
         case_evaluations: caseEvaluations
@@ -4254,9 +4352,10 @@ function collectSurveyResponse() {
 }
 
 function updateStepBadges(data) {
+    const cfg = getActiveConfig();
     const s1 = Boolean(data.expert_profile.role && data.expert_profile.years_experience && data.expert_profile.regions.length);
-    const s2 = RULES_CATALOG.every(r => Boolean(data.rules_classification[r.id]));
-    const s3 = data.weights.itinerary_100.sum === 100 && data.weights.swap_effectiveness_100.sum === 100;
+    const s2 = cfg.rules.every(rid => Boolean(data.rules_classification[rid]));
+    const s3 = data.weights.itinerary_100.sum === 100 && (!cfg.showSwapWeights || data.weights.swap_effectiveness_100.sum === 100);
     let s4Count = 0;
     data.case_evaluations.forEach(ce => {
         const rated = RUBRIC_CRITERIA.filter(cr => ce.rubric_scores[cr.key] !== null).length;
@@ -4268,7 +4367,7 @@ function updateStepBadges(data) {
             tag.classList.toggle("done", ok);
         }
     });
-    const s4 = s4Count === STATIC_DATA.sample_itineraries.length;
+    const s4 = data.case_evaluations.length > 0 && s4Count === data.case_evaluations.length;
 
     document.getElementById("sbtn-1").classList.toggle("done", s1);
     document.getElementById("sbtn-2").classList.toggle("done", s2);
@@ -4278,20 +4377,23 @@ function updateStepBadges(data) {
 }
 
 function validateData(data) {
+    const cfg = getActiveConfig();
     const errs = [];
     if (!data.expert_profile.role) errs.push({ step: 1, msg: "Phần 1: Chưa chọn vai trò." });
     if (!data.expert_profile.years_experience) errs.push({ step: 1, msg: "Phần 1: Chưa chọn số năm kinh nghiệm." });
     if (!data.expert_profile.regions.length) errs.push({ step: 1, msg: "Phần 1: Chưa chọn tuyến điểm phụ trách." });
 
-    const missingRules = RULES_CATALOG.filter(r => !data.rules_classification[r.id]).map(r => r.id);
+    const missingRules = cfg.rules.filter(rid => !data.rules_classification[rid]);
     if (missingRules.length) errs.push({ step: 2, msg: `Phần 2: Còn thiếu ${missingRules.length} quy tắc (${missingRules.slice(0, 5).join(", ")}${missingRules.length > 5 ? "..." : ""}).` });
 
     if (data.weights.itinerary_100.sum !== 100) errs.push({ step: 3, msg: `Phần 3: Tổng điểm lịch trình phải bằng 100 (hiện tại ${data.weights.itinerary_100.sum}).` });
-    if (data.weights.swap_effectiveness_100.sum !== 100) errs.push({ step: 3, msg: `Phần 3: Tổng điểm đổi điểm phải bằng 100 (hiện tại ${data.weights.swap_effectiveness_100.sum}).` });
+    if (cfg.showSwapWeights && data.weights.swap_effectiveness_100.sum !== 100) {
+        errs.push({ step: 3, msg: `Phần 3: Tổng điểm đổi điểm phải bằng 100 (hiện tại ${data.weights.swap_effectiveness_100.sum}).` });
+    }
 
-    data.case_evaluations.forEach(ce => {
+    data.case_evaluations.forEach((ce, idx) => {
         const miss = RUBRIC_CRITERIA.filter(cr => ce.rubric_scores[cr.key] === null).length;
-        if (miss > 0) errs.push({ step: 4, msg: `Phần 4 (${CASE_SHORT_NAMES[ce.case_id]}): Còn thiếu ${miss} mục chấm điểm.` });
+        if (miss > 0) errs.push({ step: 4, msg: `Phần 4 (Lịch trình mẫu ${idx + 1}): Còn thiếu ${miss} mục chấm điểm.` });
     });
 
     const box = document.getElementById("error-box");
@@ -4316,7 +4418,7 @@ async function submitSurvey() {
 
     if (window.location.protocol === "file:") {
         warnBox.style.display = "block";
-        warnBox.innerHTML = "Đang mở tệp offline (<code>file://</code>) nên chưa có kết nối máy chủ. Anh/chị vui lòng nhấn <strong>Tải file JSON</strong> hoặc <strong>Tải Excel (CSV)</strong> để gửi kết quả.";
+        warnBox.innerHTML = "Đang mở tệp offline (<code>file://</code>) nên chưa có kết nối máy chủ. Anh/chị vui lòng nhấn <strong>Tải JSON</strong> hoặc <strong>Tải Excel</strong>.";
         return;
     }
 
@@ -4344,7 +4446,7 @@ async function submitSurvey() {
         showToast("Gửi khảo sát thành công!");
     } catch (err) {
         warnBox.style.display = "block";
-        warnBox.innerHTML = `Không thể gửi trực tiếp lên máy chủ (${err.message}). Anh/chị vui lòng bấm <strong>Tải file JSON</strong> hoặc <strong>Tải Excel (CSV)</strong> để lưu lại kết quả.`;
+        warnBox.innerHTML = `Không thể gửi trực tiếp lên máy chủ (${err.message}). Anh/chị vui lòng bấm <strong>Tải JSON</strong> hoặc <strong>Tải Excel</strong> để lưu lại kết quả.`;
     } finally {
         btn.disabled = false;
         btn.textContent = "Gửi kết quả khảo sát";
@@ -4353,6 +4455,13 @@ async function submitSurvey() {
 
 function applyDataToForm(data) {
     if (!data) return;
+    const savedMode = data.survey_meta?.survey_mode;
+    if (savedMode && MODE_CONFIG[savedMode]) {
+        currentMode = savedMode;
+        const mEl = document.querySelector(`input[name="survey_mode"][value="${savedMode}"]`);
+        if (mEl) mEl.checked = true;
+    }
+
     const ep = data.expert_profile || {};
     if (ep.name !== undefined) document.getElementById("expert_name").value = ep.name;
     if (ep.role) {
@@ -4380,36 +4489,40 @@ function applyDataToForm(data) {
     const th = data.quantitative_thresholds || {};
     if (th.standard_start_time) document.getElementById("th_start_time").value = th.standard_start_time;
     if (th.attractions_per_day) {
-        document.getElementById("th_attr_relaxed").value = th.attractions_per_day.relaxed;
-        document.getElementById("th_attr_moderate").value = th.attractions_per_day.moderate;
-        document.getElementById("th_attr_packed").value = th.attractions_per_day.packed;
+        if (th.attractions_per_day.relaxed != null) document.getElementById("th_attr_relaxed").value = th.attractions_per_day.relaxed;
+        if (th.attractions_per_day.moderate != null) document.getElementById("th_attr_moderate").value = th.attractions_per_day.moderate;
+        if (th.attractions_per_day.packed != null) document.getElementById("th_attr_packed").value = th.attractions_per_day.packed;
     }
     if (th.meal_durations_minutes) {
-        document.getElementById("th_breakfast_min").value = th.meal_durations_minutes.breakfast;
-        document.getElementById("th_lunch_min").value = th.meal_durations_minutes.lunch;
-        document.getElementById("th_cafe_min").value = th.meal_durations_minutes.cafe;
-        document.getElementById("th_dinner_min").value = th.meal_durations_minutes.dinner;
+        if (th.meal_durations_minutes.breakfast != null) document.getElementById("th_breakfast_min").value = th.meal_durations_minutes.breakfast;
+        if (th.meal_durations_minutes.lunch != null) document.getElementById("th_lunch_min").value = th.meal_durations_minutes.lunch;
+        if (th.meal_durations_minutes.cafe != null) document.getElementById("th_cafe_min").value = th.meal_durations_minutes.cafe;
+        if (th.meal_durations_minutes.dinner != null) document.getElementById("th_dinner_min").value = th.meal_durations_minutes.dinner;
     }
-    if (th.nearby_restaurant_radius_km !== undefined) document.getElementById("th_res_radius_km").value = th.nearby_restaurant_radius_km;
-    if (th.far_attraction_threshold_km !== undefined) document.getElementById("th_far_km").value = th.far_attraction_threshold_km;
-    if (th.transit_5km_urban_minutes !== undefined) document.getElementById("th_transit_5km_urban_min").value = th.transit_5km_urban_minutes;
-    if (th.transit_15km_suburban_minutes !== undefined) document.getElementById("th_transit_15km_suburban_min").value = th.transit_15km_suburban_minutes;
+    if (th.nearby_restaurant_radius_km != null) document.getElementById("th_res_radius_km").value = th.nearby_restaurant_radius_km;
+    if (th.far_attraction_threshold_km != null) document.getElementById("th_far_km").value = th.far_attraction_threshold_km;
+    if (th.transit_5km_urban_minutes != null) document.getElementById("th_transit_5km_urban_min").value = th.transit_5km_urban_minutes;
+    if (th.transit_15km_suburban_minutes != null) document.getElementById("th_transit_15km_suburban_min").value = th.transit_15km_suburban_minutes;
     if (th.max_daily_budget_vnd) {
-        document.getElementById("th_budget_low").value = th.max_daily_budget_vnd.budget;
-        document.getElementById("th_budget_mid").value = th.max_daily_budget_vnd.moderate;
+        if (th.max_daily_budget_vnd.budget != null) document.getElementById("th_budget_low").value = th.max_daily_budget_vnd.budget;
+        if (th.max_daily_budget_vnd.moderate != null) document.getElementById("th_budget_mid").value = th.max_daily_budget_vnd.moderate;
     }
 
     const wt = data.weights || {};
     if (wt.itinerary_100) {
         ["w_match", "w_route", "w_time", "w_budget", "w_diversity"].forEach(k => {
-            document.getElementById(k).value = wt.itinerary_100[k];
-            document.getElementById(`r_${k}`).value = wt.itinerary_100[k];
+            if (wt.itinerary_100[k] != null) {
+                document.getElementById(k).value = wt.itinerary_100[k];
+                document.getElementById(`r_${k}`).value = wt.itinerary_100[k];
+            }
         });
     }
     if (wt.swap_effectiveness_100) {
         ["swap_theme", "swap_proximity", "swap_budget_time"].forEach(k => {
-            document.getElementById(k).value = wt.swap_effectiveness_100[k];
-            document.getElementById(`r_${k}`).value = wt.swap_effectiveness_100[k];
+            if (wt.swap_effectiveness_100[k] != null) {
+                document.getElementById(k).value = wt.swap_effectiveness_100[k];
+                document.getElementById(`r_${k}`).value = wt.swap_effectiveness_100[k];
+            }
         });
     }
 
@@ -4476,30 +4589,41 @@ function downloadCSV() {
     const data = collectSurveyResponse();
     if (!validateData(data)) return;
     const rows = [["section", "key_or_id", "sub_key", "value"]];
+    rows.push(["meta", "survey_mode", "", data.survey_meta.survey_mode]);
     rows.push(["expert", "name", "", data.expert_profile.name]);
     rows.push(["expert", "role", "", data.expert_profile.role]);
     rows.push(["expert", "role_other", "", data.expert_profile.role_other]);
     rows.push(["expert", "years_experience", "", data.expert_profile.years_experience]);
-    rows.push(["expert", "customer_segment", "", data.expert_profile.customer_segment]);
+    rows.push(["expert", "customer_segment", "", data.expert_profile.customer_segment ?? ""]);
     rows.push(["expert", "regions", "", data.expert_profile.regions.join("|")]);
 
-    Object.entries(data.rules_classification).forEach(([k, v]) => rows.push(["rule", k, "classification", v]));
+    Object.entries(data.rules_classification).forEach(([k, v]) => {
+        if (v !== null) rows.push(["rule", k, "classification", v]);
+    });
     rows.push(["rule", "missing_rules_note", "", data.missing_rules_note]);
 
     const th = data.quantitative_thresholds;
     rows.push(["threshold", "standard_start_time", "", th.standard_start_time]);
-    Object.entries(th.attractions_per_day).forEach(([k, v]) => rows.push(["threshold", "attractions_per_day", k, v]));
-    Object.entries(th.meal_durations_minutes).forEach(([k, v]) => rows.push(["threshold", "meal_durations_minutes", k, v]));
+    Object.entries(th.attractions_per_day).forEach(([k, v]) => {
+        if (v !== null) rows.push(["threshold", "attractions_per_day", k, v]);
+    });
+    Object.entries(th.meal_durations_minutes).forEach(([k, v]) => {
+        if (v !== null) rows.push(["threshold", "meal_durations_minutes", k, v]);
+    });
     rows.push(["threshold", "nearby_restaurant_radius_km", "", th.nearby_restaurant_radius_km]);
     rows.push(["threshold", "far_attraction_threshold_km", "", th.far_attraction_threshold_km]);
     rows.push(["threshold", "transit_5km_urban_minutes", "", th.transit_5km_urban_minutes]);
-    rows.push(["threshold", "transit_15km_suburban_minutes", "", th.transit_15km_suburban_minutes]);
+    if (th.transit_15km_suburban_minutes !== null) rows.push(["threshold", "transit_15km_suburban_minutes", "", th.transit_15km_suburban_minutes]);
     rows.push(["threshold", "derived_urban_speed_kmh", "", th.derived_urban_speed_kmh]);
-    rows.push(["threshold", "derived_suburban_speed_kmh", "", th.derived_suburban_speed_kmh]);
-    Object.entries(th.max_daily_budget_vnd).forEach(([k, v]) => rows.push(["threshold", "max_daily_budget_vnd", k, v]));
+    if (th.derived_suburban_speed_kmh !== null) rows.push(["threshold", "derived_suburban_speed_kmh", "", th.derived_suburban_speed_kmh]);
+    Object.entries(th.max_daily_budget_vnd).forEach(([k, v]) => {
+        if (v !== null) rows.push(["threshold", "max_daily_budget_vnd", k, v]);
+    });
 
     Object.entries(data.weights.itinerary_100).forEach(([k, v]) => rows.push(["weight_itinerary", k, "", v]));
-    Object.entries(data.weights.swap_effectiveness_100).forEach(([k, v]) => rows.push(["weight_swap", k, "", v]));
+    Object.entries(data.weights.swap_effectiveness_100).forEach(([k, v]) => {
+        if (v !== null) rows.push(["weight_swap", k, "", v]);
+    });
 
     data.poi_duration_calibration.forEach(p => {
         rows.push(["poi_calibration", p.location_id, "duration_minutes", p.expert_duration_minutes]);
@@ -4519,16 +4643,9 @@ function downloadCSV() {
     showToast("Đã tải file CSV");
 }
 
-function copyJSON() {
-    const data = collectSurveyResponse();
-    if (!validateData(data)) return;
-    navigator.clipboard.writeText(JSON.stringify(data, null, 2))
-        .then(() => showToast("Đã sao chép kết quả"))
-        .catch(() => showToast("Không thể sao chép tự động, hãy tải file JSON."));
-}
-
 function fillDemoData() {
     applyDataToForm({
+        survey_meta: { survey_mode: currentMode },
         expert_profile: {
             name: "Nguyễn Hoàng (Giám đốc - Mẫu thử)",
             role: "director_founder",
@@ -4599,6 +4716,7 @@ function fillDemoData() {
             }
         ]
     });
+    applySurveyMode();
     updateWeightPills();
     onStateChange();
     if (currentStep === 5) validateData(collectSurveyResponse());
@@ -4620,6 +4738,7 @@ try {
     if (saved) applyDataToForm(JSON.parse(saved));
 } catch (e) {}
 
+applySurveyMode();
 updateWeightPills();
 onStateChange();
 </script>

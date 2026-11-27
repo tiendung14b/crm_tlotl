@@ -39,8 +39,9 @@ export async function POST(req: Request) {
     }
 
     const itSum = Number(payload?.weights?.itinerary_100?.sum);
-    const swSum = Number(payload?.weights?.swap_effectiveness_100?.sum);
-    if (itSum !== 100 || swSum !== 100) {
+    const swSumRaw = payload?.weights?.swap_effectiveness_100?.sum;
+    const swSumValid = swSumRaw === null || swSumRaw === undefined || Number(swSumRaw) === 100;
+    if (itSum !== 100 || !swSumValid) {
       return NextResponse.json(
         { error: "Tổng điểm phân bổ ưu tiên phải bằng đúng 100 cho mỗi nhóm." },
         { status: 400 }
@@ -141,6 +142,7 @@ export async function GET(req: Request) {
       return {
         id: String(row.id),
         survey_version: String(row.survey_version || "2.0"),
+        survey_mode: String(parsedPayload?.survey_meta?.survey_mode || "free"),
         respondent_name: row.respondent_name ? String(row.respondent_name) : null,
         respondent_role: String(row.respondent_role || ""),
         years_experience: String(row.years_experience || ""),
@@ -176,19 +178,27 @@ export async function GET(req: Request) {
           item.regions.join("|"),
         ];
         Object.entries(p.rules_classification || {}).forEach(([k, v]) => {
-          csvRows.push([...base, "rule", k, "classification", String(v ?? "")]);
+          if (v !== null && v !== undefined) {
+            csvRows.push([...base, "rule", k, "classification", String(v)]);
+          }
         });
         const th = p.quantitative_thresholds || {};
         csvRows.push([...base, "threshold", "standard_start_time", "", String(th.standard_start_time ?? "")]);
         csvRows.push([...base, "threshold", "nearby_restaurant_radius_km", "", String(th.nearby_restaurant_radius_km ?? "")]);
         csvRows.push([...base, "threshold", "far_attraction_threshold_km", "", String(th.far_attraction_threshold_km ?? "")]);
         csvRows.push([...base, "threshold", "transit_5km_urban_minutes", "", String(th.transit_5km_urban_minutes ?? "")]);
-        csvRows.push([...base, "threshold", "transit_15km_suburban_minutes", "", String(th.transit_15km_suburban_minutes ?? "")]);
+        if (th.transit_15km_suburban_minutes != null) {
+          csvRows.push([...base, "threshold", "transit_15km_suburban_minutes", "", String(th.transit_15km_suburban_minutes)]);
+        }
         Object.entries(p.weights?.itinerary_100 || {}).forEach(([k, v]) => {
-          csvRows.push([...base, "weight_itinerary", k, "", String(v ?? "")]);
+          if (v !== null && v !== undefined) {
+            csvRows.push([...base, "weight_itinerary", k, "", String(v)]);
+          }
         });
         Object.entries(p.weights?.swap_effectiveness_100 || {}).forEach(([k, v]) => {
-          csvRows.push([...base, "weight_swap", k, "", String(v ?? "")]);
+          if (v !== null && v !== undefined) {
+            csvRows.push([...base, "weight_swap", k, "", String(v)]);
+          }
         });
         (p.poi_duration_calibration || []).forEach((poi: any) => {
           csvRows.push([...base, "poi_calibration", String(poi.location_id), "duration_minutes", String(poi.expert_duration_minutes ?? "")]);
@@ -214,12 +224,14 @@ export async function GET(req: Request) {
 
     // Aggregate summary statistics
     const byRole: Record<string, number> = {};
+    const byMode: Record<string, number> = {};
     const weightAcc = { w_match: 0, w_route: 0, w_time: 0, w_budget: 0, w_diversity: 0 };
     const ruleStats: Record<string, { hard: number; soft: number; optional: number }> = {};
     const caseAcc: Record<string, { sum: number; count: number }> = {};
 
     for (const item of items) {
       byRole[item.respondent_role] = (byRole[item.respondent_role] || 0) + 1;
+      byMode[item.survey_mode] = (byMode[item.survey_mode] || 0) + 1;
       const p = item.payload || {};
       const w = p.weights?.itinerary_100 || {};
       weightAcc.w_match += Number(w.w_match || 0);
@@ -266,6 +278,7 @@ export async function GET(req: Request) {
       stats: {
         total_responses: total,
         by_role: byRole,
+        by_mode: byMode,
         avg_weights: avgWeights,
         rule_stats: ruleStats,
         case_avg_scores: caseAvgScores,
