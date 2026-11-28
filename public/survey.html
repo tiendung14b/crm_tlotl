@@ -4341,7 +4341,7 @@ function collectSurveyResponse() {
                 : { budget: null, moderate: null }
         },
         weights: {
-            itinerary_100: { w_match, w_route, w_time, w_budget, w_diversity: wDiv, sum: wMatch + wRoute + wTime + wBudget + wDiv },
+            itinerary_100: { w_match: wMatch, w_route: wRoute, w_time: wTime, w_budget: wBudget, w_diversity: wDiv, sum: wMatch + wRoute + wTime + wBudget + wDiv },
             swap_effectiveness_100: cfg.showSwapWeights
                 ? { swap_theme: swTheme, swap_proximity: swProx, swap_budget_time: swBT, sum: (swTheme || 0) + (swProx || 0) + (swBT || 0) }
                 : { swap_theme: null, swap_proximity: null, swap_budget_time: null, sum: null }

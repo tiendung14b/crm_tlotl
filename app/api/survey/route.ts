@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { ensureSurveyTable } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { computeSurveyAnalytics } from "@/lib/survey-analytics";
 
 const MAX_PAYLOAD_BYTES = 250 * 1024;
 
@@ -223,9 +224,13 @@ export async function GET(req: Request) {
     }
 
     // Aggregate summary statistics
+    const toFiniteNum = (v: unknown): number | null =>
+      typeof v === "number" && Number.isFinite(v) ? v : null;
+
     const byRole: Record<string, number> = {};
     const byMode: Record<string, number> = {};
     const weightAcc = { w_match: 0, w_route: 0, w_time: 0, w_budget: 0, w_diversity: 0 };
+    const weightCounts = { w_match: 0, w_route: 0, w_time: 0, w_budget: 0, w_diversity: 0 };
     const ruleStats: Record<string, { hard: number; soft: number; optional: number }> = {};
     const caseAcc: Record<string, { sum: number; count: number }> = {};
 
@@ -234,11 +239,13 @@ export async function GET(req: Request) {
       byMode[item.survey_mode] = (byMode[item.survey_mode] || 0) + 1;
       const p = item.payload || {};
       const w = p.weights?.itinerary_100 || {};
-      weightAcc.w_match += Number(w.w_match || 0);
-      weightAcc.w_route += Number(w.w_route || 0);
-      weightAcc.w_time += Number(w.w_time || 0);
-      weightAcc.w_budget += Number(w.w_budget || 0);
-      weightAcc.w_diversity += Number(w.w_diversity || 0);
+      for (const k of ["w_match", "w_route", "w_time", "w_budget", "w_diversity"] as const) {
+        const val = toFiniteNum(w[k]);
+        if (val !== null) {
+          weightAcc[k] += val;
+          weightCounts[k]++;
+        }
+      }
 
       for (const [rid, val] of Object.entries(p.rules_classification || {})) {
         if (!ruleStats[rid]) ruleStats[rid] = { hard: 0, soft: 0, optional: 0 };
@@ -258,20 +265,20 @@ export async function GET(req: Request) {
     }
 
     const total = items.length;
-    const avgWeights = total > 0
-      ? {
-          w_match: Math.round((weightAcc.w_match / total) * 10) / 10,
-          w_route: Math.round((weightAcc.w_route / total) * 10) / 10,
-          w_time: Math.round((weightAcc.w_time / total) * 10) / 10,
-          w_budget: Math.round((weightAcc.w_budget / total) * 10) / 10,
-          w_diversity: Math.round((weightAcc.w_diversity / total) * 10) / 10,
-        }
-      : weightAcc;
+    const avgWeights = {
+      w_match: weightCounts.w_match > 0 ? Math.round((weightAcc.w_match / weightCounts.w_match) * 10) / 10 : 0,
+      w_route: weightCounts.w_route > 0 ? Math.round((weightAcc.w_route / weightCounts.w_route) * 10) / 10 : 0,
+      w_time: weightCounts.w_time > 0 ? Math.round((weightAcc.w_time / weightCounts.w_time) * 10) / 10 : 0,
+      w_budget: weightCounts.w_budget > 0 ? Math.round((weightAcc.w_budget / weightCounts.w_budget) * 10) / 10 : 0,
+      w_diversity: weightCounts.w_diversity > 0 ? Math.round((weightAcc.w_diversity / weightCounts.w_diversity) * 10) / 10 : 0,
+    };
 
     const caseAvgScores: Record<string, number> = {};
     for (const [cid, acc] of Object.entries(caseAcc)) {
       caseAvgScores[cid] = Math.round((acc.sum / acc.count) * 100) / 100;
     }
+
+    const analytics = computeSurveyAnalytics(items);
 
     return NextResponse.json({
       success: true,
@@ -283,6 +290,7 @@ export async function GET(req: Request) {
         rule_stats: ruleStats,
         case_avg_scores: caseAvgScores,
       },
+      analytics,
       data: items,
     });
   } catch (error: any) {

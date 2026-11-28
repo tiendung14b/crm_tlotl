@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { Header } from "@/components/Header";
 import { useAuth } from "@/components/auth/AuthContext";
+import { SurveyResultsDashboard } from "@/components/SurveyResultsDashboard";
+import { SurveyAnalytics } from "@/lib/survey-analytics";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -87,6 +89,8 @@ export default function AdminSurveysPage() {
   const { user } = useAuth();
   const [items, setItems] = useState<SurveyItem[]>([]);
   const [stats, setStats] = useState<SurveyStats | null>(null);
+  const [analytics, setAnalytics] = useState<SurveyAnalytics | null>(null);
+  const [activeTab, setActiveTab] = useState<"analytics" | "responses">("analytics");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -106,6 +110,7 @@ export default function AdminSurveysPage() {
       }
       setItems(json.data || []);
       setStats(json.stats || null);
+      setAnalytics(json.analytics || null);
     } catch (err: any) {
       setError(err?.message || "Lỗi kết nối máy chủ");
     } finally {
@@ -185,6 +190,15 @@ export default function AdminSurveysPage() {
               {copiedLink ? <Check className="h-4 w-4 mr-1.5 text-emerald-600" /> : <Copy className="h-4 w-4 mr-1.5" />}
               {copiedLink ? "Đã sao chép link" : "Copy link gửi chuyên gia"}
             </Button>
+            <a
+              href="/survey/results"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <BarChart3 className="h-4 w-4 mr-1.5" />
+              Trang kết quả công khai
+            </a>
             <a
               href="/survey"
               target="_blank"
@@ -271,8 +285,42 @@ export default function AdminSurveysPage() {
           </div>
         </div>
 
-        {/* Responses Table */}
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        {/* View Switcher Tabs */}
+        <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab("analytics")}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === "analytics"
+                ? "bg-blue-600 text-white"
+                : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            }`}
+          >
+            Phân tích kết quả ({analytics?.total_responses ?? items.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("responses")}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === "responses"
+                ? "bg-blue-600 text-white"
+                : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            }`}
+          >
+            Danh sách phiếu chi tiết ({items.length})
+          </button>
+        </div>
+
+        {activeTab === "analytics" ? (
+          loading && !analytics ? (
+            <div className="p-8 flex items-center justify-center text-zinc-500 text-sm gap-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl">
+              <Loader2 className="h-4 w-4 animate-spin" /> Đang tổng hợp số liệu...
+            </div>
+          ) : (
+            <SurveyResultsDashboard analytics={analytics} />
+          )
+        ) : (
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden">
           <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
             <h3 className="font-semibold text-sm">Danh sách phiếu khảo sát ({items.length})</h3>
           </div>
@@ -357,7 +405,8 @@ export default function AdminSurveysPage() {
               </table>
             </div>
           )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Detail Dialog */}
