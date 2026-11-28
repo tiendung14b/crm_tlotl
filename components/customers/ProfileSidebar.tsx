@@ -1,134 +1,249 @@
 "use client";
 
-import { Building2, MapPin, Globe, Clock, Phone, Mail, FileText, Calendar, MoreHorizontal, MessageSquare, Link as LinkIcon, Plus } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-
+import React from "react";
+import {
+  Phone,
+  Mail,
+  MapPin,
+  Pencil,
+  Trash2,
+  MessageCircle,
+  StickyNote,
+  Calendar,
+  Sparkles,
+  UserCheck,
+} from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { CustomerRecord } from "@/lib/db";
+import {
+  CUSTOMER_STATUS_MAP,
+  formatDateVi,
+  formatRelativeInteraction,
+} from "@/lib/sales-constants";
 
 interface ProfileSidebarProps {
+  customer: CustomerRecord;
+  onEdit: () => void;
+  onDelete: () => void;
   onOpenEmail: () => void;
+  onQuickLogType: (type: "note" | "call" | "zalo") => void;
 }
 
-export function ProfileSidebar({ onOpenEmail }: ProfileSidebarProps) {
+export function ProfileSidebar({
+  customer,
+  onEdit,
+  onDelete,
+  onOpenEmail,
+  onQuickLogType,
+}: ProfileSidebarProps) {
+  const statusMeta =
+    CUSTOMER_STATUS_MAP[customer.status] || CUSTOMER_STATUS_MAP.new;
+  const tags = (customer.travel_preferences || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   return (
-    <div className="w-full md:w-[320px] shrink-0 bg-white dark:bg-zinc-950 border-r dark:border-zinc-800 flex flex-col h-full overflow-y-auto">
-      {/* Top Profile Header */}
-      <div className="p-6 border-b dark:border-zinc-800 flex flex-col items-center text-center relative">
-        <Badge variant="outline" className="absolute top-4 right-4 bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800">
-          Active
-        </Badge>
-        <Avatar className="h-20 w-20 mb-4 border-2 border-zinc-100 dark:border-zinc-800">
-          <AvatarImage src="https://i.pravatar.cc/150?u=a" />
-          <AvatarFallback className="text-xl bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">TC</AvatarFallback>
-        </Avatar>
-        <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight mb-1">TechCorp Solutions</h2>
-        <div className="text-sm text-zinc-500 flex items-center gap-1">
-          <Building2 className="h-3.5 w-3.5" /> B2B Enterprise
-        </div>
-        
-        {/* Quick Actions (Round Buttons) */}
-        <div className="flex items-center justify-center gap-3 mt-6 w-full">
-          <div className="flex flex-col items-center gap-1 group cursor-pointer" onClick={onOpenEmail}>
-            <div className="h-10 w-10 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:bg-blue-100 transition-colors">
-              <Mail className="h-4 w-4" />
-            </div>
-            <span className="text-[10px] font-medium text-zinc-500">Email</span>
+    <Card className="p-5 space-y-5 bg-white dark:bg-zinc-900 border-zinc-200/80 dark:border-zinc-800">
+      {/* Avatar & Name */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="size-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-lg flex items-center justify-center shrink-0">
+            {customer.full_name.slice(0, 1).toUpperCase()}
           </div>
-          <div className="flex flex-col items-center gap-1 group cursor-pointer">
-            <div className="h-10 w-10 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-100 transition-colors">
-              <Phone className="h-4 w-4" />
+          <div className="min-w-0">
+            <div className="text-[11px] font-mono text-zinc-400">
+              {customer.code} · Khách hàng B2C
             </div>
-            <span className="text-[10px] font-medium text-zinc-500">Call</span>
-          </div>
-          <div className="flex flex-col items-center gap-1 group cursor-pointer">
-            <div className="h-10 w-10 rounded-full bg-purple-50 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 group-hover:bg-purple-100 transition-colors">
-              <Calendar className="h-4 w-4" />
-            </div>
-            <span className="text-[10px] font-medium text-zinc-500">Meet</span>
-          </div>
-          <div className="flex flex-col items-center gap-1 group cursor-pointer">
-            <div className="h-10 w-10 rounded-full bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center text-amber-600 dark:text-amber-400 group-hover:bg-amber-100 transition-colors">
-              <FileText className="h-4 w-4" />
-            </div>
-            <span className="text-[10px] font-medium text-zinc-500">Note</span>
+            <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50 truncate">
+              {customer.full_name}
+            </h2>
+            <Badge
+              variant="outline"
+              className={`mt-1 text-[11px] font-medium ${statusMeta.badgeClass}`}
+            >
+              <span
+                className={`size-1.5 rounded-full mr-1.5 ${statusMeta.dotClass}`}
+              />
+              {statusMeta.label}
+            </Badge>
           </div>
         </div>
       </div>
 
-      {/* Details List */}
-      <div className="p-6 border-b dark:border-zinc-800 space-y-4">
-        <h3 className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">Thông tin công ty</h3>
-        
-        <div className="flex items-start gap-3">
-          <MapPin className="h-4 w-4 text-zinc-400 mt-0.5" />
-          <div>
-            <div className="text-sm font-medium dark:text-zinc-200">Keangnam Landmark 72</div>
-            <div className="text-xs text-zinc-500">Hà Nội, Việt Nam</div>
-          </div>
+      {/* Quick Interaction Buttons */}
+      <div className="grid grid-cols-4 gap-2 pt-1">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="flex-col h-auto py-2 gap-1 text-[11px]"
+          onClick={() => onQuickLogType("note")}
+        >
+          <StickyNote className="size-3.5 text-amber-500" />
+          Ghi chú
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="flex-col h-auto py-2 gap-1 text-[11px]"
+          onClick={() => onQuickLogType("call")}
+        >
+          <Phone className="size-3.5 text-blue-500" />
+          Gọi điện
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="flex-col h-auto py-2 gap-1 text-[11px]"
+          onClick={() => onQuickLogType("zalo")}
+        >
+          <MessageCircle className="size-3.5 text-sky-500" />
+          Zalo
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="flex-col h-auto py-2 gap-1 text-[11px]"
+          onClick={onOpenEmail}
+        >
+          <Mail className="size-3.5 text-emerald-500" />
+          Email
+        </Button>
+      </div>
+
+      {/* Contact Info */}
+      <div className="space-y-3 pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+          Thông tin liên hệ
+        </h3>
+
+        <div className="flex items-center gap-2.5 text-zinc-700 dark:text-zinc-300">
+          <Phone className="size-3.5 text-zinc-400 shrink-0" />
+          <span className="font-medium">{customer.phone}</span>
         </div>
-        
-        <div className="flex items-center gap-3">
-          <Globe className="h-4 w-4 text-zinc-400" />
-          <a href="#" className="text-sm text-blue-600 dark:text-blue-400 hover:underline">techcorp.solutions.vn</a>
+
+        <div className="flex items-center gap-2.5 text-zinc-700 dark:text-zinc-300">
+          <Mail className="size-3.5 text-zinc-400 shrink-0" />
+          <span className="truncate">{customer.email || "Chưa có email"}</span>
         </div>
-        
-        <div className="flex items-center gap-3">
-          <LinkIcon className="h-4 w-4 text-zinc-400" />
-          <a href="#" className="text-sm text-blue-600 dark:text-blue-400 hover:underline">linkedin.com/company/techcorp</a>
+
+        <div className="flex items-start gap-2.5 text-zinc-700 dark:text-zinc-300">
+          <MapPin className="size-3.5 text-zinc-400 shrink-0 mt-0.5" />
+          <span>
+            {[customer.address, customer.city].filter(Boolean).join(", ") ||
+              "Chưa cập nhật địa chỉ"}
+          </span>
         </div>
-        
-        <div className="flex items-center gap-3">
-          <Clock className="h-4 w-4 text-zinc-400" />
-          <div className="text-sm dark:text-zinc-300">08:00 AM (ICT)</div>
+
+        <div className="flex items-center gap-2.5 text-zinc-700 dark:text-zinc-300">
+          <Calendar className="size-3.5 text-zinc-400 shrink-0" />
+          <span>
+            Tương tác gần nhất:{" "}
+            <strong>{formatRelativeInteraction(customer.last_interaction_at)}</strong>
+          </span>
         </div>
       </div>
 
-      {/* Contacts List (B2B Specific) */}
-      <div className="p-6">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Người liên hệ (3)</h3>
-          <Button variant="ghost" size="icon" className="h-5 w-5 text-zinc-400"><Plus className="h-3 w-3" /></Button>
+      {/* Travel Preferences */}
+      <div className="space-y-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+          <Sparkles className="size-3 text-amber-500" />
+          Sở thích du lịch
+        </h3>
+        {tags.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {tags.map((tag) => (
+              <span
+                key={tag}
+                className="text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-zinc-400">Chưa ghi nhận sở thích</p>
+        )}
+      </div>
+
+      {/* Owner & Source */}
+      <div className="space-y-2.5 pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs">
+        <div className="flex items-center justify-between">
+          <span className="text-zinc-500 flex items-center gap-1.5">
+            <UserCheck className="size-3.5" />
+            Phụ trách
+          </span>
+          {customer.owner_name ? (
+            <div className="flex items-center gap-1.5 font-medium text-zinc-800 dark:text-zinc-200">
+              <Avatar className="size-5">
+                <AvatarImage src={customer.owner_avatar || undefined} />
+                <AvatarFallback className="text-[10px]">
+                  {customer.owner_name.slice(0, 1)}
+                </AvatarFallback>
+              </Avatar>
+              <span>{customer.owner_name}</span>
+            </div>
+          ) : (
+            <span className="text-zinc-400">Chưa gán</span>
+          )}
         </div>
-        
-        <div className="space-y-3">
-          {/* Contact 1 */}
-          <div className="p-3 border dark:border-zinc-800 rounded-lg hover:border-blue-300 dark:hover:border-blue-700 transition-colors cursor-pointer group bg-zinc-50/50 dark:bg-zinc-900/30">
-            <div className="flex items-center gap-3 mb-2">
-              <Avatar className="h-8 w-8">
-                <AvatarImage src="https://i.pravatar.cc/150?u=a" />
-                <AvatarFallback>AL</AvatarFallback>
-              </Avatar>
-              <div>
-                <div className="font-medium text-sm text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-blue-400">Alice Smith</div>
-                <div className="text-xs text-zinc-500">Giám đốc CNTT (Key Decision Maker)</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-zinc-500 mt-2">
-              <Phone className="h-3 w-3" /> 0901 234 567
-            </div>
-            <div className="flex items-center gap-2 text-xs text-zinc-500 mt-1">
-              <Mail className="h-3 w-3" /> alice.s@techcorp.com
-            </div>
-          </div>
-          
-          {/* Contact 2 */}
-          <div className="p-3 border dark:border-zinc-800 rounded-lg hover:border-blue-300 dark:hover:border-blue-700 transition-colors cursor-pointer group bg-zinc-50/50 dark:bg-zinc-900/30">
-            <div className="flex items-center gap-3 mb-2">
-              <Avatar className="h-8 w-8">
-                <AvatarFallback className="bg-amber-100 text-amber-700">MR</AvatarFallback>
-              </Avatar>
-              <div>
-                <div className="font-medium text-sm text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-blue-400">Mike Ross</div>
-                <div className="text-xs text-zinc-500">Trưởng phòng Mua hàng</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-zinc-500 mt-2">
-              <Mail className="h-3 w-3" /> mike.procurement@techcorp.com
-            </div>
-          </div>
+
+        <div className="flex items-center justify-between">
+          <span className="text-zinc-500">Nguồn khách</span>
+          <span className="font-medium text-zinc-800 dark:text-zinc-200">
+            {customer.source}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <span className="text-zinc-500">Ngày tạo</span>
+          <span className="text-zinc-600 dark:text-zinc-400">
+            {formatDateVi(customer.created_at)}
+          </span>
         </div>
       </div>
-    </div>
+
+      {/* Notes */}
+      {customer.notes && (
+        <div className="space-y-1.5 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            Ghi chú chung
+          </h3>
+          <p className="text-xs text-zinc-600 dark:text-zinc-300 whitespace-pre-line leading-relaxed bg-zinc-50 dark:bg-zinc-950/50 p-3 rounded-lg border border-zinc-100 dark:border-zinc-800">
+            {customer.notes}
+          </p>
+        </div>
+      )}
+
+      {/* Footer Actions */}
+      <div className="flex items-center gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="flex-1"
+          onClick={onEdit}
+        >
+          <Pencil className="size-3.5 mr-1.5" />
+          Chỉnh sửa
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200 dark:border-rose-900"
+          onClick={onDelete}
+        >
+          <Trash2 className="size-3.5" />
+        </Button>
+      </div>
+    </Card>
   );
 }

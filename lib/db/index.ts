@@ -107,3 +107,86 @@ export interface SurveyResponseRecord {
   created_at: string;
 }
 
+export interface SalesOwner {
+  id: string;
+  name: string;
+  avatar: string | null;
+  role: string;
+}
+
+export interface CustomerRecord {
+  id: string;
+  code: string;
+  full_name: string;
+  phone: string;
+  email: string | null;
+  city: string | null;
+  address: string | null;
+  source: string;
+  status: "new" | "consulting" | "booked" | "vip" | "inactive";
+  travel_preferences: string;
+  notes: string;
+  owner_id: string | null;
+  last_interaction_at: string;
+  created_at: string;
+  updated_at: string;
+  owner_name?: string | null;
+  owner_avatar?: string | null;
+  deals_count?: number;
+  open_deals_count?: number;
+  total_won_value?: number;
+  total_pipeline_value?: number;
+}
+
+export interface DealRecord {
+  id: string;
+  code: string;
+  title: string;
+  customer_id: string | null;
+  stage: "new" | "consulting" | "quoted" | "negotiating" | "won" | "lost";
+  probability: number;
+  value_vnd: number;
+  destination: string;
+  travel_date: string | null;
+  pax_count: number;
+  expected_close_date: string | null;
+  owner_id: string | null;
+  notes: string;
+  lost_reason: string;
+  order_index: number;
+  last_interaction_at: string;
+  created_at: string;
+  updated_at: string;
+  customer_name?: string | null;
+  customer_phone?: string | null;
+  customer_email?: string | null;
+  customer_code?: string | null;
+  owner_name?: string | null;
+  owner_avatar?: string | null;
+}
+
+export interface SalesActivityRecord {
+  id: string;
+  customer_id: string | null;
+  deal_id: string | null;
+  user_id: string | null;
+  activity_type: "note" | "call" | "zalo" | "email" | "meeting" | "stage_change";
+  title: string;
+  content: string;
+  created_at: string;
+  user_name?: string | null;
+  user_avatar?: string | null;
+  deal_title?: string | null;
+  deal_code?: string | null;
+}
+
+export interface DealTaskRecord {
+  id: string;
+  deal_id: string;
+  title: string;
+  due_date: string | null;
+  completed: number;
+  created_at: string;
+}
+
+

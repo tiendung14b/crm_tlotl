@@ -1,103 +1,142 @@
 "use client";
 
-import { useState } from "react";
-import { X, Minus, Maximize2, Paperclip, Sparkles, Send, Type, Link, List } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { X, Send, Loader2, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { CustomerRecord } from "@/lib/db";
 
 interface FloatingEmailComposerProps {
-  isOpen: boolean;
+  open: boolean;
   onClose: () => void;
-  customerName: string;
-  customerEmail: string;
+  customer: CustomerRecord;
+  onSent: () => void;
 }
 
-export function FloatingEmailComposer({ isOpen, onClose, customerName, customerEmail }: FloatingEmailComposerProps) {
-  const [isMinimized, setIsMinimized] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
+export function FloatingEmailComposer({
+  open,
+  onClose,
+  customer,
+  onSent,
+}: FloatingEmailComposerProps) {
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!open) return;
+    setError("");
+    setSubject(`Komoberi Travel - Gửi lịch trình & báo giá cho ${customer.full_name}`);
+    setBody(
+      `Chào anh/chị ${customer.full_name},\n\nKomoberi Travel xin gửi thông tin tư vấn lịch trình du lịch phù hợp theo nhu cầu của anh/chị.\n\nTrân trọng,`
+    );
+  }, [open, customer.full_name]);
+
+  if (!open) return null;
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!subject.trim() || !body.trim()) {
+      setError("Vui lòng nhập tiêu đề và nội dung email.");
+      return;
+    }
+
+    try {
+      setSending(true);
+      setError("");
+
+      const res = await fetch(`/api/customers/${customer.id}/activities`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          activity_type: "email",
+          title: `Email: ${subject.trim()}`,
+          content: `Tới: ${customer.email || customer.phone}\n\n${body.trim()}`,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Không thể ghi nhận email.");
+        return;
+      }
+
+      onSent();
+      onClose();
+    } catch (err) {
+      console.error(err);
+      setError("Lỗi kết nối máy chủ.");
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
-    <div 
-      className={`fixed z-50 bottom-0 right-4 md:right-10 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-t-xl shadow-2xl transition-all duration-300 ease-in-out flex flex-col ${
-        isMinimized ? "w-[300px] h-[48px]" : 
-        isExpanded ? "w-[90vw] md:w-[80vw] lg:w-[60vw] h-[80vh]" : 
-        "w-[450px] h-[550px]"
-      }`}
-    >
-      {/* Header */}
-      <div 
-        className="flex justify-between items-center px-4 py-3 border-b dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 rounded-t-xl cursor-pointer"
-        onClick={() => setIsMinimized(!isMinimized)}
-      >
-        <div className="font-semibold text-sm text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-          Gửi Email: <span className="font-normal text-zinc-500">{customerName}</span>
+    <div className="fixed bottom-4 right-4 z-[180] w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-3 bg-zinc-900 text-white">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <Mail className="size-4 text-emerald-400" />
+          <span>Ghi nhận Email tư vấn</span>
         </div>
-        <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
-          <Button variant="ghost" size="icon" className="h-6 w-6 text-zinc-500" onClick={() => setIsMinimized(!isMinimized)}>
-            <Minus className="h-3 w-3" />
-          </Button>
-          {!isMinimized && (
-            <Button variant="ghost" size="icon" className="h-6 w-6 text-zinc-500" onClick={() => setIsExpanded(!isExpanded)}>
-              <Maximize2 className="h-3 w-3" />
-            </Button>
-          )}
-          <Button variant="ghost" size="icon" className="h-6 w-6 text-zinc-500 hover:text-red-500" onClick={onClose}>
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
+        <button
+          type="button"
+          onClick={() => !sending && onClose()}
+          className="text-zinc-400 hover:text-white"
+        >
+          <X className="size-4" />
+        </button>
       </div>
 
-      {/* Body */}
-      {!isMinimized && (
-        <div className="flex flex-col flex-1 overflow-hidden">
-          <div className="border-b dark:border-zinc-800 px-4 py-2 flex items-center gap-2 text-sm">
-            <span className="text-zinc-500 w-8">To:</span>
-            <div className="bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 px-2 py-0.5 rounded text-xs font-medium border border-blue-200 dark:border-blue-800">
-              {customerEmail}
-            </div>
-          </div>
-          
-          <div className="border-b dark:border-zinc-800 px-4 py-2 flex items-center gap-2 text-sm">
-            <span className="text-zinc-500 w-8">Sub:</span>
-            <Input 
-              className="border-0 focus-visible:ring-0 px-0 h-7 text-sm font-semibold dark:bg-zinc-950 dark:text-zinc-100" 
-              placeholder="Subject..."
-              defaultValue="Inquiry about Komoberi CRM Services"
-            />
-          </div>
-
-          <div className="flex-1 p-4 overflow-y-auto">
-            <Textarea 
-              className="min-h-full border-0 focus-visible:ring-0 p-0 resize-none text-sm leading-relaxed dark:bg-zinc-950 dark:text-zinc-100"
-              placeholder="Write your email here..."
-              defaultValue={`Hi ${customerName.split(' ')[0]},\n\nI hope this email finds you well.\n\nFollowing up on our previous conversation regarding the CRM implementation for your team. I have attached the updated proposal for your review.\n\nPlease let me know if you have any questions.\n\nBest regards,\nAlice S.\nSenior Account Executive\nKomoberi CRM`}
-            />
-          </div>
-
-          {/* Toolbar & Footer */}
-          <div className="mt-auto bg-zinc-50 dark:bg-zinc-900 border-t dark:border-zinc-800 p-3 flex flex-col gap-3">
-            <div className="flex items-center gap-1 text-zinc-500 border-b dark:border-zinc-800 pb-2">
-              <Button variant="ghost" size="icon" className="h-7 w-7"><Type className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7"><Link className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7"><List className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7"><Paperclip className="h-4 w-4" /></Button>
-              <div className="flex-1"></div>
-              <Button variant="ghost" size="sm" className="h-7 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-900/30">
-                <Sparkles className="h-3 w-3 mr-1" /> AI Assistant
-              </Button>
-            </div>
-            <div className="flex justify-between items-center">
-              <Button variant="ghost" size="sm" className="text-zinc-500" onClick={onClose}>Discard</Button>
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm" onClick={onClose}>
-                <Send className="h-4 w-4 mr-2" /> Send
-              </Button>
-            </div>
-          </div>
+      <form onSubmit={handleSend} className="p-4 space-y-3">
+        <div className="text-xs text-zinc-500">
+          Người nhận:{" "}
+          <strong className="text-zinc-800 dark:text-zinc-200">
+            {customer.full_name} ({customer.email || "Chưa có email"})
+          </strong>
         </div>
-      )}
+
+        <div className="space-y-1">
+          <Label className="text-xs">Tiêu đề</Label>
+          <Input
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            required
+          />
+        </div>
+
+        <div className="space-y-1">
+          <Label className="text-xs">Nội dung</Label>
+          <Textarea
+            rows={5}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            required
+          />
+        </div>
+
+        {error && <p className="text-xs text-rose-500">{error}</p>}
+
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            Đóng
+          </Button>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={sending}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+          >
+            {sending ? (
+              <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+            ) : (
+              <Send className="size-3.5 mr-1.5" />
+            )}
+            Lưu lịch sử Email
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }
