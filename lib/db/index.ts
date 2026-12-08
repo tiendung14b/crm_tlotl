@@ -32,9 +32,11 @@ export interface Task {
   type: "task" | "bug" | "story" | "epic";
   assignee_id: string | null;
   reporter_id: string | null;
+  customer_id?: string | null;
   due_date: string | null;
   estimated_hours: number;
   order_index: number;
+  images?: string[];
   created_at: string;
   updated_at: string;
   assignee_name?: string | null;
@@ -42,6 +44,10 @@ export interface Task {
   assignee_role?: string | null;
   reporter_name?: string | null;
   reporter_avatar?: string | null;
+  customer_code?: string | null;
+  customer_name?: string | null;
+  customer_type?: "b2c" | "b2b" | null;
+  company_name?: string | null;
 }
 
 export interface TaskComment {
@@ -114,10 +120,34 @@ export interface SalesOwner {
   role: string;
 }
 
+export interface CustomerDocumentLink {
+  id: string;
+  label: string;
+  category: string;
+  url: string;
+  note?: string;
+  created_at?: string;
+}
+
+export interface CustomerCustomField {
+  id: string;
+  key: string;
+  value: string;
+  type: "text" | "url" | "date";
+}
+
 export interface CustomerRecord {
   id: string;
   code: string;
+  customer_type: "b2c" | "b2b";
   full_name: string;
+  company_name: string | null;
+  representative_name: string | null;
+  representative_title: string | null;
+  tax_code: string | null;
+  industry: string | null;
+  company_size: string | null;
+  website: string | null;
   phone: string;
   email: string | null;
   city: string | null;
@@ -126,6 +156,10 @@ export interface CustomerRecord {
   status: "new" | "consulting" | "booked" | "vip" | "inactive";
   travel_preferences: string;
   notes: string;
+  documents: CustomerDocumentLink[];
+  custom_fields: CustomerCustomField[];
+  documents_json?: string;
+  custom_fields_json?: string;
   owner_id: string | null;
   last_interaction_at: string;
   created_at: string;
@@ -136,6 +170,60 @@ export interface CustomerRecord {
   open_deals_count?: number;
   total_won_value?: number;
   total_pipeline_value?: number;
+  meetings_count?: number;
+  open_complaints_count?: number;
+  open_tasks_count?: number;
+}
+
+export interface CustomerMeetingRecord {
+  id: string;
+  customer_id: string;
+  deal_id: string | null;
+  title: string;
+  meeting_type: "online" | "offline" | "phone";
+  scheduled_at: string;
+  duration_minutes: number;
+  location: string | null;
+  meeting_url: string | null;
+  attendees: string | null;
+  agenda: string | null;
+  summary: string | null;
+  next_steps: string | null;
+  status: "scheduled" | "completed" | "cancelled" | "rescheduled";
+  owner_id: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  owner_name?: string | null;
+  owner_avatar?: string | null;
+  deal_title?: string | null;
+  deal_code?: string | null;
+}
+
+export interface CustomerComplaintRecord {
+  id: string;
+  code: string;
+  customer_id: string;
+  deal_id: string | null;
+  title: string;
+  description: string | null;
+  category: string;
+  severity: "low" | "medium" | "high" | "critical";
+  status: "open" | "investigating" | "waiting_customer" | "resolved" | "closed";
+  assignee_id: string | null;
+  reported_by: string | null;
+  channel: string;
+  due_date: string | null;
+  resolution: string | null;
+  evidence_urls: CustomerDocumentLink[];
+  resolved_at: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  assignee_name?: string | null;
+  assignee_avatar?: string | null;
+  deal_title?: string | null;
+  deal_code?: string | null;
 }
 
 export interface DealRecord {
@@ -161,6 +249,8 @@ export interface DealRecord {
   customer_phone?: string | null;
   customer_email?: string | null;
   customer_code?: string | null;
+  customer_type?: "b2c" | "b2b" | null;
+  company_name?: string | null;
   owner_name?: string | null;
   owner_avatar?: string | null;
 }

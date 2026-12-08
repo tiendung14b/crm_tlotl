@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { ensureSalesTables } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(req: Request) {
   try {
+    await ensureSalesTables();
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status");
     const priority = searchParams.get("priority");
     const type = searchParams.get("type");
     const assigneeId = searchParams.get("assigneeId");
+    const customerId = searchParams.get("customerId");
     const search = searchParams.get("search");
     const pageParam = searchParams.get("page");
     const limitParam = searchParams.get("limit");
@@ -39,6 +42,11 @@ export async function GET(req: Request) {
     if (assigneeId && assigneeId !== "all") {
       whereClause += " AND t.assignee_id = ?";
       filterArgs.push(assigneeId);
+    }
+
+    if (customerId && customerId !== "all") {
+      whereClause += " AND t.customer_id = ?";
+      filterArgs.push(customerId);
     }
 
     if (search && search.trim() !== "") {
@@ -84,6 +92,7 @@ export async function GET(req: Request) {
         t.type,
         t.assignee_id,
         t.reporter_id,
+        t.customer_id,
         t.due_date,
         t.estimated_hours,
         t.order_index,
@@ -94,10 +103,15 @@ export async function GET(req: Request) {
         u.avatar as assignee_avatar,
         u.role as assignee_role,
         r.name as reporter_name,
-        r.avatar as reporter_avatar
+        r.avatar as reporter_avatar,
+        c.code as customer_code,
+        c.full_name as customer_name,
+        c.customer_type as customer_type,
+        c.company_name as company_name
       FROM tasks t
       LEFT JOIN users u ON t.assignee_id = u.id
       LEFT JOIN users r ON t.reporter_id = r.id
+      LEFT JOIN customers c ON t.customer_id = c.id
       ${whereClause}
       ORDER BY t.order_index ASC, t.created_at DESC
     `;
@@ -131,6 +145,7 @@ export async function GET(req: Request) {
         type: String(r.type),
         assignee_id: r.assignee_id ? String(r.assignee_id) : null,
         reporter_id: r.reporter_id ? String(r.reporter_id) : null,
+        customer_id: r.customer_id ? String(r.customer_id) : null,
         due_date: r.due_date ? String(r.due_date) : null,
         estimated_hours: Number(r.estimated_hours || 0),
         order_index: Number(r.order_index || 0),
@@ -142,6 +157,10 @@ export async function GET(req: Request) {
         assignee_role: r.assignee_role ? String(r.assignee_role) : null,
         reporter_name: r.reporter_name ? String(r.reporter_name) : null,
         reporter_avatar: r.reporter_avatar ? String(r.reporter_avatar) : null,
+        customer_code: r.customer_code ? String(r.customer_code) : null,
+        customer_name: r.customer_name ? String(r.customer_name) : null,
+        customer_type: r.customer_type ? String(r.customer_type) : null,
+        company_name: r.company_name ? String(r.company_name) : null,
       };
     });
 
@@ -206,6 +225,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    await ensureSalesTables();
     const currentUser = await getCurrentUser();
     const body = await req.json();
     const {
@@ -215,6 +235,7 @@ export async function POST(req: Request) {
       priority = "medium",
       type = "task",
       assignee_id = null,
+      customer_id = null,
       due_date = null,
       estimated_hours = 0,
       images = [],
@@ -266,15 +287,16 @@ export async function POST(req: Request) {
     const orderIndex = (Number(orderRes.rows[0]?.max_order || 0)) + 1;
 
     const reporterId = currentUser?.id || null;
+    const customerId = customer_id ? String(customer_id).trim() : null;
     const imagesJson = JSON.stringify(images || []);
 
     await db.execute({
       sql: `
         INSERT INTO tasks (
           id, key, title, description, status, priority, type, 
-          assignee_id, reporter_id, due_date, estimated_hours, order_index, images
+          assignee_id, reporter_id, customer_id, due_date, estimated_hours, order_index, images
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
       args: [
         id,
@@ -286,12 +308,36 @@ export async function POST(req: Request) {
         type,
         assignee_id || null,
         reporterId,
+        customerId,
         due_date || null,
         Number(estimated_hours) || 0,
         orderIndex,
         imagesJson,
       ],
     });
+
+    if (customerId) {
+      const nowIso = new Date().toISOString();
+      const actId = `act_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      await db.execute({
+        sql: `
+          INSERT INTO sales_activities (id, customer_id, deal_id, user_id, activity_type, title, content, created_at)
+          VALUES (?, ?, NULL, ?, 'note', ?, ?, ?)
+        `,
+        args: [
+          actId,
+          customerId,
+          reporterId,
+          `Tạo công việc ${nextKey}: ${title.trim()}`,
+          description?.trim() || `Giao task mới gắn với hồ sơ khách hàng.`,
+          nowIso,
+        ],
+      });
+      await db.execute({
+        sql: "UPDATE customers SET last_interaction_at = ?, updated_at = ? WHERE id = ?",
+        args: [nowIso, nowIso, customerId],
+      });
+    }
 
     // Insert task dependencies if provided
     if (Array.isArray(depends_on_task_ids) && depends_on_task_ids.length > 0) {
@@ -315,10 +361,15 @@ export async function POST(req: Request) {
           u.avatar as assignee_avatar,
           u.role as assignee_role,
           r.name as reporter_name,
-          r.avatar as reporter_avatar
+          r.avatar as reporter_avatar,
+          c.code as customer_code,
+          c.full_name as customer_name,
+          c.customer_type as customer_type,
+          c.company_name as company_name
         FROM tasks t
         LEFT JOIN users u ON t.assignee_id = u.id
         LEFT JOIN users r ON t.reporter_id = r.id
+        LEFT JOIN customers c ON t.customer_id = c.id
         WHERE t.id = ?
       `,
       args: [id],
@@ -344,6 +395,7 @@ export async function POST(req: Request) {
       type: String(r.type),
       assignee_id: r.assignee_id ? String(r.assignee_id) : null,
       reporter_id: r.reporter_id ? String(r.reporter_id) : null,
+      customer_id: r.customer_id ? String(r.customer_id) : null,
       due_date: r.due_date ? String(r.due_date) : null,
       estimated_hours: Number(r.estimated_hours || 0),
       order_index: Number(r.order_index || 0),
@@ -355,6 +407,10 @@ export async function POST(req: Request) {
       assignee_role: r.assignee_role ? String(r.assignee_role) : null,
       reporter_name: r.reporter_name ? String(r.reporter_name) : null,
       reporter_avatar: r.reporter_avatar ? String(r.reporter_avatar) : null,
+      customer_code: r.customer_code ? String(r.customer_code) : null,
+      customer_name: r.customer_name ? String(r.customer_name) : null,
+      customer_type: r.customer_type ? String(r.customer_type) : null,
+      company_name: r.company_name ? String(r.company_name) : null,
       dependencies: [],
       isBlocked: false,
       blockingTasks: [],

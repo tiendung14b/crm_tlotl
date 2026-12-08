@@ -24,6 +24,7 @@ import {
   Compass,
   Sparkles,
   ClipboardList,
+  Building2,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -159,6 +160,7 @@ export function Sidebar() {
           </div>
           <nav className="flex flex-col gap-1">
             <NavItem icon={KanbanSquare} label="Cơ Hội / Deals" badge="5" href="/sales/deals" active={pathname?.startsWith("/sales/deals")} />
+            <NavItem icon={Building2} label="Khách Hàng B2B" badge="B2B" href="/sales/b2b" active={pathname?.startsWith("/sales/b2b")} />
             <NavItem icon={Users} label="Khách Hàng" href="/sales/customers" active={pathname?.startsWith("/sales/customers")} />
             <NavItem icon={TrendingUp} label="Dự Báo Doanh Số" />
           </nav>

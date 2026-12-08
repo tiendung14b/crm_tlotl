@@ -25,6 +25,8 @@ export async function GET(
           c.phone as customer_phone,
           c.email as customer_email,
           c.code as customer_code,
+          c.customer_type as customer_type,
+          c.company_name as company_name,
           u.name as owner_name,
           u.avatar as owner_avatar
         FROM deals d
@@ -72,7 +74,7 @@ export async function GET(
     `);
 
     const customersRes = await db.execute(`
-      SELECT id, code, full_name, phone, email
+      SELECT id, code, customer_type, full_name, company_name, representative_name, phone, email
       FROM customers
       ORDER BY full_name ASC
     `);
@@ -290,6 +292,8 @@ export async function PATCH(
           c.phone as customer_phone,
           c.email as customer_email,
           c.code as customer_code,
+          c.customer_type as customer_type,
+          c.company_name as company_name,
           u.name as owner_name,
           u.avatar as owner_avatar
         FROM deals d

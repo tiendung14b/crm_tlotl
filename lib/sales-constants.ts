@@ -1,3 +1,30 @@
+export type CustomerType = "b2c" | "b2b";
+
+export type MeetingTypeId = "online" | "offline" | "phone";
+
+export type MeetingStatusId =
+  | "scheduled"
+  | "completed"
+  | "rescheduled"
+  | "cancelled";
+
+export type ComplaintSeverityId = "low" | "medium" | "high" | "critical";
+
+export type ComplaintStatusId =
+  | "open"
+  | "investigating"
+  | "waiting_customer"
+  | "resolved"
+  | "closed";
+
+export type ComplaintCategoryId =
+  | "service"
+  | "contract"
+  | "billing"
+  | "delivery"
+  | "support"
+  | "other";
+
 export type DealStageId =
   | "new"
   | "consulting"
@@ -151,6 +178,213 @@ export const CUSTOMER_SOURCES = [
   "Khác",
 ] as const;
 
+export const B2B_CUSTOMER_SOURCES = [
+  "Đối tác giới thiệu",
+  "Sự kiện / Hội thảo",
+  "Cold Email / Call",
+  "Website",
+  "LinkedIn",
+  "Zalo",
+  "Facebook",
+  "Khác",
+] as const;
+
+export const B2B_INDUSTRIES = [
+  "Công nghệ / Phần mềm",
+  "Tài chính / Ngân hàng",
+  "Bất động sản / Xây dựng",
+  "Sản xuất / Thương mại",
+  "Du lịch / Khách sạn",
+  "Giáo dục / Đào tạo",
+  "Y tế / Dược phẩm",
+  "Truyền thông / Agency",
+  "Khác",
+] as const;
+
+export const B2B_COMPANY_SIZES = [
+  "1 - 20 nhân sự",
+  "21 - 50 nhân sự",
+  "51 - 200 nhân sự",
+  "201 - 500 nhân sự",
+  "500+ nhân sự",
+] as const;
+
+export const DOCUMENT_CATEGORIES = [
+  "Hợp đồng",
+  "Thư mời",
+  "Báo giá",
+  "Hồ sơ năng lực",
+  "Phụ lục",
+  "Biên bản họp",
+  "Hóa đơn / Thanh toán",
+  "Khác",
+] as const;
+
+export const MEETING_TYPES: Array<{ id: MeetingTypeId; label: string }> = [
+  { id: "online", label: "Trực tuyến (Meet/Zoom)" },
+  { id: "offline", label: "Gặp trực tiếp" },
+  { id: "phone", label: "Gọi điện" },
+];
+
+export const MEETING_TYPE_MAP = MEETING_TYPES.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<MeetingTypeId, (typeof MEETING_TYPES)[number]>
+);
+
+export const MEETING_STATUSES: Array<{
+  id: MeetingStatusId;
+  label: string;
+  badgeClass: string;
+}> = [
+  {
+    id: "scheduled",
+    label: "Đã lên lịch",
+    badgeClass:
+      "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800",
+  },
+  {
+    id: "completed",
+    label: "Đã hoàn thành",
+    badgeClass:
+      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
+  },
+  {
+    id: "rescheduled",
+    label: "Dời lịch",
+    badgeClass:
+      "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
+  },
+  {
+    id: "cancelled",
+    label: "Đã hủy",
+    badgeClass:
+      "bg-zinc-100 text-zinc-500 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700",
+  },
+];
+
+export const MEETING_STATUS_MAP = MEETING_STATUSES.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<MeetingStatusId, (typeof MEETING_STATUSES)[number]>
+);
+
+export const COMPLAINT_CATEGORIES: Array<{
+  id: ComplaintCategoryId;
+  label: string;
+}> = [
+  { id: "service", label: "Chất lượng dịch vụ" },
+  { id: "contract", label: "Hợp đồng / Điều khoản" },
+  { id: "billing", label: "Thanh toán / Hóa đơn" },
+  { id: "delivery", label: "Tiến độ / Triển khai" },
+  { id: "support", label: "Hỗ trợ / Phản hồi" },
+  { id: "other", label: "Khác" },
+];
+
+export const COMPLAINT_CATEGORY_MAP = COMPLAINT_CATEGORIES.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<ComplaintCategoryId, (typeof COMPLAINT_CATEGORIES)[number]>
+);
+
+export const COMPLAINT_SEVERITIES: Array<{
+  id: ComplaintSeverityId;
+  label: string;
+  badgeClass: string;
+}> = [
+  {
+    id: "low",
+    label: "Thấp",
+    badgeClass:
+      "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+  },
+  {
+    id: "medium",
+    label: "Trung bình",
+    badgeClass:
+      "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
+  },
+  {
+    id: "high",
+    label: "Cao",
+    badgeClass:
+      "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800",
+  },
+  {
+    id: "critical",
+    label: "Khẩn cấp",
+    badgeClass:
+      "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800",
+  },
+];
+
+export const COMPLAINT_SEVERITY_MAP = COMPLAINT_SEVERITIES.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<ComplaintSeverityId, (typeof COMPLAINT_SEVERITIES)[number]>
+);
+
+export const COMPLAINT_STATUSES: Array<{
+  id: ComplaintStatusId;
+  label: string;
+  badgeClass: string;
+}> = [
+  {
+    id: "open",
+    label: "Mới tiếp nhận",
+    badgeClass:
+      "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800",
+  },
+  {
+    id: "investigating",
+    label: "Đang xử lý",
+    badgeClass:
+      "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800",
+  },
+  {
+    id: "waiting_customer",
+    label: "Chờ phản hồi KH",
+    badgeClass:
+      "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
+  },
+  {
+    id: "resolved",
+    label: "Đã giải quyết",
+    badgeClass:
+      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
+  },
+  {
+    id: "closed",
+    label: "Đã đóng",
+    badgeClass:
+      "bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700",
+  },
+];
+
+export const COMPLAINT_STATUS_MAP = COMPLAINT_STATUSES.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<ComplaintStatusId, (typeof COMPLAINT_STATUSES)[number]>
+);
+
+export const COMPLAINT_CHANNELS = [
+  { id: "email", label: "Email" },
+  { id: "phone", label: "Điện thoại / Hotline" },
+  { id: "zalo", label: "Zalo" },
+  { id: "meeting", label: "Trong cuộc họp" },
+  { id: "other", label: "Khác" },
+] as const;
+
 export const TRAVEL_DESTINATIONS = [
   "Hà Nội",
   "Quảng Ninh - Hạ Long",
@@ -256,4 +490,47 @@ export function formatRelativeInteraction(dateStr: string | null | undefined): s
   if (days === 0) return "Hôm nay";
   if (days === 1) return "Hôm qua";
   return `${days} ngày trước`;
+}
+
+/**
+ * Validates and normalizes user-supplied URLs, allowing only http and https protocols.
+ */
+export function sanitizeSafeUrl(raw: string | null | undefined): string | null {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return null;
+
+  const candidate =
+    /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) ? trimmed : `https://${trimmed}`;
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+export function parseJsonArray<T>(raw: unknown): T[] {
+  if (Array.isArray(raw)) return raw as T[];
+  if (typeof raw !== "string" || !raw.trim()) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function getCustomerDisplayName(c: {
+  customer_type?: string | null;
+  company_name?: string | null;
+  full_name?: string | null;
+}): string {
+  if (c.customer_type === "b2b" && c.company_name) {
+    return c.company_name;
+  }
+  return c.full_name || c.company_name || "Khách hàng";
 }

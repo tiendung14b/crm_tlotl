@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { ensureSalesTables } from "@/lib/db/schema";
 
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await ensureSalesTables();
     const { id } = await params;
     const res = await db.execute({
       sql: `
@@ -15,10 +17,15 @@ export async function GET(
           u.avatar as assignee_avatar,
           u.role as assignee_role,
           r.name as reporter_name,
-          r.avatar as reporter_avatar
+          r.avatar as reporter_avatar,
+          c.code as customer_code,
+          c.full_name as customer_name,
+          c.customer_type as customer_type,
+          c.company_name as company_name
         FROM tasks t
         LEFT JOIN users u ON t.assignee_id = u.id
         LEFT JOIN users r ON t.reporter_id = r.id
+        LEFT JOIN customers c ON t.customer_id = c.id
         WHERE t.id = ? OR t.key = ?
         LIMIT 1
       `,
@@ -49,6 +56,7 @@ export async function GET(
       type: String(r.type),
       assignee_id: r.assignee_id ? String(r.assignee_id) : null,
       reporter_id: r.reporter_id ? String(r.reporter_id) : null,
+      customer_id: r.customer_id ? String(r.customer_id) : null,
       due_date: r.due_date ? String(r.due_date) : null,
       estimated_hours: Number(r.estimated_hours || 0),
       order_index: Number(r.order_index || 0),
@@ -60,6 +68,10 @@ export async function GET(
       assignee_role: r.assignee_role ? String(r.assignee_role) : null,
       reporter_name: r.reporter_name ? String(r.reporter_name) : null,
       reporter_avatar: r.reporter_avatar ? String(r.reporter_avatar) : null,
+      customer_code: r.customer_code ? String(r.customer_code) : null,
+      customer_name: r.customer_name ? String(r.customer_name) : null,
+      customer_type: r.customer_type ? String(r.customer_type) : null,
+      company_name: r.company_name ? String(r.company_name) : null,
     };
 
     // Get comments
@@ -208,6 +220,7 @@ export async function PATCH(
       "priority",
       "type",
       "assignee_id",
+      "customer_id",
       "due_date",
       "estimated_hours",
       "order_index",

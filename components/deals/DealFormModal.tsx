@@ -18,6 +18,8 @@ export interface SimpleCustomerOption {
   id: string;
   code: string;
   full_name: string;
+  customer_type?: "b2c" | "b2b" | null;
+  company_name?: string | null;
   phone: string;
   email?: string | null;
 }
@@ -173,7 +175,7 @@ export function DealFormModal({
                 {isEdit ? `Chỉnh sửa cơ hội ${deal?.code || ""}` : "Tạo Cơ hội / Deal mới"}
               </h2>
               <p className="text-xs text-zinc-500">
-                Quản lý báo giá tour và tiến độ chốt khách B2C
+                Quản lý báo giá và tiến độ chốt khách hàng (B2C & B2B)
               </p>
             </div>
           </div>
@@ -208,19 +210,25 @@ export function DealFormModal({
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="deal-customer">Khách hàng B2C liên kết</Label>
+              <Label htmlFor="deal-customer">Khách hàng liên kết</Label>
               <select
                 id="deal-customer"
                 value={customerId}
                 onChange={(e) => setCustomerId(e.target.value)}
                 className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <option value="">-- Chọn khách hàng B2C --</option>
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.code} - {c.full_name} ({c.phone})
-                  </option>
-                ))}
+                <option value="">-- Chọn khách hàng --</option>
+                {customers.map((c) => {
+                  const isB2B = c.customer_type === "b2b";
+                  const label = isB2B
+                    ? `[B2B] ${c.company_name || c.full_name}`
+                    : c.full_name;
+                  return (
+                    <option key={c.id} value={c.id}>
+                      {c.code} - {label} ({c.phone})
+                    </option>
+                  );
+                })}
               </select>
             </div>
 

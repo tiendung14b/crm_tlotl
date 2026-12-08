@@ -34,7 +34,7 @@ export function DealsTableView({
           <thead className="bg-zinc-50/80 dark:bg-zinc-950/50 border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase tracking-wider text-zinc-500">
             <tr>
               <th className="py-3 px-4 font-semibold">Cơ hội / Gói tour</th>
-              <th className="py-3 px-4 font-semibold">Khách hàng B2C</th>
+              <th className="py-3 px-4 font-semibold">Khách hàng</th>
               <th className="py-3 px-4 font-semibold">Giai đoạn</th>
               <th className="py-3 px-4 font-semibold">Giá trị</th>
               <th className="py-3 px-4 font-semibold">Ngày chốt / Khởi hành</th>
